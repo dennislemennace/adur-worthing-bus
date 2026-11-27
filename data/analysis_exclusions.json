@@ -6,7 +6,7 @@
       "kind": "diversion",
       "summary": "Western Road, Hove, closed between Holland Road and Montpelier Road; Brighton & Hove routes diverted via Montpelier Road, Davigdor Road, Holland Road, Montpelier Place and Lansdowne Road.",
       "from": "2026-09-28T07:00:00+01:00",
-      "to": "2026-11-06T23:59:00+00:00",
+      "to": "2026-11-10T14:59:00+00:00",
       "operator": "BHBC",
       "routes": [
         "1",
@@ -56,14 +56,15 @@
       "source_url": "https://www.buses.co.uk/service-updates",
       "label": "the Western Road diversion",
       "disruption_id": "bhbc-western-road-hove-2026-09-28",
-      "recorded_on": "2026-09-29"
+      "recorded_on": "2026-09-29",
+      "end_measured": "From tracked buses: back on Western Road from the 14:00 hour on 10 November 2026 (Brighton & Hove from 14:07, the 700 from 14:03)."
     },
     {
       "id": "scso-700-western-road-hove-2026-09-28",
       "kind": "diversion",
       "summary": "Western Road, Hove, closed between Holland Road and Montpelier Road; Stagecoach 700 and N700 diverted westbound via Montpelier Road, Seven Dials, Goldsmid Road, Davigdor Road and Holland Road, eastbound via Holland Road, Lansdowne Road and Montpelier Road.",
       "from": "2026-09-28T07:00:00+01:00",
-      "to": "2026-11-12T23:59:00+00:00",
+      "to": "2026-11-10T14:59:00+00:00",
       "operator": "SCSO",
       "routes": [
         "700",
@@ -98,7 +99,8 @@
       "source_url": "https://www.brighton-hove.gov.uk/travel-and-road-safety/roads-and-highways/road-maintenance-programme-2026-2027",
       "label": "the Western Road diversion",
       "disruption_id": "scso-700-western-road-hove-2026-09-28",
-      "recorded_on": "2026-10-15"
+      "recorded_on": "2026-10-15",
+      "end_measured": "From tracked buses: back on Western Road from the 14:00 hour on 10 November 2026 (Brighton & Hove from 14:07, the 700 from 14:03)."
     },
     {
       "id": "bhbc-old-steine-2026-10-23-bhbc",

@@ -59,8 +59,10 @@ def test_each_detection_is_a_notice_and_one_that_ends_is_cleared():
     found, _ = bdd.detect(rows({"2026-11-02": 0.0, "2026-11-03": 0.0}))
     lines = bdd.notice_lines(found, {"old0000000ab"})
     assert lines[0] == "detected-diversion:old0000000ab\tclear\n"
-    assert lines[1].startswith(f"detected-diversion:{found[0]['id']}\twarn\tThe 700")
-    assert "--from-detected" in lines[1]
+    assert "detected-diversion:*\tsweep\n" in lines
+    [warn] = [line for line in lines if "\twarn\t" in line]
+    assert warn.startswith(f"detected-diversion:{found[0]['id']}\twarn\tThe 700")
+    assert "--from-detected" in warn
 
 
 def test_a_detection_drafts_the_record_and_leaves_the_operators_words_to_a_person():
@@ -75,3 +77,39 @@ def test_the_nightly_build_publishes_the_detections():
     wf = (ROOT / ".github" / "workflows" / "process-snapshots.yml").read_text(encoding="utf-8")
     assert "scripts/build_detected_diversions.py --observations inputs/window" in wf
     assert '--artifact "detected-diversions.json=detected-diversions.json"' in wf
+
+
+def test_a_detection_gone_after_a_catch_up_still_closes_its_issue():
+    # #19 (November 2026): the 14 November catch-up published after the 15
+    # November nightly. The 16th's "previous" build was the catch-up's, which
+    # never had the detection, so nothing cleared it and the issue stayed open.
+    import notify_warnings as nw
+    found, _ = bdd.detect(rows({"2026-11-02": 0.0, "2026-11-03": 0.0}))
+    key = f"detected-diversion:{found[0]['id']}"
+    issues = []
+
+    def run(day, found_now, previous):
+        notices = nw.read_notices("".join(bdd.notice_lines(found_now, previous)))
+        actions = nw.plan(notices, issues, day)
+        for verb, number, payload in actions:
+            if verb == "open":
+                issues.insert(0, {"number": 19, "state": "open", "state_reason": None, "body": payload["body"]})
+            elif verb == "close":
+                next(i for i in issues if i["number"] == number)["state"] = "closed"
+        return actions
+
+    assert [a[0] for a in run("2026-11-15", found, set())] == ["open"]
+    assert run("2026-11-14", [], {found[0]["id"]}) == [], "a catch-up closed a newer day's issue"
+    assert [a[:2] for a in run("2026-11-16", [], set())] == [("close", 19)], \
+        "a detection gone from the newest day left its issue open"
+    assert issues[0]["state"] == "closed" and key in issues[0]["body"]
+
+
+def test_the_sweep_leaves_other_warnings_and_newer_issues_alone():
+    import notify_warnings as nw
+    other = {"number": 7, "state": "open", "state_reason": None,
+             "body": nw.body_for("backlog", "m", "2026-11-10", "", "")}
+    newer = {"number": 8, "state": "open", "state_reason": None,
+             "body": nw.body_for("detected-diversion:abc0000000a", "m", "2026-11-20", "", "")}
+    notices = nw.read_notices("".join(bdd.notice_lines([], set())))
+    assert nw.plan(notices, [other, newer], "2026-11-16") == []

@@ -856,6 +856,23 @@ test("routes that skip the stop are told inside the works' notice, not a box of 
   }
 });
 
+test("a notice naming one route closes the stop to that route only, inside its own notice", () => {
+  // The 21's Queen Victoria Avenue notice (November 2026) at Elizabeth
+  // Avenue, where the 27B, 55 and 98 still call: no "no buses stop here" box.
+  const notice = { ...busy.steine, id: "q21", summary: "Queen Victoria Avenue closed",
+    lines: [{ operator: "BHBC", line: "21" }] };
+  const here = ["21", "27B", "55", "98"].map(service => ({ service, operator: "BHBC" }));
+  const note = { ...closure, id: "q21", lines: ["21"], until: "2026-11-12T23:59:00Z",
+    still_served: [{ atco: "149000006999", name: "Goldstone Crescent", metres: 300,
+      direction: "north", routes: ["21"], side: "both" }] };
+  for (const disruptions of [[notice], []]) {
+    const html = app.boardNoticesHtml({ services_here: here, disruptions, line_closures: [note] });
+    assert.doesNotMatch(html, /class="stop-closure"/, "the board said no bus calls here");
+    assert.match(html, /21 not stopping here/, "the notice does not say the 21 skips this stop");
+    assert.equal((html.match(/<details/g) || []).length, 1, "not one notice for the works");
+  }
+});
+
 // Royal Pavilion R1 on 26 October 2026 showed five notices, each repeating
 // the same two works: one notice per works, and the route chips filter them.
 const steineSub = { ...busy.steine, id: "o25", parent: "o", summary: "Routes 25, 25X and 78 not serving the Old Steine",

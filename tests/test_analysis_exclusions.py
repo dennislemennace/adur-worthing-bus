@@ -39,7 +39,7 @@ def test_other_routes_days_and_streets_are_not():
     e = entries()
     assert ax.affecting(e, "BHBC", "7", DURING, path=[PALMEIRA, CLOCK_TOWER]) == [], "a route not diverted"
     assert ax.affecting(e, "SCSO", "1", DURING, path=[PALMEIRA, CLOCK_TOWER]) == [], "Stagecoach's 1"
-    assert ax.affecting(e, "BHBC", "1", datetime(2026, 11, 8, tzinfo=timezone.utc),
+    assert ax.affecting(e, "BHBC", "1", datetime(2026, 11, 11, tzinfo=timezone.utc),
                         path=[PALMEIRA, CLOCK_TOWER]) == [], "after it ended"
     assert ax.affecting(e, "BHBC", "1", DURING, path=[(50.8400, -0.1400), (50.8450, -0.1300)]) == [], \
         "a stretch nowhere near"

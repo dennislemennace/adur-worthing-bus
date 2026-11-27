@@ -154,6 +154,37 @@
       "date": "2026-11-01",
       "status": "published",
       "id": "we-ve-asked-west-sussex-to-review-its-answer-on-bus-funding"
+    },
+    {
+      "title": "Western Road reopened: buses back on their normal routes",
+      "summary": "Western Road in Hove is open to buses again. Brighton & Hove's buses and the Coastliner 700 went back to it on the afternoon of 10 November, four days after the date in Brighton & Hove's notice, and Norfolk Square, Brunswick Place and Montpelier Road (Waitrose) are served again.",
+      "topic": "Disruption",
+      "section": "travel",
+      "author": "Connor R",
+      "body": "Western Road in Hove is open to buses again between Holland Road and Montpelier Road. Roadworks closed it from 28 September. While they ran, Brighton & Hove routes towards Hove went round by Montpelier Road, Davigdor Road and Holland Road (the 1X, 2 and 46 by Montpelier Place instead of Davigdor Road), and every route towards Brighton by Holland Road, Lansdowne Road and Montpelier Road. The Coastliner 700 and N700 went round Seven Dials towards Worthing, by Montpelier Road, Goldsmid Road, Davigdor Road and Holland Road, and towards Brighton took the same way as Brighton & Hove's buses.\n\nBrighton & Hove Buses' notice gave 6 November as the end of the works, but its buses stayed on the diversion until the afternoon of 10 November. The positions they report show them back on Western Road from 14:07 that day, and its service updates page said that afternoon that all its services there had returned to their normal routes.\n\nStagecoach did not publish a notice of its own for the 700 that we could find, either when the diversion began or when it ended. Its buses came back in the same hour: the first 700 to call at Brunswick Place again did so at 14:03 on 10 November.\n\nNorfolk Square, Brunswick Place and Montpelier Road (Waitrose) are served again, and the map no longer marks them as closed.\n\nHow we measured it: we count a bus as back on Western Road when it is seen within 40 metres of Norfolk Square or Brunswick Place. Until 10 November about one journey in a hundred through Palmeira Square came that close, which is the error in the positions buses report; from the 14:00 hour that day it was about half, the share of those journeys that normally pass the two stops.\n\nWe have recorded the diversion as running from 28 September until 10 November for both operators, ending with the buses rather than the notices, so journey times and the delay map from those weeks can be set apart from the routes' normal running.",
+      "links": [
+        {
+          "label": "Brighton & Hove Buses service updates",
+          "url": "https://www.buses.co.uk/service-updates"
+        },
+        {
+          "label": "Brighton & Hove City Council road maintenance programme",
+          "url": "https://www.brighton-hove.gov.uk/travel-and-road-safety/roads-and-highways/road-maintenance-programme-2026-2027"
+        }
+      ],
+      "image": {
+        "src": "media/updates/western-road-88-93.jpg",
+        "alt": "Shopfronts along Western Road in Brighton, including a Shelter charity shop on the corner, with people crossing the road beside a bus lane.",
+        "focus": "50% 50%",
+        "credit": "88-93, Western Road, Brighton © Simon Carey (cropped)",
+        "credit_url": "https://www.geograph.org.uk/photo/4884023",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit_status": "confirmed"
+      },
+      "date": "2026-11-27",
+      "status": "published",
+      "id": "western-road-reopened-buses-back-on-their-normal-routes"
     }
   ]
 }

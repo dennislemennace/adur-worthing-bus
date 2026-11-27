@@ -138,9 +138,12 @@ def _stretch(route, keys, stats, flagged, last_day):
 def notice_lines(found, previous_ids):
     """Lines for notify_warnings.py: a warning per detection (the same key each
     night, so its issue is kept up to date, not opened again), and a clear for
-    each of last night's that has gone, so its issue closes itself."""
+    each of last night's that has gone, so its issue closes itself. The sweep
+    line clears any other open one tonight did not find: "last night's" is
+    the previous published build, which after a catch-up is not last night."""
     current = {d["id"] for d in found}
     lines = [f"detected-diversion:{i}\tclear\n" for i in sorted(set(previous_ids) - current)]
+    lines.append("detected-diversion:*\tsweep\n")
     for d in found:
         names = ", ".join(s["name"] for s in d["stops"][:4]) + ("…" if len(d["stops"]) > 4 else "")
         lines.append(f"detected-diversion:{d['id']}\twarn\tThe {d['service']} ({d['operator']}, "

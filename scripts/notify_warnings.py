@@ -20,7 +20,12 @@ and this, run last whatever happened before it, turns them into issues:
   as not planned is how to mute a condition already known about;
 - warned, and its last issue was closed as completed: open a new one, since
   it has come back;
-- cleared, and its issue is open: comment and close it.
+- cleared, and its issue is open: comment and close it;
+- `kind:*<TAB>sweep`: every open issue of that kind that this run did not warn
+  about is cleared. A step whose keys come and go (one per detected diversion)
+  says this, because "last night's" list is the previous *published* build,
+  and a catch-up published after a nightly names a different set (#19 stayed
+  open for days that way in November 2026).
 
 A run for an older day (a catch-up, or a re-run) never closes or rewinds an
 issue a newer day raised. It never fails the run either: the night's data has
@@ -43,6 +48,9 @@ from pathlib import Path
 BOT = "github-actions[bot]"
 MARKER = re.compile(r"<!-- nightly-warning: (?P<key>[a-z0-9:_-]+); last-seen: (?P<day>\d{4}-\d{2}-\d{2}) -->")
 KEY = re.compile(r"[a-z0-9:_-]{1,80}")
+SWEEP_KEY = re.compile(r"[a-z0-9_-]{1,40}:\*")
+# The value read_notices gives a `kind:*` sweep line.
+SWEEP = "\x00sweep"
 
 TITLES = {
     "declared-journeys": "{arg}'s live journey IDs are not in our timetable",
@@ -123,6 +131,9 @@ def read_notices(text):
     out = {}
     for line in text.splitlines():
         parts = line.rstrip("\n").split("\t")
+        if len(parts) == 2 and parts[1] == "sweep" and SWEEP_KEY.fullmatch(parts[0]):
+            out[parts[0]] = SWEEP
+            continue
         if len(parts) < 2 or not KEY.fullmatch(parts[0]):
             continue
         key, status = parts[0], parts[1]
@@ -172,6 +183,12 @@ def plan(notices, issues, day, run_url="", owner=""):
         key, seen = _marked(issue)
         if key and key not in latest:
             latest[key] = (issue, seen)
+    sweeps = [k[:-1] for k, v in notices.items() if v is SWEEP]
+    notices = {k: v for k, v in notices.items() if v is not SWEEP}
+    for prefix in sweeps:
+        for key in latest:
+            if key.startswith(prefix) and key not in notices:
+                notices[key] = None
     actions = []
     for key, message in sorted(notices.items()):
         issue, seen = latest.get(key, (None, None))

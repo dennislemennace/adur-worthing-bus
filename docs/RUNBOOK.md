@@ -126,10 +126,13 @@ operator's own page into `data/disruptions.json`:
 
 What it does on the site:
 - The entry shows as a notice on every board and Bus tab for its lines and stops.
-- A stop not served says so instead of promising departures. Its live
-  estimates are withdrawn, and the nearest stops still served on each side are
-  offered. These are worked out from the timetable, with distance, direction
-  and routes.
+- A stop not served is not served by the entry's `--lines` only. Their rows
+  say "Not calling" and lose their live estimates; other routes at the same
+  stop stay live (the 21's notice once took the 27B, 55 and 98 off Elizabeth
+  Avenue). The board says no bus calls at all only when the entry names no
+  lines, or the entries in force between them name every route that calls
+  there. Either way the nearest stops still served on each side are offered,
+  worked out from the timetable, with distance, direction and routes.
 - A bus nearest a closed stop reads "on diversion".
 - Entries stop showing after their end time, and `--prune` removes them.
 
@@ -139,7 +142,7 @@ kept routes towards Imperial Arcade off five more, the 1, 1X, 2 and 7 off two
 westbound, and the 25, 25X and 78 off the Old Steine only from 07:00 to 18:00.
 Record the notice once, with every route it lists and `--affected-stops` for
 the stops it lists as affected, and close with `--not-served` only the stops
-no bus calls at. Then add one sub-entry per group with `--parent <the notice's
+none of its routes call at. Then add one sub-entry per group with `--parent <the notice's
 id>`. A sub-entry's `--not-served` stops are not served by its own `--lines`
 only, so other routes' rows on the same board stay live, and the board names
 the routes that skip the stop. Narrow it with `--only-journeys-via <stop>` to

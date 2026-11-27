@@ -35,7 +35,13 @@ of. A sub-entry is about its own `lines` only:
 - `daily` (`{"from": "07:00", "to": "18:00"}`, UK time) puts it in force only
   in those hours of each day, and it is not shown outside them.
 
-A top-level entry keeps the old meaning: its stops are served by no bus.
+A top-level entry that names `lines` closes its stops to those lines in the
+same way: the 21's Queen Victoria Avenue notice says nothing about the 27B,
+55 and 98 at Elizabeth Avenue, and the board must not say it for them (the
+10 November 2026 review, section 4). A stop is closed outright, its board
+saying no bus calls there, only by an entry that names no lines, or when the
+entries in force between them name every route that calls there (Brighton &
+Hove's Western Road notice and the council's for the 700).
 `stops_affected` are the stops a notice lists as affected, whose boards show
 it, without saying anything about which buses call. `observed` marks an entry
 we saw on the road rather than read in a notice, as when Stagecoach published
@@ -177,18 +183,69 @@ def in_force(entry: dict, now: datetime) -> bool:
     return any((s is None or s <= now) and (e is None or e >= now) for s, e in windows(entry))
 
 
-def closures_now(now: datetime, path: Optional[Path] = None) -> dict:
-    """{stop atco: entry} for every stop no bus calls at, at this moment.
+def _whole_stop(entry: dict) -> bool:
+    """An entry that closes its stops to every bus: top-level, naming no lines."""
+    return not entry.get("parent") and not entry.get("lines")
 
-    Only top-level entries close a stop outright; a sub-entry's stops are
-    closed to its own routes (`closed_for`).
+
+def closures_now(now: datetime, path: Optional[Path] = None) -> dict:
+    """{stop atco: entry} for the stops a notice closes to every bus now.
+
+    Only a top-level entry naming no lines does; an entry naming lines closes
+    its stops to those lines (`closed_for`), and `stop_closed_to_all` adds
+    the stops where those lines are every route there is.
     """
     out = {}
     for e in load(path):
-        if not e.get("parent") and in_force(e, now):
+        if _whole_stop(e) and in_force(e, now):
             for s in e.get("stops_not_served", []):
-                out[s["atco"]] = e
+                out.setdefault(s["atco"], e)
     return out
+
+
+def _routes_at(tt, stop_id: str) -> set:
+    """{(operator family, line)} calling at `stop_id`, operator "" where the
+    timetable cannot say."""
+    if tt is None:
+        return set()
+    if hasattr(tt, "services_at_stop"):
+        return {(_op(s.get("operator") or ""), _line(s.get("service") or ""))
+                for s in tt.services_at_stop(stop_id)}
+    noc = getattr(tt, "noc_for_route", None)
+    out = set()
+    for _secs, trip_id in tt.stop_times_for(stop_id):
+        route_id = (tt.trips.get(trip_id) or {}).get("route_id")
+        name = (tt.routes.get(route_id) or {}).get("short_name", "")
+        out.add((_op(noc(route_id) if noc else ""), _line(name)))
+    return out
+
+
+def _covers(entries: list, operator: str, line: str) -> bool:
+    return any(_line(l["line"]) == line and (not operator or _op(l["operator"]) == operator)
+               for e in entries for l in e.get("lines", []))
+
+
+def stop_closed_to_all(tt, stop_id: str, now: datetime, path: Optional[Path] = None) -> Optional[dict]:
+    """The entry to show as this stop's closure, if no bus calls here now.
+
+    An entry naming no lines closes it outright. Entries naming lines close
+    it only when, between them, they name every route the timetable has
+    calling here; the works' own notice is shown, not a second publisher's
+    `same_event_as` account of it. Narrowed (`only_journeys_via`) and daily
+    sub-entries never close a whole stop.
+    """
+    whole = closures_now(now, path).get(stop_id)
+    if whole:
+        return whole
+    named = [e for e in load(path)
+             if not e.get("parent") and e.get("lines") and in_force(e, now)
+             and any(s["atco"] == stop_id for s in e.get("stops_not_served", []))]
+    if not named:
+        return None
+    here = _routes_at(tt, stop_id)
+    if not here or not all(_covers(named, op, line) for op, line in here):
+        return None
+    return next((e for e in named if not e.get("same_event_as")), named[0])
 
 
 def sub_entry_applies(notice: dict, operator: str, line: str,
@@ -208,9 +265,10 @@ def sub_entry_applies(notice: dict, operator: str, line: str,
 
 
 def line_closures_at(now: datetime, stop_id: str, path: Optional[Path] = None) -> list:
-    """Sub-entries in force now that keep some routes off `stop_id`."""
+    """Entries in force now that keep some routes off `stop_id`: sub-entries,
+    and top-level entries that name their lines."""
     return [e for e in load(path)
-            if e.get("parent") and in_force(e, now)
+            if not _whole_stop(e) and in_force(e, now)
             and any(s["atco"] == stop_id for s in e.get("stops_not_served", []))]
 
 
@@ -219,15 +277,15 @@ def closed_for(now: datetime, operator: str, line: str,
                path: Optional[Path] = None) -> dict:
     """{stop atco: entry} for the stops one journey will not call at now.
 
-    The stops closed to every bus, and those a sub-entry closes to this
-    journey's route. `calls` gives the journey's stops, asked for only when a
-    sub-entry is narrowed to journeys via a stop; without it such a sub-entry
-    is left out, because we cannot tell which way the bus is going.
+    The stops closed to every bus, and those an entry naming this journey's
+    route closes to it. `calls` gives the journey's stops, asked for only when
+    an entry is narrowed to journeys via a stop; without it such an entry is
+    left out, because we cannot tell which way the bus is going.
     """
     out = dict(closures_now(now, path))
     stops = None
     for e in load(path):
-        if not e.get("parent") or not in_force(e, now) or not _names_line(e, operator, line):
+        if _whole_stop(e) or not in_force(e, now) or not _names_line(e, operator, line):
             continue
         via = set(e.get("only_journeys_via") or [])
         if via:
@@ -339,12 +397,16 @@ def still_served_nearby(tt, stop_id: str, closed: set, entry: Optional[dict] = N
 
 def closure_for(tt, stop_id: str, now: datetime, path: Optional[Path] = None) -> Optional[dict]:
     """What a board at `stop_id` should say if no bus calls there now."""
-    closures = closures_now(now, path)
-    entry = closures.get(stop_id)
+    entry = stop_closed_to_all(tt, stop_id, now, path)
     if not entry:
         return None
+    # Walked out past every stop closed to these buses: the whole-stop
+    # closures and the stops of each entry that names lines here.
+    closed = set(closures_now(now, path)) | {
+        s["atco"] for e in line_closures_at(now, stop_id, path) if not e.get("parent")
+        for s in e.get("stops_not_served", [])}
     return {**_closure_fields(entry, now),
-            "still_served": still_served_nearby(tt, stop_id, set(closures))}
+            "still_served": still_served_nearby(tt, stop_id, closed)}
 
 
 def _closure_fields(entry: dict, now: datetime) -> dict:
@@ -383,6 +445,7 @@ def line_closures_for(tt, stop_id: str, now: datetime, path: Optional[Path] = No
             continue
         closed = whole | {s["atco"] for s in e.get("stops_not_served", [])}
         # `parent`: the board tells it inside the works' main notice.
-        out.append({**_closure_fields(e, now), "lines": lines, "parent": e["parent"],
+        out.append({**_closure_fields(e, now), "lines": lines,
+                    **({"parent": e["parent"]} if e.get("parent") else {}),
                     "still_served": still_served_nearby(tt, stop_id, closed, e)})
     return out

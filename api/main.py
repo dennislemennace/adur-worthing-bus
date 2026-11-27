@@ -3060,7 +3060,7 @@ def _apply_stop_closure(payload: dict, tt, stop_id: str) -> dict:
     to go instead.
     """
     now = datetime.now(timezone.utc)
-    if not local_disruptions.closures_now(now).get(stop_id):
+    if not local_disruptions.stop_closed_to_all(tt, stop_id, now):
         return _apply_line_closures(payload, tt, stop_id, now)
     key = f"closure:{stop_id}"
     closure = cache_get(key)
@@ -3080,8 +3080,8 @@ def _apply_stop_closure(payload: dict, tt, stop_id: str) -> dict:
 def _apply_line_closures(payload: dict, tt, stop_id: str, now: datetime) -> dict:
     """Some routes skip this stop, others still call: only their rows change.
 
-    A sub-entry (api/local_disruptions.py) keeps its own routes off the stop,
-    or only their journeys one way, or only in its hours. Those rows say Not
+    An entry naming lines (api/local_disruptions.py) keeps those routes off
+    the stop, or a sub-entry only their journeys one way, or only in its hours. Those rows say Not
     served and lose any live estimate; every other row is left as it was, and
     the board says which routes, until when, and where they call instead.
     """

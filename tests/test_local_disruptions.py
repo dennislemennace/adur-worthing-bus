@@ -87,7 +87,7 @@ def test_a_closed_stop_is_offered_the_nearest_stops_still_served_either_way():
 
 
 def test_only_stops_in_force_are_closed(tmp_path):
-    path = a_file(tmp_path, an_entry())
+    path = a_file(tmp_path, an_entry(lines=[]))
     assert set(ld.closures_now(NOW, path)) == {"C", "D"}
     assert ld.closures_now(datetime(2026, 11, 7, 12, tzinfo=timezone.utc), path) == {}
     assert ld.closures_now(datetime(2026, 9, 28, 5, tzinfo=timezone.utc), path) == {}
@@ -281,3 +281,71 @@ def test_a_sub_entry_notice_rides_only_its_own_journeys(tmp_path):
     alone = main._attach_disruptions({"departures": board["departures"][1:]}, "C", now, OneWay())
     assert [d["id"] for d in alone["disruptions"]] == ["test-closure"], \
         "the board listed a sub-entry none of its journeys is under"
+
+
+class SharedStopTimetable(LineTimetable):
+    """LineTimetable with a second route, the 27B, that also calls at C (as
+    the 27B, 55 and 98 share Elizabeth Avenue with the 21)."""
+
+    def __init__(self):
+        super().__init__()
+        self.routes["R27"] = {"short_name": "27B"}
+        self.trips["SIDE"] = {"route_id": "R27", "headsign": "X"}
+        self._calls["SIDE"] = [(36500, "C")]
+
+
+def test_a_notice_naming_routes_closes_its_stops_to_those_routes_only(tmp_path, monkeypatch):
+    # 10 November review, section 4: the 21's Queen Victoria Avenue notice
+    # marked the 27B, 55 and 98 "Not calling" at Elizabeth Avenue.
+    path = a_file(tmp_path, an_entry())
+    assert set(ld.closed_for(NOW, "BHBC", "1", path=path)) == {"C", "D"}
+    assert ld.closed_for(NOW, "BHBC", "27B", path=path) == {}, \
+        "a notice about the 1 took the 27B off its stops"
+    monkeypatch.setattr(ld, "PATH", path)
+    monkeypatch.setattr(main, "datetime", _frozen())
+    monkeypatch.setattr(main, "cache_get", lambda _k: None)
+    monkeypatch.setattr(main, "cache_set", lambda *_a: None)
+    live = {"aimed_departure": "x", "expected_departure": "y", "delay_seconds": 60,
+            "live_source": "feed", "status": "Late"}
+    board = {"departures": [{"service": "1", "operator": "BHBC", **live},
+                            {"service": "27B", "operator": "BHBC", **live}]}
+    out = main._apply_stop_closure(board, SharedStopTimetable(), "C")
+    one, other = out["departures"]
+    assert one["not_served"] is True and "expected_departure" not in one
+    assert other == board["departures"][1], "a route the notice does not name lost its live time"
+    assert "stop_closure" not in out, "the board said no buses stop here while the 27B still does"
+    [note] = out["line_closures"]
+    assert note["lines"] == ["1"] and note["id"] == "test-closure" and note.get("parent") is None
+    assert {a["atco"] for a in note["still_served"]} == {"B", "E"}
+
+
+def test_a_notice_naming_every_route_here_still_closes_the_stop(tmp_path, monkeypatch):
+    monkeypatch.setattr(ld, "PATH", a_file(tmp_path, an_entry(
+        lines=[{"operator": "BHBC", "line": "1"}, {"operator": "BHBC", "line": "27B"}])))
+    monkeypatch.setattr(main, "datetime", _frozen())
+    monkeypatch.setattr(main, "cache_get", lambda _k: None)
+    monkeypatch.setattr(main, "cache_set", lambda *_a: None)
+    board = {"departures": [{"service": "1", "operator": "BHBC"}, {"service": "27B", "operator": "BHBC"}]}
+    out = main._apply_stop_closure(board, SharedStopTimetable(), "C")
+    assert out["stop_closure"]["id"] == "test-closure"
+    assert all(r["not_served"] for r in out["departures"])
+
+
+def test_two_notices_naming_all_the_routes_between_them_close_the_stop(tmp_path, monkeypatch):
+    # Western Road: Brighton & Hove's notice named its routes, the council's
+    # the 700; between them every bus at Brunswick Place.
+    monkeypatch.setattr(ld, "PATH", a_file(tmp_path, an_entry(),
+        an_entry(id="test-closure-other", same_event_as="test-closure",
+                 lines=[{"operator": "SCSO", "line": "27B"}])))
+    monkeypatch.setattr(main, "datetime", _frozen())
+    monkeypatch.setattr(main, "cache_get", lambda _k: None)
+    monkeypatch.setattr(main, "cache_set", lambda *_a: None)
+    board = {"departures": [{"service": "1", "operator": "BHBC"}, {"service": "27B", "operator": "SCSO"}]}
+    out = main._apply_stop_closure(board, SharedStopTimetable(), "C")
+    assert out["stop_closure"]["id"] == "test-closure", "the works' own notice, not the second one"
+
+
+def test_a_notice_naming_no_routes_closes_the_stop_to_every_bus(tmp_path):
+    path = a_file(tmp_path, an_entry(lines=[]))
+    assert set(ld.closures_now(NOW, path)) == {"C", "D"}
+    assert set(ld.closed_for(NOW, "SCSO", "700", path=path)) == {"C", "D"}
