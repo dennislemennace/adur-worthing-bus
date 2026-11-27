@@ -102,6 +102,11 @@ jobs:
       - name: Check output
         run: python -u scripts/check_timetable.py data/timetable.sqlite --served served-timetable.sqlite
 
+      # New headsigns get a notice to draft and review their short names
+      # (scripts/build_destination_names.py); never a failure.
+      - name: List destinations with no reviewed names
+        run: python -u scripts/build_destination_names.py --check || true
+
       # The map's stop layer, as a static file on Pages. Built from the same
       # database this run publishes, so the two cannot describe different
       # weeks — and built by the same Timetable.stop_list() the API serves

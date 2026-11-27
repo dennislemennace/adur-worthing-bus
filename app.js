@@ -9136,6 +9136,55 @@ async function fetchDepartures(atcoCode) {
   }
 }
 
+// ── Destinations in five lengths (data/destination_names.json) ──
+// Drafted by scripts/build_destination_names.py; an entry is used only once a
+// person has marked it reviewed, so a draft never reaches a passenger.
+const DESTINATION_FORMS = ["full_with_stop", "full", "max20", "max10", "max4"];
+
+function loadDestinationNames() {
+  if (!state._destinationNamesPromise) {
+    state._destinationNamesPromise = fetch("data/destination_names.json")
+      .then(r => (r.ok ? r.json() : null))
+      .then(doc => {
+        const index = new Map();
+        for (const e of (doc && doc.names) || []) {
+          if (e && e.reviewed) index.set(`${e.operator}|${String(e.full).toLowerCase()}`, e);
+        }
+        return (state.destinationNames = index);
+      })
+      .catch(() => (state.destinationNames = new Map()));
+  }
+  return state._destinationNamesPromise;
+}
+
+/** The longest of an entry's forms that fits `width` px as `measure` reads
+ *  text; the shortest form when none does. Pure, so it can be tested. */
+function longestFittingForm(entry, width, measure) {
+  const forms = DESTINATION_FORMS.map(k => entry && entry[k]).filter(Boolean);
+  return forms.find(f => measure(f) <= width) || forms[forms.length - 1] || "";
+}
+
+/** After a board is drawn: each destination with a reviewed entry shows the
+ *  longest form its cell has room for, the full name kept as its title. */
+function fitDestinations(root) {
+  const index = state.destinationNames;
+  if (!index || !index.size || !root || typeof document === "undefined") return;
+  const canvas = fitDestinations._canvas || (fitDestinations._canvas = document.createElement("canvas"));
+  const ctx = canvas.getContext && canvas.getContext("2d");
+  if (!ctx) return;
+  root.querySelectorAll("tr.departure-row").forEach(row => {
+    const el = row.querySelector(".destination-text");
+    const entry = el && index.get(`${row.dataset.operator}|${String(row.dataset.dest || "").toLowerCase()}`);
+    if (!entry) return;
+    const style = getComputedStyle(el);
+    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const width = el.parentElement ? el.parentElement.clientWidth - 4 : el.clientWidth;
+    if (!width) return;
+    el.textContent = longestFittingForm(entry, width, t => ctx.measureText(t).width);
+    el.title = entry.full_with_stop || entry.full;
+  });
+}
+
 /** Soonest first: the live time where there is one, the timetable's otherwise.
  *  The API sends them in this order; sorting again here keeps a board served
  *  from an older cache, or one whose estimates moved, from showing a late bus
@@ -9261,6 +9310,8 @@ function renderDepartures(data) {
   // choosing a route can reach its departures beyond the first ten.
   dom.departuresTbody.innerHTML = gone.join("") + departures.map(dep => buildDepartureRow(dep)).join("");
   restoreDeparturePlan();
+  if (state.destinationNames) fitDestinations(dom.departuresTbody);
+  else loadDestinationNames().then(() => fitDestinations(dom.departuresTbody));
 
   // Say when this was fetched, and describe the table rather than the
   // response. This said "16 departures" over ten rows, with no hint that six

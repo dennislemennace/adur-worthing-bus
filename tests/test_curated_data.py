@@ -1543,3 +1543,25 @@ def test_timetable_corrections_carry_their_evidence():
         assert e["url"].startswith(prefix), e["id"]
         doc = e["url"][len(prefix):]
         assert (ROOT / doc).exists(), f"{e['id']} links to {doc}, which is not in the tree"
+
+
+def test_destination_names_fit_their_lengths_and_say_whether_reviewed():
+    """data/destination_names.json (scripts/build_destination_names.py): each
+    destination in five lengths, each within its limit, one entry per
+    operator and headsign. Drafts carry reviewed: false and are not shown."""
+    doc = _load("destination_names.json")
+    assert str(doc["source_url"]).startswith("https://")
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", doc["checked_on"])
+    limits = doc["limits"]
+    assert limits == {"max20": 20, "max10": 10, "max4": 4}
+    seen = set()
+    for e in doc["names"]:
+        key = (e["operator"], e["headsign"])
+        assert key not in seen, f"two entries for {key}"
+        seen.add(key)
+        assert isinstance(e["reviewed"], bool), key
+        for form in ("full_with_stop", "full", "max20", "max10"):
+            assert _nonempty_str(e.get(form)), (key, form)
+        assert isinstance(e.get("max4"), str), key
+        for form, limit in limits.items():
+            assert len(e[form]) <= limit, f"{key}: {form} {e[form]!r} is over {limit} characters"

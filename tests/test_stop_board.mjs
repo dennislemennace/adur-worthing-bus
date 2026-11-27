@@ -1118,3 +1118,16 @@ test("a later, faster bus is named with its time, place, gain and basis, and ano
   assert.match(html(found, "6", "200"), /<option value="200" selected>/);
   assert.match(plainText(html(null, "6")), /No later bus gets further along this route sooner/);
 });
+
+test("a destination shows the longest reviewed form that fits, and a draft is never used", () => {
+  const app = loadApp();
+  const pick = vm.runInContext("longestFittingForm", app);
+  const entry = { full_with_stop: "Swansea, City Bus Station", full: "Swansea", max20: "Swansea", max10: "Swansea", max4: "SWAN" };
+  const chars = t => t.length * 8;                   // 8 px a character
+  assert.equal(pick(entry, 300, chars), "Swansea, City Bus Station");
+  assert.equal(pick(entry, 100, chars), "Swansea");
+  assert.equal(pick(entry, 40, chars), "SWAN");
+  assert.equal(pick(entry, 10, chars), "SWAN", "nothing fits: the shortest, not nothing");
+  const html = readFileSync(join(ROOT, "app.js"), "utf8");
+  assert.match(html, /if \(e && e\.reviewed\) index\.set/, "drafts would reach the board");
+});

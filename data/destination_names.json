@@ -1,0 +1,4152 @@
+{
+ "_comment": "Each destination in five lengths, longest first (scripts/build_destination_names.py). Drafts are marked reviewed: false and are not shown on the site until a person sets reviewed: true. max4 drafts are the first four letters of the place's first word: the style is for review.",
+ "source_url": "https://data.bus-data.dft.gov.uk/timetable/download/",
+ "checked_on": "2026-11-27",
+ "limits": {
+  "max20": 20,
+  "max10": 10,
+  "max4": 4
+ },
+ "names": [
+  {
+   "operator": "BHBC",
+   "headsign": "Bevendean School",
+   "full_with_stop": "Bevendean School",
+   "full": "Bevendean School",
+   "max20": "Bevendean School",
+   "max10": "Bevendean",
+   "max4": "BEVE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Birdham Road South End",
+   "full_with_stop": "Birdham Road South End",
+   "full": "Birdham Road South End",
+   "max20": "Birdham Rd South End",
+   "max10": "Birdham Rd",
+   "max4": "BIRD",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Blatch.Mill (Holmes Ave)",
+   "full_with_stop": "Blatch.Mill",
+   "full": "Blatch.Mill",
+   "max20": "Blatch.Mill",
+   "max10": "Blatch.Mil",
+   "max4": "BLAT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Bolney Road",
+   "full_with_stop": "Bolney Road",
+   "full": "Bolney Road",
+   "max20": "Bolney Road",
+   "max10": "Bolney Rd",
+   "max4": "BOLN",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Bottom of Cowley Drive",
+   "full_with_stop": "Bottom of Cowley Drive",
+   "full": "Bottom of Cowley Drive",
+   "max20": "Bottom of Cowley",
+   "max10": "Bottom of",
+   "max4": "BOTT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Bottom of Davey Drive",
+   "full_with_stop": "Bottom of Davey Drive",
+   "full": "Bottom of Davey Drive",
+   "max20": "Bottom of Davey",
+   "max10": "Bottom of",
+   "max4": "BOTT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Bottom of Elm Grove",
+   "full_with_stop": "Bottom of Elm Grove",
+   "full": "Bottom of Elm Grove",
+   "max20": "Bottom of Elm Grove",
+   "max10": "Bottom of",
+   "max4": "BOTT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Brighton Palace Pier P4",
+   "full_with_stop": "Brighton Palace Pier P4",
+   "full": "Brighton Palace Pier P4",
+   "max20": "Brighton Palace Pier",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Brighton Station B1",
+   "full_with_stop": "Brighton Station B1",
+   "full": "Brighton Station B1",
+   "max20": "Brighton Station B1",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Brighton Station B3",
+   "full_with_stop": "Brighton Station B3",
+   "full": "Brighton Station B3",
+   "max20": "Brighton Station B3",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Brighton Station B4",
+   "full_with_stop": "Brighton Station B4",
+   "full": "Brighton Station B4",
+   "max20": "Brighton Station B4",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Brighton Station B5",
+   "full_with_stop": "Brighton Station B5",
+   "full": "Brighton Station B5",
+   "max20": "Brighton Station B5",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Brighton Station B6",
+   "full_with_stop": "Brighton Station B6",
+   "full": "Brighton Station B6",
+   "max20": "Brighton Station B6",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Brighton University Falmer",
+   "full_with_stop": "Brighton University Falmer",
+   "full": "Brighton University Falmer",
+   "max20": "Brighton Uni Falmer",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Brighton University Sports Centre",
+   "full_with_stop": "Brighton University Sports Centre",
+   "full": "Brighton University Sports Centre",
+   "max20": "Brighton Uni Sports",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Buxted Rise",
+   "full_with_stop": "Buxted Rise",
+   "full": "Buxted Rise",
+   "max20": "Buxted Rise",
+   "max10": "Buxted",
+   "max4": "BUXT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Cardinal Newman School (A)",
+   "full_with_stop": "Cardinal Newman School",
+   "full": "Cardinal Newman School",
+   "max20": "Cardinal Newman",
+   "max10": "Cardinal",
+   "max4": "CARD",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Cardinal Newman School (B)",
+   "full_with_stop": "Cardinal Newman School",
+   "full": "Cardinal Newman School",
+   "max20": "Cardinal Newman",
+   "max10": "Cardinal",
+   "max4": "CARD",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Cardinal Newman School (D)",
+   "full_with_stop": "Cardinal Newman School",
+   "full": "Cardinal Newman School",
+   "max20": "Cardinal Newman",
+   "max10": "Cardinal",
+   "max4": "CARD",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Cardinal Newman School (E)",
+   "full_with_stop": "Cardinal Newman School",
+   "full": "Cardinal Newman School",
+   "max20": "Cardinal Newman",
+   "max10": "Cardinal",
+   "max4": "CARD",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Chichester Bus Station",
+   "full_with_stop": "Chichester Bus Station",
+   "full": "Chichester Bus Station",
+   "max20": "Chichester Bus Stn",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Chichester Cathedral",
+   "full_with_stop": "Chichester Cathedral",
+   "full": "Chichester Cathedral",
+   "max20": "Chichester Cathedral",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Church Lane",
+   "full_with_stop": "Church Lane",
+   "full": "Church Lane",
+   "max20": "Church Lane",
+   "max10": "Church",
+   "max4": "CHUR",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Churchill Square C6",
+   "full_with_stop": "Churchill Square C6",
+   "full": "Churchill Square C6",
+   "max20": "Churchill Square C6",
+   "max10": "Churchill",
+   "max4": "CHUR",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "College Close",
+   "full_with_stop": "College Close",
+   "full": "College Close",
+   "max20": "College Close",
+   "max10": "College",
+   "max4": "COLL",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Community Centre",
+   "full_with_stop": "Community Centre",
+   "full": "Community Centre",
+   "max20": "Community Centre",
+   "max10": "Community",
+   "max4": "COMM",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Coombe Vale",
+   "full_with_stop": "Coombe Vale",
+   "full": "Coombe Vale",
+   "max20": "Coombe Vale",
+   "max10": "Coombe",
+   "max4": "COOM",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Cornfield Road North",
+   "full_with_stop": "Cornfield Road North",
+   "full": "Cornfield Road North",
+   "max20": "Cornfield Road North",
+   "max10": "Cornfield",
+   "max4": "CORN",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Cowley Drive Shops",
+   "full_with_stop": "Cowley Drive Shops",
+   "full": "Cowley Drive Shops",
+   "max20": "Cowley Drive Shops",
+   "max10": "Cowley",
+   "max4": "COWL",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Craignair Avenue",
+   "full_with_stop": "Craignair Avenue",
+   "full": "Craignair Avenue",
+   "max20": "Craignair Avenue",
+   "max10": "Craignair",
+   "max4": "CRAI",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Cuckmere Way",
+   "full_with_stop": "Cuckmere Way",
+   "full": "Cuckmere Way",
+   "max20": "Cuckmere Way",
+   "max10": "Cuckmere",
+   "max4": "CUCK",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Devils Dyke",
+   "full_with_stop": "Devils Dyke",
+   "full": "Devils Dyke",
+   "max20": "Devils Dyke",
+   "max10": "Devils",
+   "max4": "DEVI",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Ditchling Beacon",
+   "full_with_stop": "Ditchling Beacon",
+   "full": "Ditchling Beacon",
+   "max20": "Ditchling Beacon",
+   "max10": "Ditchling",
+   "max4": "DITC",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Egremont Gate",
+   "full_with_stop": "Egremont Gate",
+   "full": "Egremont Gate",
+   "max20": "Egremont Gate",
+   "max10": "Egremont",
+   "max4": "EGRE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Falmer Gardens",
+   "full_with_stop": "Falmer Gardens",
+   "full": "Falmer Gardens",
+   "max20": "Falmer Gardens",
+   "max10": "Falmer",
+   "max4": "FALM",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Falmer Station",
+   "full_with_stop": "Falmer Station",
+   "full": "Falmer Station",
+   "max20": "Falmer Station",
+   "max10": "Falmer Stn",
+   "max4": "FALM",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Fiveways",
+   "full_with_stop": "Fiveways",
+   "full": "Fiveways",
+   "max20": "Fiveways",
+   "max10": "Fiveways",
+   "max4": "FIVE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "George Street (stop E)",
+   "full_with_stop": "George Street",
+   "full": "George Street",
+   "max20": "George Street",
+   "max10": "George St",
+   "max4": "GEOR",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "George Street (stop J)",
+   "full_with_stop": "George Street",
+   "full": "George Street",
+   "max20": "George Street",
+   "max10": "George St",
+   "max4": "GEOR",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Goldstone Valley Shops",
+   "full_with_stop": "Goldstone Valley Shops",
+   "full": "Goldstone Valley Shops",
+   "max20": "Goldstone Valley",
+   "max10": "Goldstone",
+   "max4": "GOLD",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Graham Avenue Shops",
+   "full_with_stop": "Graham Avenue Shops",
+   "full": "Graham Avenue Shops",
+   "max20": "Graham Avenue Shops",
+   "max10": "Graham Ave",
+   "max4": "GRAH",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Grenadier Hotel",
+   "full_with_stop": "Grenadier Hotel",
+   "full": "Grenadier Hotel",
+   "max20": "Grenadier Hotel",
+   "max10": "Grenadier",
+   "max4": "GREN",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Hailsham High Street",
+   "full_with_stop": "Hailsham High Street",
+   "full": "Hailsham High Street",
+   "max20": "Hailsham High Street",
+   "max10": "Hailsham",
+   "max4": "HAIL",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Hardwick Road",
+   "full_with_stop": "Hardwick Road",
+   "full": "Hardwick Road",
+   "max20": "Hardwick Road",
+   "max10": "Hardwick",
+   "max4": "HARD",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Hardwick Way",
+   "full_with_stop": "Hardwick Way",
+   "full": "Hardwick Way",
+   "max20": "Hardwick Way",
+   "max10": "Hardwick",
+   "max4": "HARD",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Hazelwick School",
+   "full_with_stop": "Hazelwick School",
+   "full": "Hazelwick School",
+   "max20": "Hazelwick School",
+   "max10": "Hazelwick",
+   "max4": "HAZE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Heathfield Community College",
+   "full_with_stop": "Heathfield Community College",
+   "full": "Heathfield Community College",
+   "max20": "Heathfield Community",
+   "max10": "Heathfield",
+   "max4": "HEAT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Heathfield Tower Street",
+   "full_with_stop": "Heathfield Tower Street",
+   "full": "Heathfield Tower Street",
+   "max20": "Heathfield Tower St",
+   "max10": "Heathfield",
+   "max4": "HEAT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Highlands Road",
+   "full_with_stop": "Highlands Road",
+   "full": "Highlands Road",
+   "max20": "Highlands Road",
+   "max10": "Highlands",
+   "max4": "HIGH",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Hollingbury ASDA",
+   "full_with_stop": "Hollingbury ASDA",
+   "full": "Hollingbury ASDA",
+   "max20": "Hollingbury ASDA",
+   "max10": "Hollingbur",
+   "max4": "HOLL",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Hollingbury Asda",
+   "full_with_stop": "Hollingbury Asda",
+   "full": "Hollingbury Asda",
+   "max20": "Hollingbury Asda",
+   "max10": "Hollingbur",
+   "max4": "HOLL",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Ifield West, Hyde Drive Shops",
+   "full_with_stop": "Ifield West, Hyde Drive Shops",
+   "full": "Ifield West, Hyde Drive Shops",
+   "max20": "Ifield W Hyde Drive",
+   "max10": "Ifield W",
+   "max4": "IFIE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Ifield West, Yewlands Walk",
+   "full_with_stop": "Ifield West, Yewlands Walk",
+   "full": "Ifield West, Yewlands Walk",
+   "max20": "Ifield W Yewlands",
+   "max10": "Ifield W",
+   "max4": "IFIE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Ifield, Shopping Parade",
+   "full_with_stop": "Ifield, Shopping Parade",
+   "full": "Ifield, Shopping Parade",
+   "max20": "Ifield Shopping",
+   "max10": "Ifield",
+   "max4": "IFIE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Imperial Arcade C7",
+   "full_with_stop": "Imperial Arcade C7",
+   "full": "Imperial Arcade C7",
+   "max20": "Imperial Arcade C7",
+   "max10": "Imperial",
+   "max4": "IMPE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "K2 Leisure Centre",
+   "full_with_stop": "K2 Leisure Centre",
+   "full": "K2 Leisure Centre",
+   "max20": "K2 Leisure Centre",
+   "max10": "K2 Leisure",
+   "max4": "KLE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Kiln Road, Broyle Estate",
+   "full_with_stop": "Kiln Road, Broyle Estate",
+   "full": "Kiln Road, Broyle Estate",
+   "max20": "Kiln Rd Broyle",
+   "max10": "Kiln Rd",
+   "max4": "KILN",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Lewes Road Bus Garage",
+   "full_with_stop": "Lewes Road Bus Garage",
+   "full": "Lewes Road Bus Garage",
+   "max20": "Lewes Rd Bus Garage",
+   "max10": "Lewes Rd",
+   "max4": "LEWE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Loder Road",
+   "full_with_stop": "Loder Road",
+   "full": "Loder Road",
+   "max20": "Loder Road",
+   "max10": "Loder Road",
+   "max4": "LODE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Longhill School Grounds",
+   "full_with_stop": "Longhill School Grounds",
+   "full": "Longhill School Grounds",
+   "max20": "Longhill School",
+   "max10": "Longhill",
+   "max4": "LONG",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Mackie Avenue Shops",
+   "full_with_stop": "Mackie Avenue Shops",
+   "full": "Mackie Avenue Shops",
+   "max20": "Mackie Avenue Shops",
+   "max10": "Mackie Ave",
+   "max4": "MACK",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Marina Cinema",
+   "full_with_stop": "Marina Cinema",
+   "full": "Marina Cinema",
+   "max20": "Marina Cinema",
+   "max10": "Marina",
+   "max4": "MARI",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Meridian Centre",
+   "full_with_stop": "Meridian Centre",
+   "full": "Meridian Centre",
+   "max20": "Meridian Centre",
+   "max10": "Meridian",
+   "max4": "MERI",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Midhurst Bus Station",
+   "full_with_stop": "Midhurst Bus Station",
+   "full": "Midhurst Bus Station",
+   "max20": "Midhurst Bus Station",
+   "max10": "Midhurst",
+   "max4": "MIDH",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Monson Road (stop L)",
+   "full_with_stop": "Monson Road",
+   "full": "Monson Road",
+   "max20": "Monson Road",
+   "max10": "Monson Rd",
+   "max4": "MONS",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Newhaven Sainsbury",
+   "full_with_stop": "Newhaven Sainsbury",
+   "full": "Newhaven Sainsbury",
+   "max20": "Newhaven Sainsbury",
+   "max10": "Newhaven",
+   "max4": "NEWH",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Newhaven Town Station",
+   "full_with_stop": "Newhaven Town Station",
+   "full": "Newhaven Town Station",
+   "max20": "Newhaven Town Stn",
+   "max10": "Newhaven",
+   "max4": "NEWH",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "North Street N1",
+   "full_with_stop": "North Street N1",
+   "full": "North Street N1",
+   "max20": "North Street N1",
+   "max10": "N St N1",
+   "max4": "NORT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "North Street N2",
+   "full_with_stop": "North Street N2",
+   "full": "North Street N2",
+   "max20": "North Street N2",
+   "max10": "N St N2",
+   "max4": "NORT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "North Street N3",
+   "full_with_stop": "North Street N3",
+   "full": "North Street N3",
+   "max20": "North Street N3",
+   "max10": "N St N3",
+   "max4": "NORT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "North Street N4",
+   "full_with_stop": "North Street N4",
+   "full": "North Street N4",
+   "max20": "North Street N4",
+   "max10": "N St N4",
+   "max4": "NORT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Northfield Crescent",
+   "full_with_stop": "Northfield Crescent",
+   "full": "Northfield Crescent",
+   "max20": "Northfield Crescent",
+   "max10": "Northfield",
+   "max4": "NORT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Old Steine S1",
+   "full_with_stop": "Old Steine S1",
+   "full": "Old Steine S1",
+   "max20": "Old Steine S1",
+   "max10": "Old Steine",
+   "max4": "OLST",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Old Steine S3",
+   "full_with_stop": "Old Steine S3",
+   "full": "Old Steine S3",
+   "max20": "Old Steine S3",
+   "max10": "Old Steine",
+   "max4": "OLST",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Palmeira Square",
+   "full_with_stop": "Palmeira Square",
+   "full": "Palmeira Square",
+   "max20": "Palmeira Square",
+   "max10": "Palmeira",
+   "max4": "PALM",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Patcham High School",
+   "full_with_stop": "Patcham High School",
+   "full": "Patcham High School",
+   "max20": "Patcham High School",
+   "max10": "Patcham",
+   "max4": "PATC",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Portslade Academy",
+   "full_with_stop": "Portslade Academy",
+   "full": "Portslade Academy",
+   "max20": "Portslade Academy",
+   "max10": "Portslade",
+   "max4": "PORT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Portslade Station (stop G)",
+   "full_with_stop": "Portslade Station",
+   "full": "Portslade Station",
+   "max20": "Portslade Station",
+   "max10": "Portslade",
+   "max4": "PORT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Red Lion",
+   "full_with_stop": "Red Lion",
+   "full": "Red Lion",
+   "max20": "Red Lion",
+   "max10": "Red Lion",
+   "max4": "RELI",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Rottingdean White Horses",
+   "full_with_stop": "Rottingdean White Horses",
+   "full": "Rottingdean White Horses",
+   "max20": "Rottingdean White",
+   "max10": "Rottingdea",
+   "max4": "ROTT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Royal Pavilion (Stop R1)",
+   "full_with_stop": "Royal Pavilion",
+   "full": "Royal Pavilion",
+   "max20": "Royal Pavilion",
+   "max10": "Royal",
+   "max4": "ROYA",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Royal Pavilion R1",
+   "full_with_stop": "Royal Pavilion R1",
+   "full": "Royal Pavilion R1",
+   "max20": "Royal Pavilion R1",
+   "max10": "Royal",
+   "max4": "ROYA",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Sainsbury Benfield Valley",
+   "full_with_stop": "Sainsbury Benfield Valley",
+   "full": "Sainsbury Benfield Valley",
+   "max20": "Sainsbury Benfield",
+   "max10": "Sainsbury",
+   "max4": "SAIN",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Sainsburys Lewes Road",
+   "full_with_stop": "Sainsburys Lewes Road",
+   "full": "Sainsburys Lewes Road",
+   "max20": "Sainsburys Lewes Rd",
+   "max10": "Sainsburys",
+   "max4": "SAIN",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Saunders Hill",
+   "full_with_stop": "Saunders Hill",
+   "full": "Saunders Hill",
+   "max20": "Saunders Hill",
+   "max10": "Saunders",
+   "max4": "SAUN",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "School Hill Bottom",
+   "full_with_stop": "School Hill Bottom",
+   "full": "School Hill Bottom",
+   "max20": "School Hill Bottom",
+   "max10": "School",
+   "max4": "SCHO",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Seaford Library",
+   "full_with_stop": "Seaford Library",
+   "full": "Seaford Library",
+   "max20": "Seaford Library",
+   "max10": "Seaford",
+   "max4": "SEAF",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Shooting Field",
+   "full_with_stop": "Shooting Field",
+   "full": "Shooting Field",
+   "max20": "Shooting Field",
+   "max10": "Shooting",
+   "max4": "SHOO",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Shoreham High Street",
+   "full_with_stop": "Shoreham High Street",
+   "full": "Shoreham High Street",
+   "max20": "Shoreham High Street",
+   "max10": "Shoreham",
+   "max4": "SHOR",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Southwick Square",
+   "full_with_stop": "Southwick Square",
+   "full": "Southwick Square",
+   "max20": "Southwick Square",
+   "max10": "Southwick",
+   "max4": "SOUT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "St Lukes Church",
+   "full_with_stop": "St Lukes Church",
+   "full": "St Lukes Church",
+   "max20": "St Lukes Church",
+   "max10": "St Lukes",
+   "max4": "LUKE",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Stanmer Village",
+   "full_with_stop": "Stanmer Village",
+   "full": "Stanmer Village",
+   "max20": "Stanmer Village",
+   "max10": "Stanmer",
+   "max4": "STAN",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Steyning Clock Tower",
+   "full_with_stop": "Steyning Clock Tower",
+   "full": "Steyning Clock Tower",
+   "max20": "Steyning Clock Tower",
+   "max10": "Steyning",
+   "max4": "STEY",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Stonehurst Court",
+   "full_with_stop": "Stonehurst Court",
+   "full": "Stonehurst Court",
+   "max20": "Stonehurst Court",
+   "max10": "Stonehurst",
+   "max4": "STON",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Sussex House",
+   "full_with_stop": "Sussex House",
+   "full": "Sussex House",
+   "max20": "Sussex House",
+   "max10": "Sussex",
+   "max4": "SUSS",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Swanborough Drive",
+   "full_with_stop": "Swanborough Drive",
+   "full": "Swanborough Drive",
+   "max20": "Swanborough Drive",
+   "max10": "Swanboroug",
+   "max4": "SWAN",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Sycamore Close",
+   "full_with_stop": "Sycamore Close",
+   "full": "Sycamore Close",
+   "max20": "Sycamore Close",
+   "max10": "Sycamore",
+   "max4": "SYCA",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Tesco",
+   "full_with_stop": "Tesco",
+   "full": "Tesco",
+   "max20": "Tesco",
+   "max10": "Tesco",
+   "max4": "TESC",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "The Amsterdam",
+   "full_with_stop": "The Amsterdam",
+   "full": "The Amsterdam",
+   "max20": "The Amsterdam",
+   "max10": "The",
+   "max4": "AMST",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Thornhill Rise",
+   "full_with_stop": "Thornhill Rise",
+   "full": "Thornhill Rise",
+   "max20": "Thornhill Rise",
+   "max10": "Thornhill",
+   "max4": "THOR",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Tilgate, Thomas Bennett Sch",
+   "full_with_stop": "Tilgate, Thomas Bennett Sch",
+   "full": "Tilgate, Thomas Bennett Sch",
+   "max20": "Tilgate Thomas",
+   "max10": "Tilgate",
+   "max4": "TILG",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Uckfield Bus Station B",
+   "full_with_stop": "Uckfield Bus Station B",
+   "full": "Uckfield Bus Station B",
+   "max20": "Uckfield Bus Stn B",
+   "max10": "Uckfield",
+   "max4": "UCKF",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Varndean College",
+   "full_with_stop": "Varndean College",
+   "full": "Varndean College",
+   "max20": "Varndean College",
+   "max10": "Varndean",
+   "max4": "VARN",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Walmer Road",
+   "full_with_stop": "Walmer Road",
+   "full": "Walmer Road",
+   "max20": "Walmer Road",
+   "max10": "Walmer Rd",
+   "max4": "WALM",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Whitehawk Bus Garage",
+   "full_with_stop": "Whitehawk Bus Garage",
+   "full": "Whitehawk Bus Garage",
+   "max20": "Whitehawk Bus Garage",
+   "max10": "Whitehawk",
+   "max4": "WHIT",
+   "reviewed": false
+  },
+  {
+   "operator": "BHBC",
+   "headsign": "Whitethorn Drive",
+   "full_with_stop": "Whitethorn Drive",
+   "full": "Whitethorn Drive",
+   "max20": "Whitethorn Drive",
+   "max10": "Whitethorn",
+   "max4": "WHIT",
+   "reviewed": false
+  },
+  {
+   "operator": "BMCS",
+   "headsign": "Holiday Inn",
+   "full_with_stop": "Holiday Inn",
+   "full": "Holiday Inn",
+   "max20": "Holiday Inn",
+   "max10": "Holiday",
+   "max4": "HOLI",
+   "reviewed": false
+  },
+  {
+   "operator": "BMCS",
+   "headsign": "Premier Inn",
+   "full_with_stop": "Premier Inn",
+   "full": "Premier Inn",
+   "max20": "Premier Inn",
+   "max10": "Premier",
+   "max4": "PREM",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Alfold Crossways, Crossways",
+   "full_with_stop": "Alfold Crossways, Crossways",
+   "full": "Alfold Crossways, Crossways",
+   "max20": "Alfold Crossways",
+   "max10": "Alfold",
+   "max4": "ALFO",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Bishop Luffa",
+   "full_with_stop": "Bishop Luffa",
+   "full": "Bishop Luffa",
+   "max20": "Bishop Luffa",
+   "max10": "Bishop",
+   "max4": "BISH",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Bognor High Street",
+   "full_with_stop": "Bognor High Street",
+   "full": "Bognor High Street",
+   "max20": "Bognor High Street",
+   "max10": "Bognor",
+   "max4": "BOGN",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Brighton Marina",
+   "full_with_stop": "Brighton Marina",
+   "full": "Brighton Marina",
+   "max20": "Brighton Marina",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Brighton Station",
+   "full_with_stop": "Brighton Station",
+   "full": "Brighton Station",
+   "max20": "Brighton Station",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Bristol Estate",
+   "full_with_stop": "Bristol Estate",
+   "full": "Bristol Estate",
+   "max20": "Bristol Estate",
+   "max10": "Bristol",
+   "max4": "BRIS",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Broadbridge Heath",
+   "full_with_stop": "Broadbridge Heath",
+   "full": "Broadbridge Heath",
+   "max20": "Broadbridge Heath",
+   "max10": "Broadbridg",
+   "max4": "BROA",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Burchetts Close",
+   "full_with_stop": "Burchetts Close",
+   "full": "Burchetts Close",
+   "max20": "Burchetts Close",
+   "max10": "Burchetts",
+   "max4": "BURC",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Burgess Hill",
+   "full_with_stop": "Burgess Hill",
+   "full": "Burgess Hill",
+   "max20": "Burgess Hill",
+   "max10": "Burgess",
+   "max4": "BURG",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Burgess Hill, Triangle",
+   "full_with_stop": "Burgess Hill, Triangle",
+   "full": "Burgess Hill, Triangle",
+   "max20": "Burgess Hill",
+   "max10": "Burgess",
+   "max4": "BURG",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Carden Crescent",
+   "full_with_stop": "Carden Crescent",
+   "full": "Carden Crescent",
+   "max20": "Carden Crescent",
+   "max10": "Carden",
+   "max4": "CARD",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Chichester",
+   "full_with_stop": "Chichester",
+   "full": "Chichester",
+   "max20": "Chichester",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Chichester Cathedral",
+   "full_with_stop": "Chichester Cathedral",
+   "full": "Chichester Cathedral",
+   "max20": "Chichester Cathedral",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Chichester, Tesco",
+   "full_with_stop": "Chichester, Tesco",
+   "full": "Chichester, Tesco",
+   "max20": "Chichester, Tesco",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Cowdry Arms",
+   "full_with_stop": "Cowdry Arms",
+   "full": "Cowdry Arms",
+   "max20": "Cowdry Arms",
+   "max10": "Cowdry",
+   "max4": "COWD",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Crawley",
+   "full_with_stop": "Crawley",
+   "full": "Crawley",
+   "max20": "Crawley",
+   "max10": "Crawley",
+   "max4": "CRAW",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Cuckfield",
+   "full_with_stop": "Cuckfield",
+   "full": "Cuckfield",
+   "max20": "Cuckfield",
+   "max10": "Cuckfield",
+   "max4": "CUCK",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Downlands School",
+   "full_with_stop": "Downlands School",
+   "full": "Downlands School",
+   "max20": "Downlands School",
+   "max10": "Downlands",
+   "max4": "DOWN",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "East Preston",
+   "full_with_stop": "East Preston",
+   "full": "East Preston",
+   "max20": "East Preston",
+   "max10": "E Preston",
+   "max4": "EAST",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "East Saltdean",
+   "full_with_stop": "East Saltdean",
+   "full": "East Saltdean",
+   "max20": "East Saltdean",
+   "max10": "E Saltdean",
+   "max4": "EAST",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "East Worthing",
+   "full_with_stop": "East Worthing",
+   "full": "East Worthing",
+   "max20": "East Worthing",
+   "max10": "E Worthing",
+   "max4": "EAST",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Ferring Library",
+   "full_with_stop": "Ferring Library",
+   "full": "Ferring Library",
+   "max20": "Ferring Library",
+   "max10": "Ferring",
+   "max4": "FERR",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Franklands Village",
+   "full_with_stop": "Franklands Village",
+   "full": "Franklands Village",
+   "max20": "Franklands Village",
+   "max10": "Franklands",
+   "max4": "FRAN",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Half Moon",
+   "full_with_stop": "Half Moon",
+   "full": "Half Moon",
+   "max20": "Half Moon",
+   "max10": "Half Moon",
+   "max4": "HALF",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Henfield",
+   "full_with_stop": "Henfield",
+   "full": "Henfield",
+   "max20": "Henfield",
+   "max10": "Henfield",
+   "max4": "HENF",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Holmbush Centre",
+   "full_with_stop": "Holmbush Centre",
+   "full": "Holmbush Centre",
+   "max20": "Holmbush Centre",
+   "max10": "Holmbush",
+   "max4": "HOLM",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Horsham",
+   "full_with_stop": "Horsham",
+   "full": "Horsham",
+   "max20": "Horsham",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Horsham, Carfax",
+   "full_with_stop": "Horsham, Carfax",
+   "full": "Horsham, Carfax",
+   "max20": "Horsham, Carfax",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Horsham, Hillside",
+   "full_with_stop": "Horsham, Hillside",
+   "full": "Horsham, Hillside",
+   "max20": "Horsham, Hillside",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Houghton",
+   "full_with_stop": "Houghton",
+   "full": "Houghton",
+   "max20": "Houghton",
+   "max10": "Houghton",
+   "max4": "HOUG",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Hurstpierpoint",
+   "full_with_stop": "Hurstpierpoint",
+   "full": "Hurstpierpoint",
+   "max20": "Hurstpierpoint",
+   "max10": "Hurstpierp",
+   "max4": "HURS",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Keymer",
+   "full_with_stop": "Keymer",
+   "full": "Keymer",
+   "max20": "Keymer",
+   "max10": "Keymer",
+   "max4": "KEYM",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Knoll Estate",
+   "full_with_stop": "Knoll Estate",
+   "full": "Knoll Estate",
+   "max20": "Knoll Estate",
+   "max10": "Knoll",
+   "max4": "KNOL",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Ladies' Mile",
+   "full_with_stop": "Ladies' Mile",
+   "full": "Ladies' Mile",
+   "max20": "Ladies' Mile",
+   "max10": "Ladies'",
+   "max4": "LADI",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Lancing",
+   "full_with_stop": "Lancing",
+   "full": "Lancing",
+   "max20": "Lancing",
+   "max10": "Lancing",
+   "max4": "LANC",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Lewes, School Hill",
+   "full_with_stop": "Lewes, School Hill",
+   "full": "Lewes, School Hill",
+   "max20": "Lewes, School Hill",
+   "max10": "Lewes",
+   "max4": "LEWE",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Lindfield",
+   "full_with_stop": "Lindfield",
+   "full": "Lindfield",
+   "max20": "Lindfield",
+   "max10": "Lindfield",
+   "max4": "LIND",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Littlehampton",
+   "full_with_stop": "Littlehampton",
+   "full": "Littlehampton",
+   "max20": "Littlehampton",
+   "max10": "Littlehamp",
+   "max4": "LITT",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Longacre Crescent",
+   "full_with_stop": "Longacre Crescent",
+   "full": "Longacre Crescent",
+   "max20": "Longacre Crescent",
+   "max10": "Longacre",
+   "max4": "LONG",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Loxwood",
+   "full_with_stop": "Loxwood",
+   "full": "Loxwood",
+   "max20": "Loxwood",
+   "max10": "Loxwood",
+   "max4": "LOXW",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Lyons Farm",
+   "full_with_stop": "Lyons Farm",
+   "full": "Lyons Farm",
+   "max20": "Lyons Farm",
+   "max10": "Lyons Farm",
+   "max4": "LYON",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Market Square",
+   "full_with_stop": "Market Square",
+   "full": "Market Square",
+   "max20": "Market Square",
+   "max10": "Market Sq",
+   "max4": "MARK",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Meadowview",
+   "full_with_stop": "Meadowview",
+   "full": "Meadowview",
+   "max20": "Meadowview",
+   "max10": "Meadowview",
+   "max4": "MEAD",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Orchard Close",
+   "full_with_stop": "Orchard Close",
+   "full": "Orchard Close",
+   "max20": "Orchard Close",
+   "max10": "Orchard",
+   "max4": "ORCH",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Patcham",
+   "full_with_stop": "Patcham",
+   "full": "Patcham",
+   "max20": "Patcham",
+   "max10": "Patcham",
+   "max4": "PATC",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Perrymount Road",
+   "full_with_stop": "Perrymount Road",
+   "full": "Perrymount Road",
+   "max20": "Perrymount Road",
+   "max10": "Perrymount",
+   "max4": "PERR",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Poplar Mews",
+   "full_with_stop": "Poplar Mews",
+   "full": "Poplar Mews",
+   "max20": "Poplar Mews",
+   "max10": "Poplar",
+   "max4": "POPL",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Portslade",
+   "full_with_stop": "Portslade",
+   "full": "Portslade",
+   "max20": "Portslade",
+   "max10": "Portslade",
+   "max4": "PORT",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Princess Royal",
+   "full_with_stop": "Princess Royal",
+   "full": "Princess Royal",
+   "max20": "Princess Royal",
+   "max10": "Princess",
+   "max4": "PRIN",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Pullborough Station",
+   "full_with_stop": "Pullborough Station",
+   "full": "Pullborough Station",
+   "max20": "Pullborough Station",
+   "max10": "Pullboroug",
+   "max4": "PULL",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Railway Station",
+   "full_with_stop": "Railway Station",
+   "full": "Railway Station",
+   "max20": "Railway Station",
+   "max10": "Station",
+   "max4": "RAIL",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Ridgeway",
+   "full_with_stop": "Ridgeway",
+   "full": "Ridgeway",
+   "max20": "Ridgeway",
+   "max10": "Ridgeway",
+   "max4": "RIDG",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Riverbank",
+   "full_with_stop": "Riverbank",
+   "full": "Riverbank",
+   "max20": "Riverbank",
+   "max10": "Riverbank",
+   "max4": "RIVE",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Rowan Way",
+   "full_with_stop": "Rowan Way",
+   "full": "Rowan Way",
+   "max20": "Rowan Way",
+   "max10": "Rowan Way",
+   "max4": "ROWA",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Rusper Road",
+   "full_with_stop": "Rusper Road",
+   "full": "Rusper Road",
+   "max20": "Rusper Road",
+   "max10": "Rusper Rd",
+   "max4": "RUSP",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Sainsbury's",
+   "full_with_stop": "Sainsbury's",
+   "full": "Sainsbury's",
+   "max20": "Sainsbury's",
+   "max10": "Sainsbury'",
+   "max4": "SAIN",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Shoreham Academy",
+   "full_with_stop": "Shoreham Academy",
+   "full": "Shoreham Academy",
+   "max20": "Shoreham Academy",
+   "max10": "Shoreham",
+   "max4": "SHOR",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Shoreham Beach",
+   "full_with_stop": "Shoreham Beach",
+   "full": "Shoreham Beach",
+   "max20": "Shoreham Beach",
+   "max10": "Shoreham",
+   "max4": "SHOR",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Shoreham-by-Sea",
+   "full_with_stop": "Shoreham-by-Sea",
+   "full": "Shoreham-by-Sea",
+   "max20": "Shoreham-by-Sea",
+   "max10": "Shoreham-b",
+   "max4": "SHOR",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "South Ferring",
+   "full_with_stop": "South Ferring",
+   "full": "South Ferring",
+   "max20": "South Ferring",
+   "max10": "S Ferring",
+   "max4": "SOUT",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "South Lancing",
+   "full_with_stop": "South Lancing",
+   "full": "South Lancing",
+   "max20": "South Lancing",
+   "max10": "S Lancing",
+   "max4": "SOUT",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "St James's Street",
+   "full_with_stop": "St James's Street",
+   "full": "St James's Street",
+   "max20": "St James's Street",
+   "max10": "St James's",
+   "max4": "JAME",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Storrington",
+   "full_with_stop": "Storrington",
+   "full": "Storrington",
+   "max20": "Storrington",
+   "max10": "Storringto",
+   "max4": "STOR",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Tarring",
+   "full_with_stop": "Tarring",
+   "full": "Tarring",
+   "max20": "Tarring",
+   "max10": "Tarring",
+   "max4": "TARR",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "The Longshore",
+   "full_with_stop": "The Longshore",
+   "full": "The Longshore",
+   "max20": "The Longshore",
+   "max10": "The",
+   "max4": "LONG",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Towers School Site",
+   "full_with_stop": "Towers School Site",
+   "full": "Towers School Site",
+   "max20": "Towers School Site",
+   "max10": "Towers",
+   "max4": "TOWE",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Uckfield",
+   "full_with_stop": "Uckfield",
+   "full": "Uckfield",
+   "max20": "Uckfield",
+   "max10": "Uckfield",
+   "max4": "UCKF",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Walberton",
+   "full_with_stop": "Walberton",
+   "full": "Walberton",
+   "max20": "Walberton",
+   "max10": "Walberton",
+   "max4": "WALB",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Walstead",
+   "full_with_stop": "Walstead",
+   "full": "Walstead",
+   "max20": "Walstead",
+   "max10": "Walstead",
+   "max4": "WALS",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "WardenPark School",
+   "full_with_stop": "WardenPark School",
+   "full": "WardenPark School",
+   "max20": "WardenPark School",
+   "max10": "WardenPark",
+   "max4": "WARD",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Washington",
+   "full_with_stop": "Washington",
+   "full": "Washington",
+   "max20": "Washington",
+   "max10": "Washington",
+   "max4": "WASH",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "West Blatchington",
+   "full_with_stop": "West Blatchington",
+   "full": "West Blatchington",
+   "max20": "West Blatchington",
+   "max10": "W",
+   "max4": "WEST",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "West Hove",
+   "full_with_stop": "West Hove",
+   "full": "West Hove",
+   "max20": "West Hove",
+   "max10": "West Hove",
+   "max4": "WEST",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Woodingdean",
+   "full_with_stop": "Woodingdean",
+   "full": "Woodingdean",
+   "max20": "Woodingdean",
+   "max10": "Woodingdea",
+   "max4": "WOOD",
+   "reviewed": false
+  },
+  {
+   "operator": "COMT",
+   "headsign": "Worthing",
+   "full_with_stop": "Worthing",
+   "full": "Worthing",
+   "max20": "Worthing",
+   "max10": "Worthing",
+   "max4": "WORT",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Birmingham - Jennens Road",
+   "full_with_stop": "Jennens Road",
+   "full": "Jennens Road",
+   "max20": "Jennens Road",
+   "max10": "Jennens Rd",
+   "max4": "JENN",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Brighton Railway Station - Stroudley Road",
+   "full_with_stop": "Stroudley Road",
+   "full": "Stroudley Road",
+   "max20": "Stroudley Road",
+   "max10": "Stroudley",
+   "max4": "STRO",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Cambridge Parkside - Stop 18",
+   "full_with_stop": "Stop 18",
+   "full": "Stop 18",
+   "max20": "Stop 18",
+   "max10": "Stop 18",
+   "max4": "STOP",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Cardiff - North Road",
+   "full_with_stop": "North Road",
+   "full": "North Road",
+   "max20": "North Road",
+   "max10": "North Road",
+   "max4": "NORT",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Gatwick Airport South Terminal",
+   "full_with_stop": "Gatwick Airport, South Terminal",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Leeds - Eastgate Victoria (F)",
+   "full_with_stop": "Eastgate Victoria",
+   "full": "Eastgate Victoria",
+   "max20": "Eastgate Victoria",
+   "max10": "Eastgate",
+   "max4": "EAST",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Leeds Cultural Stop C",
+   "full_with_stop": "Leeds, Cultural, stop C",
+   "full": "Leeds",
+   "max20": "Leeds",
+   "max10": "Leeds",
+   "max4": "LEED",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Leicester St Margaret's Bus Station",
+   "full_with_stop": "Leicester, St Margaret's Bus Station",
+   "full": "Leicester",
+   "max20": "Leicester",
+   "max10": "Leicester",
+   "max4": "LEIC",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Liverpool (One Bus Station)",
+   "full_with_stop": "Liverpool, Liverpool ONE Bus Station",
+   "full": "Liverpool",
+   "max20": "Liverpool",
+   "max10": "Liverpool",
+   "max4": "LIVE",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Manchester (Shudehill Interchange)",
+   "full_with_stop": "Manchester, Shudehill Interchange",
+   "full": "Manchester",
+   "max20": "Manchester",
+   "max10": "Manchester",
+   "max4": "MANC",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Milton Keynes (Central Station Y4)",
+   "full_with_stop": "Milton Keynes, Central Station, stop Y4",
+   "full": "Milton Keynes",
+   "max20": "Milton Keynes",
+   "max10": "Milton",
+   "max4": "MILT",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Newport Train Station",
+   "full_with_stop": "Newport, Train station",
+   "full": "Newport",
+   "max20": "Newport",
+   "max10": "Newport",
+   "max4": "NEWP",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Nottingham Broad Marsh Bus Station (Bay 1)",
+   "full_with_stop": "Nottingham, Broad Marsh Bus Station, bay 1",
+   "full": "Nottingham",
+   "max20": "Nottingham",
+   "max10": "Nottingham",
+   "max4": "NOTT",
+   "reviewed": false
+  },
+  {
+   "operator": "FLIX",
+   "headsign": "Swansea City Bus Station (Bay B and C)",
+   "full_with_stop": "Swansea, City Bus Station, bays B and C",
+   "full": "Swansea",
+   "max20": "Swansea",
+   "max10": "Swansea",
+   "max4": "SWAN",
+   "reviewed": false
+  },
+  {
+   "operator": "GHOP",
+   "headsign": "Holiday Inn",
+   "full_with_stop": "Holiday Inn",
+   "full": "Holiday Inn",
+   "max20": "Holiday Inn",
+   "max10": "Holiday",
+   "max4": "HOLI",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Abinger Hammer",
+   "full_with_stop": "Abinger Hammer",
+   "full": "Abinger Hammer",
+   "max20": "Abinger Hammer",
+   "max10": "Abinger",
+   "max4": "ABIN",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Albion House",
+   "full_with_stop": "Albion House",
+   "full": "Albion House",
+   "max20": "Albion House",
+   "max10": "Albion",
+   "max4": "ALBI",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Ashleigh Road, Fay Road",
+   "full_with_stop": "Ashleigh Road, Fay Road",
+   "full": "Ashleigh Road, Fay Road",
+   "max20": "Ashleigh Rd, Fay Rd",
+   "max10": "Ashleigh",
+   "max4": "ASHL",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Balcombe Road, Crematorium",
+   "full_with_stop": "Balcombe Road, Crematorium",
+   "full": "Balcombe Road, Crematorium",
+   "max20": "Balcombe Rd",
+   "max10": "Balcombe",
+   "max4": "BALC",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Bewbush, Brettingham Close",
+   "full_with_stop": "Bewbush, Brettingham Close",
+   "full": "Bewbush, Brettingham Close",
+   "max20": "Bewbush Brettingham",
+   "max10": "Bewbush",
+   "max4": "BEWB",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Bewbush, Dorsten Square",
+   "full_with_stop": "Bewbush, Dorsten Square",
+   "full": "Bewbush, Dorsten Square",
+   "max20": "Bewbush, Dorsten Sq",
+   "max10": "Bewbush",
+   "max4": "BEWB",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Borers Arms Road",
+   "full_with_stop": "Borers Arms Road",
+   "full": "Borers Arms Road",
+   "max20": "Borers Arms Road",
+   "max10": "Borers",
+   "max4": "BORE",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Brighton Churchill Square",
+   "full_with_stop": "Brighton Churchill Square",
+   "full": "Brighton Churchill Square",
+   "max20": "Brighton Churchill",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Broadfield Barton North",
+   "full_with_stop": "Broadfield Barton North",
+   "full": "Broadfield Barton North",
+   "max20": "Broadfield Barton N",
+   "max10": "Broadfield",
+   "max4": "BROA",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Broadfield, Barton",
+   "full_with_stop": "Broadfield, Barton",
+   "full": "Broadfield, Barton",
+   "max20": "Broadfield, Barton",
+   "max10": "Broadfield",
+   "max4": "BROA",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Burgess Hill, Church Road",
+   "full_with_stop": "Burgess Hill, Church Road",
+   "full": "Burgess Hill, Church Road",
+   "max20": "Burgess Hill Church",
+   "max10": "Burgess",
+   "max4": "BURG",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Caterham, Westway Common",
+   "full_with_stop": "Caterham, Westway Common",
+   "full": "Caterham, Westway Common",
+   "max20": "Caterham Westway",
+   "max10": "Caterham",
+   "max4": "CATE",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Charlwood, Ifield Road",
+   "full_with_stop": "Charlwood, Ifield Road",
+   "full": "Charlwood, Ifield Road",
+   "max20": "Charlwood, Ifield Rd",
+   "max10": "Charlwood",
+   "max4": "CHAR",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Chelsham Common, Great Park",
+   "full_with_stop": "Chelsham Common, Great Park",
+   "full": "Chelsham Common, Great Park",
+   "max20": "Chelsham Common",
+   "max10": "Chelsham",
+   "max4": "CHEL",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Copthorne Church",
+   "full_with_stop": "Copthorne Church",
+   "full": "Copthorne Church",
+   "max20": "Copthorne Church",
+   "max10": "Copthorne",
+   "max4": "COPT",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Copthorne, Church Lane",
+   "full_with_stop": "Copthorne, Church Lane",
+   "full": "Copthorne, Church Lane",
+   "max20": "Copthorne Church",
+   "max10": "Copthorne",
+   "max4": "COPT",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Copthorne, Dukes Head",
+   "full_with_stop": "Copthorne, Dukes Head",
+   "full": "Copthorne, Dukes Head",
+   "max20": "Copthorne Dukes Head",
+   "max10": "Copthorne",
+   "max4": "COPT",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Crabbet Park, Sedgefield Close",
+   "full_with_stop": "Crabbet Park, Sedgefield Close",
+   "full": "Crabbet Park, Sedgefield Close",
+   "max20": "Crabbet Pk",
+   "max10": "Crabbet Pk",
+   "max4": "CRAB",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Crawley Bus Station E",
+   "full_with_stop": "Crawley Bus Station E",
+   "full": "Crawley Bus Station E",
+   "max20": "Crawley Bus Stn E",
+   "max10": "Crawley",
+   "max4": "CRAW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Crawley Bus Station F",
+   "full_with_stop": "Crawley Bus Station F",
+   "full": "Crawley Bus Station F",
+   "max20": "Crawley Bus Stn F",
+   "max10": "Crawley",
+   "max4": "CRAW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Crawley Bus Station I",
+   "full_with_stop": "Crawley Bus Station I",
+   "full": "Crawley Bus Station I",
+   "max20": "Crawley Bus Stn I",
+   "max10": "Crawley",
+   "max4": "CRAW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Crawley Road",
+   "full_with_stop": "Crawley Road",
+   "full": "Crawley Road",
+   "max20": "Crawley Road",
+   "max10": "Crawley Rd",
+   "max4": "CRAW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Crawley, Haslett Ave West TC",
+   "full_with_stop": "Crawley, Haslett Ave West TC",
+   "full": "Crawley, Haslett Ave West TC",
+   "max20": "Crawley Haslett Ave",
+   "max10": "Crawley",
+   "max4": "CRAW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Crawley, Haslett Ave West TD",
+   "full_with_stop": "Crawley, Haslett Ave West TD",
+   "full": "Crawley, Haslett Ave West TD",
+   "max20": "Crawley Haslett Ave",
+   "max10": "Crawley",
+   "max4": "CRAW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Crawley, Station Way TB",
+   "full_with_stop": "Crawley, Station Way TB",
+   "full": "Crawley, Station Way TB",
+   "max20": "Crawley, Stn Way TB",
+   "max10": "Crawley",
+   "max4": "CRAW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Crawley, Station Way TE",
+   "full_with_stop": "Crawley, Station Way TE",
+   "full": "Crawley, Station Way TE",
+   "max20": "Crawley, Stn Way TE",
+   "max10": "Crawley",
+   "max4": "CRAW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Culverden Down, Bennett Sch",
+   "full_with_stop": "Culverden Down, Bennett Sch",
+   "full": "Culverden Down, Bennett Sch",
+   "max20": "Culverden Down",
+   "max10": "Culverden",
+   "max4": "CULV",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Depot Road, Stirling Way",
+   "full_with_stop": "Depot Road, Stirling Way",
+   "full": "Depot Road, Stirling Way",
+   "max20": "Depot Rd Stirling",
+   "max10": "Depot Rd",
+   "max4": "DEPO",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Dorking Station",
+   "full_with_stop": "Dorking Station",
+   "full": "Dorking Station",
+   "max20": "Dorking Station",
+   "max10": "Dorking",
+   "max4": "DORK",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "East Grinstead Station",
+   "full_with_stop": "East Grinstead Station",
+   "full": "East Grinstead Station",
+   "max20": "East Grinstead Stn",
+   "max10": "E",
+   "max4": "EAST",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "East Grinstead, High Street",
+   "full_with_stop": "East Grinstead, High Street",
+   "full": "East Grinstead, High Street",
+   "max20": "E Grinstead, High St",
+   "max10": "E",
+   "max4": "EAST",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "East Grinstead, King Street",
+   "full_with_stop": "East Grinstead, King Street",
+   "full": "East Grinstead, King Street",
+   "max20": "E Grinstead, King St",
+   "max10": "E",
+   "max4": "EAST",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Eastbourne, Cornfield Road",
+   "full_with_stop": "Eastbourne, Cornfield Road",
+   "full": "Eastbourne, Cornfield Road",
+   "max20": "Eastbourne Cornfield",
+   "max10": "Eastbourne",
+   "max4": "EAST",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Epsom, Clock Tower",
+   "full_with_stop": "Epsom, Clock Tower",
+   "full": "Epsom, Clock Tower",
+   "max20": "Epsom, Clock Tower",
+   "max10": "Epsom",
+   "max4": "EPSO",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Forest Row, Post Horn Lane",
+   "full_with_stop": "Forest Row, Post Horn Lane",
+   "full": "Forest Row, Post Horn Lane",
+   "max20": "Forest Row Post Horn",
+   "max10": "Forest Row",
+   "max4": "FORE",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Forge Wood",
+   "full_with_stop": "Forge Wood",
+   "full": "Forge Wood",
+   "max20": "Forge Wood",
+   "max10": "Forge Wood",
+   "max4": "FORG",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Gatwick Road North",
+   "full_with_stop": "Gatwick Road North",
+   "full": "Gatwick Road North",
+   "max20": "Gatwick Road North",
+   "max10": "Gatwick Rd",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Gatwick South, Atlantic House",
+   "full_with_stop": "Gatwick South, Atlantic House",
+   "full": "Gatwick South, Atlantic House",
+   "max20": "Gatwick S Atlantic",
+   "max10": "Gatwick S",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Gatwick, North Terminal",
+   "full_with_stop": "Gatwick, North Terminal",
+   "full": "Gatwick, North Terminal",
+   "max20": "Gatwick, N Terminal",
+   "max10": "Gatwick N",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Gatwick, South Terminal",
+   "full_with_stop": "Gatwick, South Terminal",
+   "full": "Gatwick, South Terminal",
+   "max20": "Gatwick, S Terminal",
+   "max10": "Gatwick S",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Godstone Green",
+   "full_with_stop": "Godstone Green",
+   "full": "Godstone Green",
+   "max20": "Godstone Green",
+   "max10": "Godstone",
+   "max4": "GODS",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Harwood Road, Plovers Road",
+   "full_with_stop": "Harwood Road, Plovers Road",
+   "full": "Harwood Road, Plovers Road",
+   "max20": "Harwood Rd Plovers",
+   "max10": "Harwood Rd",
+   "max4": "HARW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Haywards Heath, Perrymount Rd",
+   "full_with_stop": "Haywards Heath, Perrymount Rd",
+   "full": "Haywards Heath, Perrymount Rd",
+   "max20": "Haywards Heath",
+   "max10": "Haywards",
+   "max4": "HAYW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Haywards Heath, Prin Roy Hosp",
+   "full_with_stop": "Haywards Heath, Prin Roy Hosp",
+   "full": "Haywards Heath, Prin Roy Hosp",
+   "max20": "Haywards Heath Prin",
+   "max10": "Haywards",
+   "max4": "HAYW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Hazelwick Avenue",
+   "full_with_stop": "Hazelwick Avenue",
+   "full": "Hazelwick Avenue",
+   "max20": "Hazelwick Avenue",
+   "max10": "Hazelwick",
+   "max4": "HAZE",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Holy Trinity School",
+   "full_with_stop": "Holy Trinity School",
+   "full": "Holy Trinity School",
+   "max20": "Holy Trinity School",
+   "max10": "Holy",
+   "max4": "HOLY",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Horley, Consort Way",
+   "full_with_stop": "Horley, Consort Way",
+   "full": "Horley, Consort Way",
+   "max20": "Horley, Consort Way",
+   "max10": "Horley",
+   "max4": "HORL",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Horsham Bus Station A",
+   "full_with_stop": "Horsham Bus Station A",
+   "full": "Horsham Bus Station A",
+   "max20": "Horsham Bus Stn A",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Horsham Bus Station B",
+   "full_with_stop": "Horsham Bus Station B",
+   "full": "Horsham Bus Station B",
+   "max20": "Horsham Bus Stn B",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Horsham Bus Station C",
+   "full_with_stop": "Horsham Bus Station C",
+   "full": "Horsham Bus Station C",
+   "max20": "Horsham Bus Stn C",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Horsham Bus Station D",
+   "full_with_stop": "Horsham Bus Station D",
+   "full": "Horsham Bus Station D",
+   "max20": "Horsham Bus Stn D",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Horsham Bus Station E",
+   "full_with_stop": "Horsham Bus Station E",
+   "full": "Horsham Bus Station E",
+   "max20": "Horsham Bus Stn E",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Horsham, Forest School",
+   "full_with_stop": "Horsham, Forest School",
+   "full": "Horsham, Forest School",
+   "max20": "Horsham Forest",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Imberhorne Lower School",
+   "full_with_stop": "Imberhorne Lower School",
+   "full": "Imberhorne Lower School",
+   "max20": "Imberhorne Lower",
+   "max10": "Imberhorne",
+   "max4": "IMBE",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Imberhorne Upper School",
+   "full_with_stop": "Imberhorne Upper School",
+   "full": "Imberhorne Upper School",
+   "max20": "Imberhorne Upper",
+   "max10": "Imberhorne",
+   "max4": "IMBE",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Kiln Lane Sainsbury's",
+   "full_with_stop": "Kiln Lane Sainsbury's",
+   "full": "Kiln Lane Sainsbury's",
+   "max20": "Kiln Lane",
+   "max10": "Kiln Lane",
+   "max4": "KILN",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Kilnwood Vale, Millpond Lane",
+   "full_with_stop": "Kilnwood Vale, Millpond Lane",
+   "full": "Kilnwood Vale, Millpond Lane",
+   "max20": "Kilnwood Vale",
+   "max10": "Kilnwood",
+   "max4": "KILN",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Leatherhead Station",
+   "full_with_stop": "Leatherhead Station",
+   "full": "Leatherhead Station",
+   "max20": "Leatherhead Station",
+   "max10": "Leatherhea",
+   "max4": "LEAT",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Leatherhead, The Crescent",
+   "full_with_stop": "Leatherhead, The Crescent",
+   "full": "Leatherhead, The Crescent",
+   "max20": "Leatherhead The",
+   "max10": "Leatherhea",
+   "max4": "LEAT",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Lingfield Station",
+   "full_with_stop": "Lingfield Station",
+   "full": "Lingfield Station",
+   "max20": "Lingfield Station",
+   "max10": "Lingfield",
+   "max4": "LING",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Lingfield, War Memorial",
+   "full_with_stop": "Lingfield, War Memorial",
+   "full": "Lingfield, War Memorial",
+   "max20": "Lingfield War",
+   "max10": "Lingfield",
+   "max4": "LING",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Maidenbower Place",
+   "full_with_stop": "Maidenbower Place",
+   "full": "Maidenbower Place",
+   "max20": "Maidenbower Place",
+   "max10": "Maidenbowe",
+   "max4": "MAID",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Maidenbower, Matthews Drive",
+   "full_with_stop": "Maidenbower, Matthews Drive",
+   "full": "Maidenbower, Matthews Drive",
+   "max20": "Maidenbower Matthews",
+   "max10": "Maidenbowe",
+   "max4": "MAID",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Merryfield Drive, The Coot",
+   "full_with_stop": "Merryfield Drive, The Coot",
+   "full": "Merryfield Drive, The Coot",
+   "max20": "Merryfield Drive The",
+   "max10": "Merryfield",
+   "max4": "MERR",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Mowbray, Moat Road",
+   "full_with_stop": "Mowbray, Moat Road",
+   "full": "Mowbray, Moat Road",
+   "max20": "Mowbray, Moat Road",
+   "max10": "Mowbray",
+   "max4": "MOWB",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Old Steine S3",
+   "full_with_stop": "Old Steine S3",
+   "full": "Old Steine S3",
+   "max20": "Old Steine S3",
+   "max10": "Old Steine",
+   "max4": "OLST",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Orchard Drive",
+   "full_with_stop": "Orchard Drive",
+   "full": "Orchard Drive",
+   "max20": "Orchard Drive",
+   "max10": "Orchard",
+   "max4": "ORCH",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Oxted School, Bluehouse Lane",
+   "full_with_stop": "Oxted School, Bluehouse Lane",
+   "full": "Oxted School, Bluehouse Lane",
+   "max20": "Oxted School",
+   "max10": "Oxted",
+   "max4": "OXTE",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Oxted, Council Offices",
+   "full_with_stop": "Oxted, Council Offices",
+   "full": "Oxted, Council Offices",
+   "max20": "Oxted Council",
+   "max10": "Oxted",
+   "max4": "OXTE",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Park 25",
+   "full_with_stop": "Park 25",
+   "full": "Park 25",
+   "max20": "Park 25",
+   "max10": "Park 25",
+   "max4": "PARK",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Pease Pottage Services",
+   "full_with_stop": "Pease Pottage Services",
+   "full": "Pease Pottage Services",
+   "max20": "Pease Pottage",
+   "max10": "Pease",
+   "max4": "PEAS",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Pound Hill, Worth Rd Parade",
+   "full_with_stop": "Pound Hill, Worth Rd Parade",
+   "full": "Pound Hill, Worth Rd Parade",
+   "max20": "Pound Hill Worth Rd",
+   "max10": "Pound Hill",
+   "max4": "POUN",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Prince Albert",
+   "full_with_stop": "Prince Albert",
+   "full": "Prince Albert",
+   "max20": "Prince Albert",
+   "max10": "Prince",
+   "max4": "PRIN",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Redhill Bus Station 1",
+   "full_with_stop": "Redhill Bus Station 1",
+   "full": "Redhill Bus Station 1",
+   "max20": "Redhill Bus Stn 1",
+   "max10": "Redhill",
+   "max4": "REDH",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Reigate College",
+   "full_with_stop": "Reigate College",
+   "full": "Reigate College",
+   "max20": "Reigate College",
+   "max10": "Reigate",
+   "max4": "REIG",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Royal Sussex County Hospital",
+   "full_with_stop": "Royal Sussex County Hospital",
+   "full": "Royal Sussex County Hospital",
+   "max20": "Royal Sussex County",
+   "max10": "Royal",
+   "max4": "ROYA",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Rusper Road, Naldrett Close",
+   "full_with_stop": "Rusper Road, Naldrett Close",
+   "full": "Rusper Road, Naldrett Close",
+   "max20": "Rusper Rd Naldrett",
+   "max10": "Rusper Rd",
+   "max4": "RUSP",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Selsdon Library",
+   "full_with_stop": "Selsdon Library",
+   "full": "Selsdon Library",
+   "max20": "Selsdon Library",
+   "max10": "Selsdon",
+   "max4": "SELS",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Shere Village Hall",
+   "full_with_stop": "Shere Village Hall",
+   "full": "Shere Village Hall",
+   "max20": "Shere Village Hall",
+   "max10": "Shere",
+   "max4": "SHER",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Snow Hill Crossroads",
+   "full_with_stop": "Snow Hill Crossroads",
+   "full": "Snow Hill Crossroads",
+   "max20": "Snow Hill Crossroads",
+   "max10": "Snow Hill",
+   "max4": "SNOW",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Southwater, Cedar Dr/The Copse",
+   "full_with_stop": "Southwater, Cedar Dr/The Copse",
+   "full": "Southwater, Cedar Dr/The Copse",
+   "max20": "Southwater Cedar",
+   "max10": "Southwater",
+   "max4": "SOUT",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Southwater, Cripplegate Corner",
+   "full_with_stop": "Southwater, Cripplegate Corner",
+   "full": "Southwater, Cripplegate Corner",
+   "max20": "Southwater",
+   "max10": "Southwater",
+   "max4": "SOUT",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Southwater, Lintot Square",
+   "full_with_stop": "Southwater, Lintot Square",
+   "full": "Southwater, Lintot Square",
+   "max20": "Southwater Lintot Sq",
+   "max10": "Southwater",
+   "max4": "SOUT",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "St Mary's Drive, Park Way",
+   "full_with_stop": "St Mary's Drive, Park Way",
+   "full": "St Mary's Drive, Park Way",
+   "max20": "St Mary's Drive Pk",
+   "max10": "St Mary's",
+   "max4": "MARY",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "St Wilfrids School",
+   "full_with_stop": "St Wilfrids School",
+   "full": "St Wilfrids School",
+   "max20": "St Wilfrids School",
+   "max10": "St",
+   "max4": "WILF",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Stone Quarry Estate",
+   "full_with_stop": "Stone Quarry Estate",
+   "full": "Stone Quarry Estate",
+   "max20": "Stone Quarry Estate",
+   "max10": "Stone",
+   "max4": "STON",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Sutton Bus Garage",
+   "full_with_stop": "Sutton Bus Garage",
+   "full": "Sutton Bus Garage",
+   "max20": "Sutton Bus Garage",
+   "max10": "Sutton Bus",
+   "max4": "SUTT",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Tulleys Farm East",
+   "full_with_stop": "Tulleys Farm East",
+   "full": "Tulleys Farm East",
+   "max20": "Tulleys Farm East",
+   "max10": "Tulleys",
+   "max4": "TULL",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Tunbridge Wells, Royal Vic Place",
+   "full_with_stop": "Tunbridge Wells, Royal Vic Place",
+   "full": "Tunbridge Wells, Royal Vic Place",
+   "max20": "Tunbridge Wells",
+   "max10": "Tunbridge",
+   "max4": "TUNB",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Westvale Park, Westvale Road",
+   "full_with_stop": "Westvale Park, Westvale Road",
+   "full": "Westvale Park, Westvale Road",
+   "max20": "Westvale Pk Westvale",
+   "max10": "Westvale",
+   "max4": "WEST",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Woodgate Primary Academy",
+   "full_with_stop": "Woodgate Primary Academy",
+   "full": "Woodgate Primary Academy",
+   "max20": "Woodgate Primary",
+   "max10": "Woodgate",
+   "max4": "WOOD",
+   "reviewed": false
+  },
+  {
+   "operator": "METR",
+   "headsign": "Worthing Pier",
+   "full_with_stop": "Worthing Pier",
+   "full": "Worthing Pier",
+   "max20": "Worthing Pier",
+   "max10": "Worthing",
+   "max4": "WORT",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Belgravia, Victoria - Brighton",
+   "full_with_stop": "Brighton",
+   "full": "Brighton",
+   "max20": "Brighton",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Belgravia, Victoria - Brighton Rail Station Stroudley Road opposite",
+   "full_with_stop": "Brighton, Station",
+   "full": "Brighton",
+   "max20": "Brighton",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Belgravia, Victoria - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Belgravia, Victoria - South Lancing, Lancing",
+   "full_with_stop": "Lancing, South Lancing",
+   "full": "Lancing",
+   "max20": "Lancing",
+   "max10": "Lancing",
+   "max4": "LANC",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Belgravia, Victoria - Worthing",
+   "full_with_stop": "Worthing",
+   "full": "Worthing",
+   "max20": "Worthing",
+   "max10": "Worthing",
+   "max4": "WORT",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Boomtown Fair Matterley Estate - Brighton",
+   "full_with_stop": "Brighton",
+   "full": "Brighton",
+   "max20": "Brighton",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Boomtown Fair Matterley Estate - Worthing",
+   "full_with_stop": "Worthing",
+   "full": "Worthing",
+   "max20": "Worthing",
+   "max10": "Worthing",
+   "max4": "WORT",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Brighton - Belgravia, Victoria",
+   "full_with_stop": "London Victoria, Victoria Coach Station",
+   "full": "London Victoria",
+   "max20": "London Victoria",
+   "max10": "London",
+   "max4": "LOND",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Brighton - Boomtown Fair Matterley Estate",
+   "full_with_stop": "Boomtown Fair Matterley Estate",
+   "full": "Boomtown Fair Matterley Estate",
+   "max20": "Boomtown Fair",
+   "max10": "Boomtown",
+   "max4": "BOOM",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Brighton - Glastonbury Festival Coach Park",
+   "full_with_stop": "Glastonbury Festival, Coach park",
+   "full": "Glastonbury Festival",
+   "max20": "Glastonbury Festival",
+   "max10": "Glastonbur",
+   "max4": "GLAS",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Brighton - Green Man Festival Glanusk Park Estate Crickho",
+   "full_with_stop": "Green Man Festival Glanusk Park Estate Crickho",
+   "full": "Green Man Festival Glanusk Park Estate Crickho",
+   "max20": "Green Man Festival",
+   "max10": "Green Man",
+   "max4": "GREE",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Brighton - Tokyngton, London",
+   "full_with_stop": "Wembley, Tokyngton",
+   "full": "Wembley",
+   "max20": "Wembley",
+   "max10": "Wembley",
+   "max4": "WEMB",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Brighton Rail Station Stroudley Road opposite - Victoria, London",
+   "full_with_stop": "London Victoria, Victoria Coach Station",
+   "full": "London Victoria",
+   "max20": "London Victoria",
+   "max10": "London",
+   "max4": "LOND",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Bristol - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Crymlyn Burrows - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Derby - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Digbeth, Birmingham - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Dudley - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - Belgravia, Victoria",
+   "full_with_stop": "London Victoria, Victoria Coach Station",
+   "full": "London Victoria",
+   "max20": "London Victoria",
+   "max10": "London",
+   "max4": "LOND",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - Brighton",
+   "full_with_stop": "Brighton",
+   "full": "Brighton",
+   "max20": "Brighton",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - Bristol",
+   "full_with_stop": "Bristol",
+   "full": "Bristol",
+   "max20": "Bristol",
+   "max10": "Bristol",
+   "max4": "BRIS",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - Derby",
+   "full_with_stop": "Derby",
+   "full": "Derby",
+   "max20": "Derby",
+   "max10": "Derby",
+   "max4": "DERB",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - Digbeth, Birmingham",
+   "full_with_stop": "Birmingham, Digbeth",
+   "full": "Birmingham",
+   "max20": "Birmingham",
+   "max10": "Birmingham",
+   "max4": "BIRM",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - Luton Airport, Luton",
+   "full_with_stop": "Luton Airport",
+   "full": "Luton Airport",
+   "max20": "Luton Airport",
+   "max10": "Luton",
+   "max4": "LUTO",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - Nottingham",
+   "full_with_stop": "Nottingham",
+   "full": "Nottingham",
+   "max20": "Nottingham",
+   "max10": "Nottingham",
+   "max4": "NOTT",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - South Lancing, Lancing",
+   "full_with_stop": "Lancing, South Lancing",
+   "full": "Lancing",
+   "max20": "Lancing",
+   "max10": "Lancing",
+   "max4": "LANC",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - Swansea",
+   "full_with_stop": "Swansea",
+   "full": "Swansea",
+   "max20": "Swansea",
+   "max10": "Swansea",
+   "max4": "SWAN",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - Wolverhampton",
+   "full_with_stop": "Wolverhampton",
+   "full": "Wolverhampton",
+   "max20": "Wolverhampton",
+   "max10": "Wolverhamp",
+   "max4": "WOLV",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Gatwick Airport - Worthing",
+   "full_with_stop": "Worthing",
+   "full": "Worthing",
+   "max20": "Worthing",
+   "max10": "Worthing",
+   "max4": "WORT",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Glastonbury Festival Coach Park - Brighton",
+   "full_with_stop": "Brighton",
+   "full": "Brighton",
+   "max20": "Brighton",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Green Man Festival Glanusk Park Estate Crickho - Brighton",
+   "full_with_stop": "Brighton",
+   "full": "Brighton",
+   "max20": "Brighton",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Heathrow Airport, London - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Luton Airport, Luton - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Luton Town Centre, Luton - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Northampton (Grange Park) - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Nottingham - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Pontcanna, Cardiff - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "South Lancing, Lancing - Victoria, London",
+   "full_with_stop": "London Victoria, Victoria Coach Station",
+   "full": "London Victoria",
+   "max20": "London Victoria",
+   "max10": "London",
+   "max4": "LOND",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Swansea - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Tokyngton, London - Brighton",
+   "full_with_stop": "Brighton",
+   "full": "Brighton",
+   "max20": "Brighton",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Wolverhampton - Gatwick Airport",
+   "full_with_stop": "Gatwick Airport",
+   "full": "Gatwick Airport",
+   "max20": "Gatwick Airport",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Worthing - Boomtown Fair Matterley Estate",
+   "full_with_stop": "Boomtown Fair Matterley Estate",
+   "full": "Boomtown Fair Matterley Estate",
+   "max20": "Boomtown Fair",
+   "max10": "Boomtown",
+   "max4": "BOOM",
+   "reviewed": false
+  },
+  {
+   "operator": "NATX",
+   "headsign": "Worthing - Victoria, London",
+   "full_with_stop": "London Victoria, Victoria Coach Station",
+   "full": "London Victoria",
+   "max20": "London Victoria",
+   "max10": "London",
+   "max4": "LOND",
+   "reviewed": false
+  },
+  {
+   "operator": "OXBC",
+   "headsign": "Gatwick Airport, North Terminal Bus Station",
+   "full_with_stop": "Gatwick Airport, North Terminal Bus Station",
+   "full": "Gatwick Airport, North Terminal Bus Station",
+   "max20": "Gatwick Airport N",
+   "max10": "Gatwick",
+   "max4": "GATW",
+   "reviewed": false
+  },
+  {
+   "operator": "OXBC",
+   "headsign": "Oxford City Centre, Gloucester Green Bus Station",
+   "full_with_stop": "Oxford City Centre, Gloucester Green Bus Station",
+   "full": "Oxford City Centre, Gloucester Green Bus Station",
+   "max20": "Oxford City Ctr",
+   "max10": "Oxford",
+   "max4": "OXFO",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Angmering North Drive",
+   "full_with_stop": "Angmering North Drive",
+   "full": "Angmering North Drive",
+   "max20": "Angmering N Drive",
+   "max10": "Angmering",
+   "max4": "ANGM",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Angmering Quiet Waters",
+   "full_with_stop": "Angmering Quiet Waters",
+   "full": "Angmering Quiet Waters",
+   "max20": "Angmering Quiet",
+   "max10": "Angmering",
+   "max4": "ANGM",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Angmering Village Green",
+   "full_with_stop": "Angmering Village Green",
+   "full": "Angmering Village Green",
+   "max20": "Angmering Village",
+   "max10": "Angmering",
+   "max4": "ANGM",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Arundel Jarvis Road",
+   "full_with_stop": "Arundel Jarvis Road",
+   "full": "Arundel Jarvis Road",
+   "max20": "Arundel Jarvis Road",
+   "max10": "Arundel",
+   "max4": "ARUN",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Barnham Railway Station",
+   "full_with_stop": "Barnham Railway Station",
+   "full": "Barnham Railway Station",
+   "max20": "Barnham Station",
+   "max10": "Barnham",
+   "max4": "BARN",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Bilsham Comet Corner",
+   "full_with_stop": "Bilsham Comet Corner",
+   "full": "Bilsham Comet Corner",
+   "max20": "Bilsham Comet Corner",
+   "max10": "Bilsham",
+   "max4": "BILS",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Bognor Regis High Street",
+   "full_with_stop": "Bognor Regis High Street",
+   "full": "Bognor Regis High Street",
+   "max20": "Bognor Regis High St",
+   "max10": "Bognor",
+   "max4": "BOGN",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Bognor Regis Hotham Park",
+   "full_with_stop": "Bognor Regis Hotham Park",
+   "full": "Bognor Regis Hotham Park",
+   "max20": "Bognor Regis Hotham",
+   "max10": "Bognor",
+   "max4": "BOGN",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Bognor Regis Station",
+   "full_with_stop": "Bognor Regis Station",
+   "full": "Bognor Regis Station",
+   "max20": "Bognor Regis Station",
+   "max10": "Bognor",
+   "max4": "BOGN",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Bosham Car Park",
+   "full_with_stop": "Bosham Car Park",
+   "full": "Bosham Car Park",
+   "max20": "Bosham Car Park",
+   "max10": "Bosham Car",
+   "max4": "BOSH",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Brighton Imperial Arcade",
+   "full_with_stop": "Brighton Imperial Arcade",
+   "full": "Brighton Imperial Arcade",
+   "max20": "Brighton Imperial",
+   "max10": "Brighton",
+   "max4": "BRIG",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Chichester Bishop Luffa School",
+   "full_with_stop": "Chichester Bishop Luffa School",
+   "full": "Chichester Bishop Luffa School",
+   "max20": "Chichester Bishop",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Chichester Bus Station",
+   "full_with_stop": "Chichester Bus Station",
+   "full": "Chichester Bus Station",
+   "max20": "Chichester Bus Stn",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Chichester Cathedral",
+   "full_with_stop": "Chichester Cathedral",
+   "full": "Chichester Cathedral",
+   "max20": "Chichester Cathedral",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Chichester Chichester Park Hotel",
+   "full_with_stop": "Chichester Chichester Park Hotel",
+   "full": "Chichester Chichester Park Hotel",
+   "max20": "Chichester",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Chichester South Bank",
+   "full_with_stop": "Chichester South Bank",
+   "full": "Chichester South Bank",
+   "max20": "Chichester S Bank",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Chichester St Pancras",
+   "full_with_stop": "Chichester St Pancras",
+   "full": "Chichester St Pancras",
+   "max20": "Chichester St",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Chichester Tesco",
+   "full_with_stop": "Chichester Tesco",
+   "full": "Chichester Tesco",
+   "max20": "Chichester Tesco",
+   "max10": "Chichester",
+   "max4": "CHIC",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Durrington Moore Close",
+   "full_with_stop": "Durrington Moore Close",
+   "full": "Durrington Moore Close",
+   "max20": "Durrington Moore",
+   "max10": "Durrington",
+   "max4": "DURR",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Durrington Tesco",
+   "full_with_stop": "Durrington Tesco",
+   "full": "Durrington Tesco",
+   "max20": "Durrington Tesco",
+   "max10": "Durrington",
+   "max4": "DURR",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Elmer Templesheen Road",
+   "full_with_stop": "Elmer Templesheen Road",
+   "full": "Elmer Templesheen Road",
+   "max20": "Elmer Templesheen Rd",
+   "max10": "Elmer",
+   "max4": "ELME",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Flansham Alfriston Close",
+   "full_with_stop": "Flansham Alfriston Close",
+   "full": "Flansham Alfriston Close",
+   "max20": "Flansham Alfriston",
+   "max10": "Flansham",
+   "max4": "FLAN",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Fontwell Park Racecourse",
+   "full_with_stop": "Fontwell Park Racecourse",
+   "full": "Fontwell Park Racecourse",
+   "max20": "Fontwell Pk",
+   "max10": "Fontwell",
+   "max4": "FONT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Furzefield",
+   "full_with_stop": "Furzefield",
+   "full": "Furzefield",
+   "max20": "Furzefield",
+   "max10": "Furzefield",
+   "max4": "FURZ",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Goodwood Festival of Speed",
+   "full_with_stop": "Goodwood Festival of Speed",
+   "full": "Goodwood Festival of Speed",
+   "max20": "Goodwood Festival of",
+   "max10": "Goodwood",
+   "max4": "GOOD",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Goring by Sea Aldsworth Avenue",
+   "full_with_stop": "Goring by Sea Aldsworth Avenue",
+   "full": "Goring by Sea Aldsworth Avenue",
+   "max20": "Goring by Sea",
+   "max10": "Goring by",
+   "max4": "GORI",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Guildford Bus Station",
+   "full_with_stop": "Guildford Bus Station",
+   "full": "Guildford Bus Station",
+   "max20": "Guildford Bus Stn",
+   "max10": "Guildford",
+   "max4": "GUIL",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Hammer Hill Estate",
+   "full_with_stop": "Hammer Hill Estate",
+   "full": "Hammer Hill Estate",
+   "max20": "Hammer Hill Estate",
+   "max10": "Hammer",
+   "max4": "HAMM",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Haslemere Haslemere Railway Station",
+   "full_with_stop": "Haslemere Haslemere Railway Station",
+   "full": "Haslemere Haslemere Railway Station",
+   "max20": "Haslemere Haslemere",
+   "max10": "Haslemere",
+   "max4": "HASL",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Henfield High Street",
+   "full_with_stop": "Henfield High Street",
+   "full": "Henfield High Street",
+   "max20": "Henfield High Street",
+   "max10": "Henfield",
+   "max4": "HENF",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Henfield Wantley Hill Estate",
+   "full_with_stop": "Henfield Wantley Hill Estate",
+   "full": "Henfield Wantley Hill Estate",
+   "max20": "Henfield Wantley",
+   "max10": "Henfield",
+   "max4": "HENF",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Hobart Close",
+   "full_with_stop": "Hobart Close",
+   "full": "Hobart Close",
+   "max20": "Hobart Close",
+   "max10": "Hobart",
+   "max4": "HOBA",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Horsham Bus Station",
+   "full_with_stop": "Horsham Bus Station",
+   "full": "Horsham Bus Station",
+   "max20": "Horsham Bus Station",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Horsham Railway Station",
+   "full_with_stop": "Horsham Railway Station",
+   "full": "Horsham Railway Station",
+   "max20": "Horsham Station",
+   "max10": "Horsham",
+   "max4": "HORS",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Lancing Crabtree Lane",
+   "full_with_stop": "Lancing Crabtree Lane",
+   "full": "Lancing Crabtree Lane",
+   "max20": "Lancing Crabtree",
+   "max10": "Lancing",
+   "max4": "LANC",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Lancing Crabtree Parade",
+   "full_with_stop": "Lancing Crabtree Parade",
+   "full": "Lancing Crabtree Parade",
+   "max20": "Lancing Crabtree",
+   "max10": "Lancing",
+   "max4": "LANC",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Liphook The Square",
+   "full_with_stop": "Liphook The Square",
+   "full": "Liphook The Square",
+   "max20": "Liphook The Square",
+   "max10": "Liphook",
+   "max4": "LIPH",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Littlehampton Anchor Springs",
+   "full_with_stop": "Littlehampton Anchor Springs",
+   "full": "Littlehampton Anchor Springs",
+   "max20": "Littlehampton Anchor",
+   "max10": "Littlehamp",
+   "max4": "LITT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Littlehampton North Ham Road",
+   "full_with_stop": "Littlehampton North Ham Road",
+   "full": "Littlehampton North Ham Road",
+   "max20": "Littlehampton N Ham",
+   "max10": "Littlehamp",
+   "max4": "LITT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Littlehampton Water Lane",
+   "full_with_stop": "Littlehampton Water Lane",
+   "full": "Littlehampton Water Lane",
+   "max20": "Littlehampton Water",
+   "max10": "Littlehamp",
+   "max4": "LITT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Middleton Close",
+   "full_with_stop": "Middleton Close",
+   "full": "Middleton Close",
+   "max20": "Middleton Close",
+   "max10": "Middleton",
+   "max4": "MIDD",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Middleton-on-Sea Sea Lane",
+   "full_with_stop": "Middleton-on-Sea Sea Lane",
+   "full": "Middleton-on-Sea Sea Lane",
+   "max20": "Middleton-on-Sea Sea",
+   "max10": "Middleton-",
+   "max4": "MIDD",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Midhurst Bus Stand",
+   "full_with_stop": "Midhurst Bus Stand",
+   "full": "Midhurst Bus Stand",
+   "max20": "Midhurst Bus Stand",
+   "max10": "Midhurst",
+   "max4": "MIDH",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Midhurst Bus Station",
+   "full_with_stop": "Midhurst Bus Station",
+   "full": "Midhurst Bus Station",
+   "max20": "Midhurst Bus Station",
+   "max10": "Midhurst",
+   "max4": "MIDH",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Midhurst Rother College",
+   "full_with_stop": "Midhurst Rother College",
+   "full": "Midhurst Rother College",
+   "max20": "Midhurst Rother",
+   "max10": "Midhurst",
+   "max4": "MIDH",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "North Bersted Rowan Way",
+   "full_with_stop": "North Bersted Rowan Way",
+   "full": "North Bersted Rowan Way",
+   "max20": "N Bersted Rowan Way",
+   "max10": "N Bersted",
+   "max4": "NORT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "North Bersted Shops",
+   "full_with_stop": "North Bersted Shops",
+   "full": "North Bersted Shops",
+   "max20": "North Bersted Shops",
+   "max10": "N Bersted",
+   "max4": "NORT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Northchapel Half Moon",
+   "full_with_stop": "Northchapel Half Moon",
+   "full": "Northchapel Half Moon",
+   "max20": "Northchapel Half",
+   "max10": "Northchape",
+   "max4": "NORT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Old Steine",
+   "full_with_stop": "Old Steine",
+   "full": "Old Steine",
+   "max20": "Old Steine",
+   "max10": "Old Steine",
+   "max4": "OLST",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Partridge Green High Street",
+   "full_with_stop": "Partridge Green High Street",
+   "full": "Partridge Green High Street",
+   "max20": "Partridge Green High",
+   "max10": "Partridge",
+   "max4": "PART",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Petersfield Station",
+   "full_with_stop": "Petersfield Station",
+   "full": "Petersfield Station",
+   "max20": "Petersfield Station",
+   "max10": "Petersfiel",
+   "max4": "PETE",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Petworth Market Square",
+   "full_with_stop": "Petworth Market Square",
+   "full": "Petworth Market Square",
+   "max20": "Petworth Market Sq",
+   "max10": "Petworth",
+   "max4": "PETW",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Rail Station Events Stop",
+   "full_with_stop": "Rail Station Events Stop",
+   "full": "Rail Station Events Stop",
+   "max20": "Station Events Stop",
+   "max10": "Stn Events",
+   "max4": "RAIL",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Salvington Swandean Hospital",
+   "full_with_stop": "Salvington Swandean Hospital",
+   "full": "Salvington Swandean Hospital",
+   "max20": "Salvington Swandean",
+   "max10": "Salvington",
+   "max4": "SALV",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Sefter Bottom Barfoots of Botley",
+   "full_with_stop": "Sefter Bottom Barfoots of Botley",
+   "full": "Sefter Bottom Barfoots of Botley",
+   "max20": "Sefter Bottom",
+   "max10": "Sefter",
+   "max4": "SEFT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Selsey Seal Road",
+   "full_with_stop": "Selsey Seal Road",
+   "full": "Selsey Seal Road",
+   "max20": "Selsey Seal Road",
+   "max10": "Selsey",
+   "max4": "SELS",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Selsey West Sands Caravan Park",
+   "full_with_stop": "Selsey West Sands Caravan Park",
+   "full": "Selsey West Sands Caravan Park",
+   "max20": "Selsey W Sands",
+   "max10": "Selsey W",
+   "max4": "SELS",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Shoreham-by-Sea Holmbush Centre",
+   "full_with_stop": "Shoreham-by-Sea Holmbush Centre",
+   "full": "Shoreham-by-Sea Holmbush Centre",
+   "max20": "Shoreham-by-Sea",
+   "max10": "Shoreham-b",
+   "max4": "SHOR",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Southbourne The Bourne Community College",
+   "full_with_stop": "Southbourne The Bourne Community College",
+   "full": "Southbourne The Bourne Community College",
+   "max20": "Southbourne The",
+   "max10": "Southbourn",
+   "max4": "SOUT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Storrington Bus Station",
+   "full_with_stop": "Storrington Bus Station",
+   "full": "Storrington Bus Station",
+   "max20": "Storrington Bus Stn",
+   "max10": "Storringto",
+   "max4": "STOR",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Tangmere Hawker Close",
+   "full_with_stop": "Tangmere Hawker Close",
+   "full": "Tangmere Hawker Close",
+   "max20": "Tangmere Hawker",
+   "max10": "Tangmere",
+   "max4": "TANG",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Tangmere Nettleton Avenue",
+   "full_with_stop": "Tangmere Nettleton Avenue",
+   "full": "Tangmere Nettleton Avenue",
+   "max20": "Tangmere Nettleton",
+   "max10": "Tangmere",
+   "max4": "TANG",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "The Academy",
+   "full_with_stop": "The Academy",
+   "full": "The Academy",
+   "max20": "The Academy",
+   "max10": "The",
+   "max4": "ACAD",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "The Hard Interchange",
+   "full_with_stop": "The Hard Interchange",
+   "full": "The Hard Interchange",
+   "max20": "The Hard Interchange",
+   "max10": "The Hard",
+   "max4": "HARD",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "West Worthing Wallace Avenue",
+   "full_with_stop": "West Worthing Wallace Avenue",
+   "full": "West Worthing Wallace Avenue",
+   "max20": "W Worthing Wallace",
+   "max10": "W Worthing",
+   "max4": "WEST",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Westergate Ormiston Six Villages Academy",
+   "full_with_stop": "Westergate Ormiston Six Villages Academy",
+   "full": "Westergate Ormiston Six Villages Academy",
+   "max20": "Westergate Ormiston",
+   "max10": "Westergate",
+   "max4": "WEST",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Westergate School",
+   "full_with_stop": "Westergate School",
+   "full": "Westergate School",
+   "max20": "Westergate School",
+   "max10": "Westergate",
+   "max4": "WEST",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Wick Courtwick Road",
+   "full_with_stop": "Wick Courtwick Road",
+   "full": "Wick Courtwick Road",
+   "max20": "Wick Courtwick Road",
+   "max10": "Wick",
+   "max4": "WICK",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Worthing Marine Parade",
+   "full_with_stop": "Worthing Marine Parade",
+   "full": "Worthing Marine Parade",
+   "max20": "Worthing Marine",
+   "max10": "Worthing",
+   "max4": "WORT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Worthing South Street",
+   "full_with_stop": "Worthing South Street",
+   "full": "Worthing South Street",
+   "max20": "Worthing South St",
+   "max10": "Worthing S",
+   "max4": "WORT",
+   "reviewed": false
+  },
+  {
+   "operator": "SCSO",
+   "headsign": "Yapton Rollaston Park",
+   "full_with_stop": "Yapton Rollaston Park",
+   "full": "Yapton Rollaston Park",
+   "max20": "Yapton Rollaston Pk",
+   "max10": "Yapton",
+   "max4": "YAPT",
+   "reviewed": false
+  },
+  {
+   "operator": "SUSC",
+   "headsign": "Bus Station",
+   "full_with_stop": "Bus Station",
+   "full": "Bus Station",
+   "max20": "Bus Station",
+   "max10": "Bus Stn",
+   "max4": "",
+   "reviewed": false
+  },
+  {
+   "operator": "SUSC",
+   "headsign": "College Road",
+   "full_with_stop": "College Road",
+   "full": "College Road",
+   "max20": "College Road",
+   "max10": "College Rd",
+   "max4": "COLL",
+   "reviewed": false
+  },
+  {
+   "operator": "SUSC",
+   "headsign": "Harding Lane",
+   "full_with_stop": "Harding Lane",
+   "full": "Harding Lane",
+   "max20": "Harding Lane",
+   "max10": "Harding",
+   "max4": "HARD",
+   "reviewed": false
+  },
+  {
+   "operator": "SUSC",
+   "headsign": "Post Office",
+   "full_with_stop": "Post Office",
+   "full": "Post Office",
+   "max20": "Post Office",
+   "max10": "Post",
+   "max4": "POST",
+   "reviewed": false
+  },
+  {
+   "operator": "SUSC",
+   "headsign": "Shelley Arms",
+   "full_with_stop": "Shelley Arms",
+   "full": "Shelley Arms",
+   "max20": "Shelley Arms",
+   "max10": "Shelley",
+   "max4": "SHEL",
+   "reviewed": false
+  },
+  {
+   "operator": "SUSC",
+   "headsign": "St Paul's Catholic College",
+   "full_with_stop": "St Paul's Catholic College",
+   "full": "St Paul's Catholic College",
+   "max20": "St Paul's Catholic",
+   "max10": "St Paul's",
+   "max4": "PAUL",
+   "reviewed": false
+  },
+  {
+   "operator": "SUSC",
+   "headsign": "Village Hall",
+   "full_with_stop": "Village Hall",
+   "full": "Village Hall",
+   "max20": "Village Hall",
+   "max10": "Village",
+   "max4": "VILL",
+   "reviewed": false
+  },
+  {
+   "operator": "UNTM",
+   "headsign": "200",
+   "full_with_stop": "200",
+   "full": "200",
+   "max20": "200",
+   "max10": "200",
+   "max4": "",
+   "reviewed": false
+  }
+ ]
+}
