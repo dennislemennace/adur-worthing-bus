@@ -1,0 +1,62 @@
+name: Collect Operator Notices
+
+# The operators' service notices, read hourly as facts and a link
+# (scripts/collect_notices.py), published as the release asset
+# notices-latest/notices.json, which the API reads hourly. A release asset,
+# not a commit: an hourly commit would bury the history, and not the bucket:
+# its retention prunes anything its index does not name.
+#
+# Two requests an hour to the operators' pages. A source that cannot be read
+# keeps its last notices, marked stale; the run fails only when every source
+# failed, and then publishes nothing.
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-notices
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: ".python-version"
+
+      - name: Fetch the last published notices
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download notices-latest -p notices.json -O previous-notices.json \
+            || echo "::notice::No notices published yet; first-seen times start now"
+
+      - name: Collect
+        run: |
+          python -u scripts/collect_notices.py --out notices.json \
+            $( [ -f previous-notices.json ] && echo --previous previous-notices.json )
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view notices-latest >/dev/null 2>&1; then
+            gh release upload notices-latest notices.json --clobber
+          else
+            gh release create notices-latest notices.json --latest=false \
+              --title "Operator notices (hourly)" \
+              --notes "Facts and links from the operators' service-updates pages, rewritten hourly by .github/workflows/collect-notices.yml. Not a release of the site."
+          fi

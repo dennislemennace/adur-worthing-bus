@@ -13,10 +13,10 @@ against those only filled in between sightings (`estimated`, flagged
 interpolated). A bus sampled once a minute misses some stops on an ordinary
 day, so each stop is compared with its own usual share, not with 100%.
 
-A stop is a candidate when, over the earlier days of the window, at least
-USUAL_SHARE of at least USUAL_JOURNEYS journeys were seen there, and on each of
-the last RECENT_DAYS days at most RECENT_SHARE of at least RECENT_JOURNEYS
-were. Neighbouring candidates on a route make one stretch. Nothing here is a
+A stop is a candidate when, on each of the last RECENT_DAYS days, at most
+RECENT_SHARE of at least RECENT_JOURNEYS journeys were seen there, and, over
+the window's days before that low run began, at least USUAL_SHARE of at least
+USUAL_JOURNEYS were. Neighbouring candidates on a route make one stretch. Nothing here is a
 recorded diversion until a person confirms it: each new detection becomes a
 notice for the maintainer (notify_warnings.py), and
 `scripts/add_disruption.py --from-detected <id>` drafts the entry.
@@ -43,8 +43,9 @@ RECENT_JOURNEYS = 6
 RECENT_DAYS = 2
 METHOD = ("For each operator, route, direction and stop, the share of the day's journeys seen at the stop in their "
           f"recorded positions. A stop where at least {round(USUAL_SHARE * 100)}% of {USUAL_JOURNEYS} or more journeys "
-          f"were seen on the earlier days of the window, and at most {round(RECENT_SHARE * 100)}% of {RECENT_JOURNEYS} or "
-          f"more on each of the last {RECENT_DAYS} days, is a candidate; neighbouring candidates make one stretch.")
+          f"were seen on the window's days before the low run began, and at most {round(RECENT_SHARE * 100)}% of "
+          f"{RECENT_JOURNEYS} or more on each of the last {RECENT_DAYS} days, is a candidate; neighbouring candidates "
+          "make one stretch.")
 CAVEATS = [
     "Detected from the buses' own positions, not confirmed by the operator.",
     "Positions are recorded once a minute, so a stop passed quickly can be missed on an ordinary day; each stop is "
@@ -75,10 +76,6 @@ def detect(rows):
         d["index"].append(r.get("stop_index") or 0)
     flagged = {}
     for key, d in stats.items():
-        base_seen = sum(d["days"].get(day, [0, 0])[0] for day in earlier)
-        base_total = sum(d["days"].get(day, [0, 0])[1] for day in earlier)
-        if base_total < USUAL_JOURNEYS or base_seen / base_total < USUAL_SHARE:
-            continue
         shares = []
         for day in recent:
             seen, total = d["days"].get(day, [0, 0])
@@ -94,6 +91,16 @@ def detect(rows):
                     first = day
                 else:
                     break
+            # The usual share from the days *before* the low run only. Taken
+            # from every earlier day, a diversion's own days joined it and
+            # pulled it under USUAL_SHARE after about 12 days, and the
+            # detection vanished while the buses still did not pass (10
+            # November 2026 review, section 5.1).
+            before = [day for day in earlier if day < first]
+            base_seen = sum(d["days"].get(day, [0, 0])[0] for day in before)
+            base_total = sum(d["days"].get(day, [0, 0])[1] for day in before)
+            if base_total < USUAL_JOURNEYS or base_seen / base_total < USUAL_SHARE:
+                continue
             flagged[key] = {"usual": base_seen / base_total,
                             "recent": sum(s for s, _ in shares) / sum(t for _, t in shares),
                             "journeys": sum(t for _, t in shares), "first_seen": first}

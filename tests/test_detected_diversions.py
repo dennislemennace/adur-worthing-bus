@@ -18,12 +18,12 @@ DAYS = ["2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2
 STOPS = [("S0", "Start"), ("S1", "Brunswick Place"), ("S2", "Norfolk Square"), ("S3", "Palmeira Square"), ("S4", "End")]
 
 
-def rows(seen_share_by_day, journeys=10, stop_seen=None):
+def rows(seen_share_by_day, journeys=10, stop_seen=None, days=None):
     """`journeys` a day on the 700 eastbound past five stops. `seen_share_by_day`
     gives, per day, the share seen at S1 and S2; the rest are always seen
     unless `stop_seen` says otherwise."""
     out = []
-    for day in DAYS:
+    for day in days or DAYS:
         share = seen_share_by_day.get(day, 0.9)
         for j in range(journeys):
             for i, (atco, name) in enumerate(STOPS):
@@ -113,3 +113,16 @@ def test_the_sweep_leaves_other_warnings_and_newer_issues_alone():
              "body": nw.body_for("detected-diversion:abc0000000a", "m", "2026-11-20", "", "")}
     notices = nw.read_notices("".join(bdd.notice_lines([], set())))
     assert nw.plan(notices, [other, newer], "2026-11-16") == []
+
+
+def test_a_long_diversion_is_still_found_after_three_weeks():
+    # 10 November review, section 5.1: the diverted days joined the baseline
+    # and pulled it under 60%; after about 12 days the detection vanished and
+    # its issue closed while the buses were still not passing.
+    from datetime import date, timedelta
+    days = [(date(2026, 10, 1) + timedelta(days=i)).isoformat() for i in range(35)]
+    diverted = {d: 0.0 for d in days[-20:]}
+    found, _ = bdd.detect(rows(diverted, days=days))
+    assert len(found) == 1, "a 20-day diversion was forgotten"
+    assert found[0]["first_seen"] == days[-20]
+    assert found[0]["usual_share"] >= 0.85, "the baseline still holds the diverted days"

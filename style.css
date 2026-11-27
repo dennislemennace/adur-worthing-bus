@@ -3332,6 +3332,13 @@ html.dark-mode .stop-cluster-icon {
 .detected-card p { margin: 0 0 4px; }
 .detected-head { font-weight: 700; }
 .detected-note { color: var(--color-text-muted); font-size: var(--font-size-xs); }
+/* The words that say so, so the dashed edge is not the only difference from
+   an official notice (WCAG 1.4.1). */
+.detected-tag { font-size: var(--font-size-xs); font-weight: 700; color: var(--color-text-muted);
+  text-transform: none; letter-spacing: 0.01em; }
+/* Under the official notices, in the same section (26 November 2026). */
+.travel-potential { margin-top: var(--space-sm); }
+.travel-potential-title { margin: 0 var(--space-md) 2px; font-size: var(--font-size-sm); font-weight: 700; color: var(--color-text); }
 .board-detected { margin: 0 var(--space-md) var(--space-xs); padding: 6px 10px; border: 1px dashed var(--color-late);
   border-radius: var(--radius-md); font-size: var(--font-size-sm); color: var(--color-text); }
 .board-detected p { margin: 0; display: flex; gap: 6px; align-items: flex-start; }
@@ -3393,6 +3400,16 @@ html.dark-mode .stop-cluster-icon {
 /* The home sheet: saved stops with their next buses, recent stops, and the
    last bus home, under the search before any stop is open. */
 .home-sheet { display: grid; gap: var(--space-xs); margin: 0; width: 100%; max-width: 34rem; text-align: left; }
+/* The buses on the map now, as one line above the saved stops (25 November
+   2026 feedback). Text, not tiles: it is a count, and reads as one. */
+.live-stats { width: 100%; max-width: 34rem; margin: 0 0 var(--space-xs); text-align: left;
+  font-size: var(--font-size-sm); color: var(--color-text); }
+.live-stats-line { margin: 0; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.live-stats-when { font-weight: 700; }
+.live-stats-how summary { display: inline-flex; align-items: center; min-height: var(--target-min);
+  cursor: pointer; color: var(--color-link); text-decoration: underline; text-underline-offset: 2px; }
+.live-stats-how summary:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+.live-stats-how p { margin: 0 0 var(--space-xs); color: var(--color-text-muted); font-size: var(--font-size-xs); }
 /* Nothing to show yet: no gap for it under the search. */
 .stop-search-results:empty { display: none; }
 .home-sheet > .home-title:first-child { margin-top: 0; }
@@ -4353,6 +4370,12 @@ html.dark-mode .departures-table tr.departure-row:hover td {
 }
 .due-time.due-imminent { color: var(--color-accent-text); }
 .departure-row--cancelled .due-time { text-decoration: line-through; color: var(--color-text-muted); }
+/* A bus that has just left, kept for two minutes above the next one (25
+   November 2026 feedback): greyed in its text, not faded, so it still
+   reads at full contrast. */
+.departure-gone td { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.departure-gone .destination-text { color: var(--color-text-muted); }
+.departure-gone-when { font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* The same time as a time of day, with the timetabled one beside it
    (RTIGT041 10.1): small, under the countdown, never wrapping mid-time. */
 .due-clock {
@@ -9346,6 +9369,15 @@ body[data-tour-stop="route"] .panel-mode[data-mode="improvements"] .service-mode
 }
 .departure-plan-title { margin: 0; font-weight: 700; color: var(--color-text); }
 .departure-plan-sub { margin: 4px 0 0; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+/* Its bus is still on the journey before (25 November 2026 feedback): the way
+   to that bus as it is now. A link in look, a button in kind, full size. */
+.departure-plan-link {
+  display: inline-flex; align-items: center; min-height: var(--target-min);
+  margin: 2px 0 0; padding: 0 2px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: var(--font-size-sm); font-weight: 600;
+  color: var(--color-link); text-decoration: underline; text-underline-offset: 2px;
+}
+.departure-plan-link:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
 /* Every stop to the end of the journey, as the Bus tab draws a live bus's
    (one rail, a dot per stop, the end a ring) but tighter, and scrolled in
    place so a long route does not push the rest of the board away. */

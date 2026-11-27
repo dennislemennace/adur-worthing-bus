@@ -70,3 +70,27 @@ test("the tabs are named as the section is", () => {
   assert.deepEqual(names, ["Travel Updates", "News and Analysis"]);
   assert.match(tabs, /data-updates-tab="travel"[^>]*aria-selected="true"/, "Travel Updates should open first");
 });
+
+test("an operator's collected notice is listed with its title, routes and a link, never their words", () => {
+  const app = loadApp();
+  const now = new Date("2026-12-02T12:00:00Z");
+  const n = vm.runInContext("collectedNotice", app)({
+    id: "buses.co.uk:lewes", noc: "BHBC", publisher: "Brighton & Hove Buses", kind: "line",
+    title: "Lewes Road - Roadworks - Stops Not In Use", routes: ["23", "25"], stops: ["Example Stop"],
+    from: "2026-11-27T20:00:00+00:00", to: null, url: "https://www.buses.co.uk/service-updates#lewes",
+    last_seen: "2026-12-02T11:07:00Z" }, now);
+  const html = vm.runInContext("travelDisruptionsHtml", app)([n], now);
+  assert.match(html, /Lewes Road/);
+  assert.match(html, /Services 23, 25/);
+  assert.match(html, /From Brighton &amp; Hove Buses' website, collected automatically at 11:07/);
+  assert.match(html, /<a href="https:\/\/www\.buses\.co\.uk\/service-updates#lewes"[^>]*>Their notice<\/a>/);
+  assert.match(html, /Stops it names:<\/strong> Example Stop/);
+});
+
+test("a potential diversion says in words that it is unconfirmed, not by its outline alone", () => {
+  const app = loadApp();
+  const html = vm.runInContext("detectedDiversionHtml", app)({ service: "21", operator: "BHBC", direction: "",
+    stops: [{ name: "A", atco: "1" }, { name: "B", atco: "2" }], first_seen: "2026-11-20", recent_share: 0, usual_share: 0.9,
+    journeys: 40 });
+  assert.match(html, /<p class="detected-tag">Unconfirmed · from our tracking<\/p>/);
+});

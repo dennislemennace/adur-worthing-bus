@@ -605,6 +605,10 @@
           <!-- Your saved and recent stops, with their next buses from the
                timetable, and the last bus home: the stops someone checks
                every day, one tap away (app.js renderHomeSheet). -->
+          <!-- The buses on the map now, as one line: on time, early, late,
+               waiting to start, and those with no timing (app.js
+               liveStatsHtml). For everyone, following the operator filter. -->
+          <section class="live-stats" id="live-stats" aria-label="Buses on the map now" hidden></section>
           <section class="home-sheet" id="home-sheet" aria-label="Recent stops" hidden></section>
 
           <!-- Journey planner, tagged Experimental: door-to-door plans from
@@ -1408,20 +1412,27 @@
               says where it came from, so you can check it.
             </p>
           </div>
+          <!-- One list (decided 26 November 2026): the official notices first,
+               ours and the operators' collected ones, then the potential ones
+               from our own tracking, dashed and tagged. -->
           <section class="travel-section" aria-labelledby="travel-disruptions-title">
             <h3 class="proposals-section-title" id="travel-disruptions-title">Diversions and disruptions</h3>
-            <div id="travel-disruptions-list"></div>
-          </section>
-          <!-- Detected from the buses' own positions, published nightly by
-               scripts/build_detected_diversions.py, and never presented as
-               confirmed. Hidden when there is none. -->
-          <section class="travel-section" id="travel-detected" aria-labelledby="travel-detected-title" hidden>
-            <h3 class="proposals-section-title" id="travel-detected-title">Detected from the buses' own positions</h3>
             <p class="proposals-section-blurb">
-              Stops the buses have stopped passing, found in their recorded positions. Not confirmed by the
-              operator: check its own service updates before you travel.
+              No operator here publishes to the national disruptions feed, so these come from their
+              websites: copied by us, or collected automatically every hour with a link to their notice.
             </p>
-            <div id="travel-detected-list"></div>
+            <div id="travel-disruptions-list"></div>
+            <!-- Detected from the buses' own positions, published nightly by
+                 scripts/build_detected_diversions.py, and never presented as
+                 confirmed. Hidden when there is none. -->
+            <div class="travel-potential" id="travel-detected" hidden>
+              <h4 class="travel-potential-title" id="travel-detected-title">Potential diversions from our tracking</h4>
+              <p class="proposals-section-blurb">
+                Stops the buses have stopped passing, found in their recorded positions. Not confirmed by the
+                operator: check its own service updates before you travel.
+              </p>
+              <div id="travel-detected-list"></div>
+            </div>
           </section>
           <section class="travel-section" aria-labelledby="travel-reports-title">
             <h3 class="proposals-section-title" id="travel-reports-title">Notes and passenger reports</h3>
@@ -1699,7 +1710,8 @@
       <a href="https://github.com/dennislemennace/adur-worthing-bus/issues"
          target="_blank" rel="noopener">Report an error</a> ·
       <a href="https://github.com/dennislemennace/adur-worthing-bus"
-         target="_blank" rel="noopener">Source code on GitHub</a>
+         target="_blank" rel="noopener">Source code on GitHub</a> ·
+      <a href="https://ko-fi.com/wbbus" target="_blank" rel="noopener">Support the site on Ko-fi</a>
     </p>
     <p class="site-footer-independent">
       An independent volunteer project. Not run by, funded by or endorsed by
@@ -1726,7 +1738,8 @@
       <a href="https://github.com/dennislemennace/adur-worthing-bus/issues"
          target="_blank" rel="noopener">Report an error</a> ·
       <a href="https://github.com/dennislemennace/adur-worthing-bus"
-         target="_blank" rel="noopener">GitHub</a>
+         target="_blank" rel="noopener">GitHub</a> ·
+      <a href="https://ko-fi.com/wbbus" target="_blank" rel="noopener">Ko-fi</a>
       <span class="site-footer-independent-short">Independent project.</span>
     </p>
   </footer>

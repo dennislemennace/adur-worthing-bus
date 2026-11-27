@@ -676,6 +676,33 @@ test("a board row opens the bus running its journey, never the nearest with the 
   assert.equal(pick(tr({ service: "700", trip: "VJ_X" })), null, "a contradicted declaration is not trusted");
 });
 
+test("a later departure whose bus is still on its previous journey opens that departure, with a way to the bus", () => {
+  // 25 November 2026 feedback: tapping the later of two departures opened
+  // its bus's current journey, at the other end of the loop.
+  const app = loadApp();
+  vm.runInContext("state", app).busMarkers = { "BUS-B": { _vehicle: { vehicle_ref: "BUS-B", service_ref: "37",
+    declared_trip_id: "VJ_NOW", trip_source: "feed", destination: "Hollingbury" } } };
+  const tr = { dataset: { service: "37", trip: "VJ_LATER", vehicle: "BUS-B", previous: "1", delay: "240" } };
+  assert.equal(vm.runInContext("departureBus", app)(tr), null, "the row opened the bus's current journey");
+  assert.equal(vm.runInContext("previousJourneyBus", app)(tr)?.vehicle_ref, "BUS-B");
+  const html = vm.runInContext("buildDeparturePlanHtml", app)({
+    service: "37", headsign: "Brighton Station", journey_start: "15:05",
+    calls: [{ atco: "S0", name: "Here", time: "15:20" }, { atco: "S1", name: "There", time: "15:58" }],
+  }, { service: "37", previous: { vehicle: "BUS-B", onMap: true, service: "37", destination: "Hollingbury", delay: 240 } });
+  assert.match(html, /This bus is on its previous journey/);
+  assert.match(html, /finishing the 37 to Hollingbury first, then runs this 37 to Brighton Station, due to start at 15:05/);
+  assert.match(html, /<button type="button" class="departure-plan-link" data-plan-bus="BUS-B">See its current journey<\/button>/);
+  assert.match(html, /Here[\s\S]*15:24/, "the stop's time does not carry the 4 minutes from the journey before");
+  assert.match(html, /There[\s\S]*16:02/, "a time past the hour was not carried round the clock");
+  const off = vm.runInContext("buildDeparturePlanHtml", app)({ service: "37", calls: [] },
+    { service: "37", previous: { vehicle: "BUS-B", onMap: false, service: "", destination: "", delay: null } });
+  assert.doesNotMatch(off, /data-plan-bus/, "a link to a bus that is not on the map");
+  assert.match(off, /its journey before this one[\s\S]*Times are from the timetable/);
+  // Without the server's word that it is the journey before, the bus the
+  // board names is still opened: an operator may give one journey two ids.
+  assert.equal(vm.runInContext("departureBus", app)({ dataset: { trip: "VJ_LATER", vehicle: "BUS-B" } })?.vehicle_ref, "BUS-B");
+});
+
 test("a journey not yet on the road is shown from the timetable, and says so", () => {
   const app = loadApp();
   const html = vm.runInContext("buildDeparturePlanHtml", app)({
@@ -997,4 +1024,83 @@ test("the Bus tab is a row, two toggles and the stops; the rest folds away", () 
 test("the bus's next journey is one line", () => {
   const html = app.buildNextJourneyHtml({ depart: "16:58", service: "46", headsign: "Hangleton" });
   assert.match(html, /Then it's planned to run the <strong>16:58 46<\/strong> to Hangleton\./);
+});
+
+test("a board of one route is asked for as one, and says how far ahead it looks", () => {
+  // 25 November 2026 feedback: the 37 chosen at a busy stop showed one bus.
+  const app = loadApp();
+  vm.runInContext("state", app).stopData = { "4400F": { lat: 50.8, lon: -0.3 } };
+  const url = vm.runInContext("boardUrl", app);
+  assert.equal(url("4400F", "37"), "/api/departures?stopId=4400F&lat=50.8&lon=-0.3&service=37");
+  assert.equal(url("4400F", null), "/api/departures?stopId=4400F&lat=50.8&lon=-0.3");
+  const count = vm.runInContext("departureCountText", app);
+  assert.equal(count(3, 3, "37", null, 6), "3 departures on the 37 in the next 6 hours");
+  assert.equal(count(3, 3, "37"), "3 departures on the 37", "the whole board's wording changed");
+});
+
+test("a bus that has left stays two minutes, saying so, at most two of them", () => {
+  // 25 November 2026 feedback: a departure vanished when due.
+  const app = loadApp();
+  const now = Date.parse("2026-12-02T14:35:00Z");
+  const gone = vm.runInContext("goneRowsFrom", app)([
+    { service: "7", destination: "Marina", departed: true, aimed_departure: "2026-12-02T14:30:00Z",
+      departed_at: "2026-12-02T14:33:00Z" },
+    { service: "1", destination: "Hove", departed: true, aimed_departure: "2026-12-02T14:34:00Z" },
+    { service: "2", destination: "Rottingdean", departed: true, aimed_departure: "2026-12-02T14:32:30Z" },
+    { service: "5", destination: "Hangleton", departed: true, aimed_departure: "2026-12-02T14:31:00Z" },
+    { service: "6", destination: "Mile Oak", aimed_departure: "2026-12-02T14:40:00Z" },
+  ], now);
+  assert.equal(gone.length, 2, "more than two departed rows, or one older than two minutes");
+  const text = plainText(gone.join(""));
+  assert.match(text, /Departed 14:33/, "a bus seen past the stop does not say when it left");
+  assert.match(text, /14:34 · no live position/, "a bus nobody saw leave was said to have departed");
+  assert.doesNotMatch(text, /Rottingdean|Hangleton|Mile Oak/);
+  assert.match(gone.join(""), /<span class="visually-hidden">, departed at 14:33<\/span>/);
+  assert.match(gone.join(""), /<span class="visually-hidden">, due at 14:34, no live position<\/span>/);
+});
+
+test("the buses on the map are counted as the strip says, and the share is of those timed", () => {
+  // 25 November 2026 feedback: headline figures for the live map.
+  const app = loadApp();
+  const v = (late, extra = {}) => ({ latitude: 50.8, longitude: -0.2, operator_ref: "BHBC", lateness_secs: late, ...extra });
+  const counts = vm.runInContext("liveStatsCounts", app)([
+    v(0), v(-60), v(359), v(-61), v(360), v(null), v(null, { waiting_to_start: true }), v(30, { operator_ref: "SCSO" }),
+    { ...v(0), latitude: null },
+  ], op => op !== "SCSO");
+  assert.deepEqual({ ...counts }, { total: 7, onTime: 3, early: 1, late: 1, waiting: 1, noTiming: 1, pct: 60 });
+  const html = vm.runInContext("liveStatsHtml", app)(counts, new Date("2026-12-02T14:35:00Z"));
+  assert.match(html, /Now, 14:35:<\/span>\s*7 buses · 3 on time · 1 early · 1 late · 1 waiting to start · 1 no timing · <strong>60%<\/strong> of those timed on time/);
+  assert.match(html, /<summary>How this is counted<\/summary>/);
+  assert.doesNotMatch(html, /punctuality(?! over)/i, "called punctuality");
+});
+
+test("a bus slides to its new place on a refresh, and jumps when the move cannot be one", () => {
+  const app = loadApp();
+  const st = vm.runInContext("state", app);
+  st.map = { distance: (a, b) => Math.hypot(((a.lat ?? a[0]) - (b.lat ?? b[0])) * 111000,
+                                            ((a.lng ?? a[1]) - (b.lng ?? b[1])) * 70000),
+             getBounds: () => ({ pad: () => ({ contains: () => true }) }) };
+  const marker = (lat, lng) => ({ _at: { lat, lng }, getLatLng() { return this._at; },
+    setLatLng(p) { this._at = Array.isArray(p) ? { lat: p[0], lng: p[1] } : p; } });
+  const slide = vm.runInContext("slideMarker", app);
+  const m = marker(50.8, -0.2);
+  assert.equal(slide(m, [50.8, -0.2], 1000), false, "the first sight of a bus slid in from nowhere");
+  assert.equal(slide(m, [50.801, -0.2], 21000), true, "a 110 m move twenty seconds on did not slide");
+  vm.runInContext("stepSlides", app)(21000 + 750);
+  assert.ok(m._at.lat > 50.8 && m._at.lat < 50.801, "half way through it is not between the two");
+  vm.runInContext("stepSlides", app)(21000 + 1500);
+  assert.equal(m._at.lat, 50.801);
+  assert.equal(slide(m, [50.82, -0.2], 41000), false, "a 2 km jump slid across the map");
+  assert.equal(slide(m, [50.821, -0.2], 41000 + 180000), false, "a move after three minutes slid");
+  st.a11y = { reduceMotion: true };
+  assert.equal(slide(m, [50.822, -0.2], 41000 + 200000), false, "it moved with reduced motion on");
+});
+
+test("a bus with a known registration links to a Flickr search for it, and nothing else", () => {
+  const app = loadApp();
+  const link = vm.runInContext("flickrLinkHtml", app);
+  assert.match(link({ r: "LJ61 GWM" }), /href="https:\/\/www\.flickr\.com\/search\/\?text=LJ61GWM"[\s\S]*Photos of this bus on Flickr/);
+  assert.match(link({ r: "LJ61GWM" }), /rel="noopener noreferrer"/);
+  assert.equal(link({}), "", "a link for a bus with no registration");
+  assert.equal(link(null), "");
 });

@@ -47,7 +47,7 @@ from fastapi.responses import Response
 
 from api import corridor_gaps
 from api import disruptions as sx
-from api import local_disruptions
+from api import local_disruptions, operator_notices
 from api import journey_planner as planner
 from api import flixbus, gtfs_rt, live_eta, place_names, prediction_log, trip_match
 from api import rail_replacement as rrb
@@ -1620,6 +1620,11 @@ async def get_departures(
     # sheet's saved stops, up to eight a visit): our own estimates from the
     # buses' feeds still apply, at no cost.
     predictions: int = Query(1, ge=0, le=1),
+    # One route only, looking six hours ahead (`_departures_for_stop`). The
+    # predictions it overlays are the stop's, from the same per-stop cache
+    # as the whole board, so a filtered board costs no extra call.
+    service: Optional[str] = Query(None, pattern=r"^[A-Za-z0-9]{1,8}$"),
+    operator: Optional[str] = Query(None, pattern=r"^[A-Z]{2,6}$"),
 ):
     """
     Scheduled departures for a stop from the pre-built timetable, with
@@ -1643,10 +1648,14 @@ async def get_departures(
     resolved = _resolve_stop_id(tt, stopId, lat, lon)
     at = _timed("timetable", at)
 
-    cache_key = f"dep:{resolved}"
+    # Called as a plain function (the tests do), an unset Query is its default object.
+    service = service.upper() if isinstance(service, str) and service else None
+    operator = operator if isinstance(operator, str) and operator else None
+    cache_key = f"dep:{resolved}" + (f":{service}:{operator or ''}" if service else "")
     base = cache_get(cache_key)
     if base is None:
-        base = await off_loop(_departures_for_stop, tt, resolved)
+        base = await (off_loop(_departures_for_stop, tt, resolved, service, operator) if service
+                      else off_loop(_departures_for_stop, tt, resolved))
         cache_set(cache_key, base, 60)
     at = _timed("schedule", at)
 
@@ -1655,7 +1664,12 @@ async def get_departures(
     # source); an id that is no stop at all never does. Each made-up id used
     # to spend one call of the day's allowance, and a loop of them all of it.
     metered = predictions and resolved in tt.stops
+    # A filtered board with nothing of its route in six hours asks for no
+    # predictions: they would be every other route's (PATH A takes them all).
+    if service and not base.get("departures"):
+        metered = False
     result = await _apply_live_overlay(base, resolved) if metered else dict(base)
+    result = _only_route(result, service, operator)
     # FlixBus's own delays, asked for only where a FlixBus coach is on the board.
     if any(d.get("operator") == flixbus.NOC for d in result.get("departures") or []):
         result = _apply_flixbus_delays(result, tt, resolved, await _flixbus_updates(tt))
@@ -1672,10 +1686,30 @@ async def get_departures(
                                  _disruptions_now(await _disruptions_state(wait=False)), tt)
     # Cached `base` can be up to a minute old, and the grace window deliberately
     # keeps recently-scheduled rows, so the final cut happens per request.
-    board = _public_departures(_drop_departed(result))
-    if board["departures"]:
+    board = _public_departures(_drop_departed(result, keep_departed=True))
+    if any(not d.get("departed") for d in board["departures"]) or service:
         return board
     return await off_loop(_with_nearby_active, board, tt, resolved)
+
+
+def _mark_previous_journey(row: dict, tt, bus: Optional[dict]) -> None:
+    """Say so when the bus a row names is still running an earlier journey.
+
+    A later departure opened its bus's current journey, at the other end of
+    the loop, not the one the reader chose (25 November 2026 feedback). An
+    operator may publish one journey under two ids, so a different id alone
+    does not make it another journey: the bus's journey must start earlier.
+    """
+    row_trip = row.get("_trip_id")
+    if not bus or not row_trip or bus.get("trip_id") in (None, row_trip):
+        return
+    starts = []
+    for trip in (bus["trip_id"], row_trip):
+        calls = tt.trip_stops_for(trip) if hasattr(tt, "trip_stops_for") else []
+        starts.append(calls[0][0] if calls and calls[0][0] is not None else None)
+    if None not in starts and starts[0] < starts[1]:
+        row["bus_on_previous_journey"] = True
+        row["bus_current_trip"] = bus["trip_id"]
 
 
 def _apply_own_feed_estimates(payload: dict, tt, stop_id: str, now: datetime,
@@ -1721,12 +1755,22 @@ def _apply_own_feed_estimates(payload: dict, tt, stop_id: str, now: datetime,
     departures = payload.get("departures") or []
     if not running or not departures:
         return payload
+    by_ref = {v["vehicle_ref"]: v for v in running.values() if v.get("vehicle_ref")}
     out, estimated = [], 0
     for dep in departures:
         new = dict(dep)
         on_trip = running.get(dep.get("_trip_id"))
         if on_trip and on_trip.get("vehicle_ref") and not new.get("vehicle_ref"):
             new["vehicle_ref"] = on_trip["vehicle_ref"]
+        # Its bus is already past this stop: when it left, for "Departed 14:33".
+        seen = by_trip.get(dep.get("_trip_id"))
+        aimed_at = _parse_iso_datetime(dep.get("aimed_departure"))
+        if seen and aimed_at and tt is not None and aimed_at <= now + timedelta(minutes=30):
+            left = live_eta.departed_at(tt, dep["_trip_id"], seen, stop_id, aimed_at, now)
+            if left:
+                new["departed_at"] = left
+                out.append(new)
+                continue
         if new.get("expected_departure"):
             new.setdefault("live_source", "prediction")
         elif (new.get("status") or "").lower() == "cancelled":
@@ -1756,7 +1800,11 @@ def _apply_own_feed_estimates(payload: dict, tt, stop_id: str, now: datetime,
                 new["live_source"] = "previous_journey"
                 if before.get("vehicle_ref") and not new.get("vehicle_ref"):
                     new["vehicle_ref"] = before["vehicle_ref"]
+                    new["bus_on_previous_journey"] = True
+                    new["bus_current_trip"] = before["trip_id"]
                 estimated += 1
+        if new.get("vehicle_ref") and not new.get("bus_on_previous_journey"):
+            _mark_previous_journey(new, tt, by_ref.get(new["vehicle_ref"]))
         out.append(new)
     result = {**payload, "departures": out}
     if estimated:
@@ -1845,6 +1893,19 @@ def _with_nearby_active(payload: dict, tt, stop_id: str) -> dict:
 
 
 # ── /api/stop-span ────────────────────────────────────────────
+@app.get("/api/operator-notices")
+async def get_operator_notices():
+    """The operators' own notices for this area, collected hourly as facts and
+    a link (api/operator_notices.py): for Travel Updates, which lists them
+    under the notices we record by hand."""
+    doc = await cache_single_flight_async(NOTICES_KEY, _fetch_operator_notices, NOTICES_TTL)
+    tt = await _get_timetable()
+    notices = operator_notices.here(doc, _timetable_routes(tt))
+    return {"as_of": (doc or {}).get("as_of"), "sources": (doc or {}).get("sources") or [],
+            "method": (doc or {}).get("method") or "",
+            "notices": sorted(notices, key=lambda n: (n.get("kind") != "network", n.get("from") or ""))}
+
+
 @app.get("/api/disruptions")
 async def get_disruptions():
     """Published disruptions touching this area, as their authors wrote them."""
@@ -3039,16 +3100,61 @@ async def _turnarounds_doc() -> Optional[dict]:
                           DIVERSIONS_TTL)
 
 
+# The operators' own notices, collected hourly as facts and a link
+# (api/operator_notices.py, scripts/collect_notices.py).
+NOTICES_KEY = "operator_notices"
+NOTICES_TTL = 3600
+NOTICES_URL = os.environ.get("OPERATOR_NOTICES_URL", operator_notices.RELEASE_URL)
+
+
+async def _fetch_operator_notices() -> dict:
+    """The last hour's collected notices. Never raises: none is no notice."""
+    try:
+        async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
+            resp = await client.get(NOTICES_URL)
+            resp.raise_for_status()
+            doc = resp.json()
+            return doc if isinstance(doc, dict) else {"notices": []}
+    except Exception as exc:                       # noqa: BLE001 — a missing file is no notices
+        log.warning("operator notices unavailable: %s", exc)
+        return {"notices": []}
+
+
+def _operator_notices_doc() -> Optional[dict]:
+    """The cached collected notices; a miss starts a fetch where there is an
+    event loop to run it, and returns None meanwhile."""
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return cache_get(NOTICES_KEY)
+    return _published_doc(NOTICES_KEY, _fetch_operator_notices, NOTICES_TTL)
+
+
+def _timetable_routes(tt) -> set:
+    """{(operator, route)} the timetable holds, for keeping notices to this area."""
+    key = id(tt)
+    if _ROUTES_HERE.get("tt") != key:
+        _ROUTES_HERE.update(tt=key, routes={(tt.noc_for_route(rid), (r.get("short_name") or "").upper())
+                                             for rid, r in (getattr(tt, "routes", {}) or {}).items()})
+    return _ROUTES_HERE["routes"]
+
+
+_ROUTES_HERE: dict = {}
+
+
 def _disruptions_now(state: Optional[dict]) -> list:
-    """Notices in force or starting soon: ours first, then the feed's.
+    """Notices in force or starting soon: ours first, then the operators'
+    collected ones, then the feed's.
 
     Ours (data/disruptions.json) do not wait on the feed, so a closure still
     shows when BODS is down or has not been fetched yet.
     """
     now = datetime.now(timezone.utc)
     ours = sx.current(local_disruptions.as_situations(local_disruptions.load()), now)
+    collected = sx.current(operator_notices.as_situations(
+        operator_notices.here(_operator_notices_doc())), now)
     feed = sx.current(state.get("situations") or [], now) if state else []
-    return ours + feed
+    return ours + collected + feed
 
 
 def _apply_stop_closure(payload: dict, tt, stop_id: str) -> dict:
@@ -4282,6 +4388,14 @@ async def _get_timetable() -> Timetable:
 # Shoreham Terminal, was missing from its board between the 16:08 and 16:24.
 DELAY_GRACE_SECS = 90 * 60
 BOARD_ROWS = 15
+# Buses gone from a stop's board stay this long, at most this many
+# (decided 26 November 2026).
+DEPARTED_SHOWN_SECS = 120
+DEPARTED_ROWS = 2
+# A board filtered to one route: its next five departures within six hours
+# (decided 26 November 2026).
+FILTERED_ROWS = 5
+FILTERED_LOOKAHEAD_SECS = 6 * 3600
 
 
 def _aimed_key(dep: dict):
@@ -4306,22 +4420,38 @@ def _soonest_key(dep: dict):
             _aimed_key(dep))
 
 
-def _drop_departed(payload: dict, now: Optional[datetime] = None) -> dict:
+def _drop_departed(payload: dict, now: Optional[datetime] = None,
+                   keep_departed: bool = False) -> dict:
     """Remove departures whose *effective* time has passed.
 
-    Effective means expected where a prediction exists, scheduled otherwise.
-    Applying this after the live overlay rather than before it is the whole
-    point: a delayed bus is filtered on when it will actually leave, and an
-    early one on when it actually left.
+    Effective means when a tracked bus was seen to leave (`departed_at`),
+    else expected where a prediction exists, scheduled otherwise. Applying
+    this after the live overlay rather than before it is the whole point: a
+    delayed bus is filtered on when it will actually leave, and an early one
+    on when it actually left.
+
+    With `keep_departed` (the stop's own board), the DEPARTED_ROWS most
+    recent gone in the last DEPARTED_SHOWN_SECS stay first, marked
+    `departed`: a bus that vanished when due could not be told from one
+    never coming (25 November 2026 feedback). Only a row with `departed_at`
+    says when; a cancelled or closed row is never said to have departed.
     """
     now = now or datetime.now(UK_TZ)
-    kept = []
+    kept, gone = [], []
     for dep in payload.get("departures") or []:
-        when = (_parse_iso_datetime(dep.get("expected_departure"))
-                or _parse_iso_datetime(dep.get("aimed_departure")))
-        if when is None or when >= now:
+        left = _parse_iso_datetime(dep.get("departed_at"))
+        when = left or (_parse_iso_datetime(dep.get("expected_departure"))
+                        or _parse_iso_datetime(dep.get("aimed_departure")))
+        if when is None or (when >= now and left is None):
             kept.append(dep)
-    return {**payload, "departures": kept}
+            continue
+        if not keep_departed or dep.get("not_served") or (dep.get("status") or "").lower() == "cancelled":
+            continue
+        if (now - when).total_seconds() <= DEPARTED_SHOWN_SECS:
+            gone.append((when, dep))
+    gone.sort(key=lambda g: g[0])
+    departed = [{**dep, "departed": True} for _when, dep in gone[-DEPARTED_ROWS:]]
+    return {**payload, "departures": departed + kept}
 
 
 def _service_day_start(day: date) -> datetime:
@@ -4388,10 +4518,36 @@ def _published_name(tt: Timetable, stop_id: str, default: str = "") -> str:
     return stop.get("published_name") or stop.get("name", default)
 
 
-def _departures_for_stop(tt: Timetable, stop_id: str) -> dict:
+def _route_matches(service: str, operator: str, want_service: str, want_operator: Optional[str]) -> bool:
+    """A row of the route a board is filtered to: the same number, and with
+    an operator given, the same operator's (families taken as one)."""
+    if (service or "").upper() != (want_service or "").upper():
+        return False
+    if not want_operator:
+        return True
+    fam = lambda code: _NOC_FAMILIES.get(code or "", code or "")      # noqa: E731
+    return fam(operator) == fam(want_operator)
+
+
+def _only_route(payload: dict, service: Optional[str], operator: Optional[str]) -> dict:
+    """The board with only the chosen route's rows, whatever added them."""
+    if not service:
+        return payload
+    rows = [d for d in payload.get("departures") or []
+            if _route_matches(d.get("service"), d.get("operator"), service, operator)]
+    return {**payload, "departures": rows}
+
+
+def _departures_for_stop(tt: Timetable, stop_id: str, service: Optional[str] = None,
+                         operator: Optional[str] = None) -> dict:
+    """The board at `stop_id`. With `service` (and `operator`, where two
+    operators share a number), only that route, looking further ahead: its
+    next FILTERED_ROWS departures within FILTERED_LOOKAHEAD_SECS. Filtering
+    the whole board's fifteen rows of two hours left an hourly route one row
+    among the frequent ones (the 37, 25 November 2026 feedback)."""
     now_local = datetime.now(UK_TZ)
     today     = now_local.date()
-    lookahead = 7200   # 2 hours
+    lookahead = FILTERED_LOOKAHEAD_SECS if service else 7200   # 6 hours, else 2
 
     variants  = _normalise_atco(stop_id)
     matched   = stop_id
@@ -4466,11 +4622,13 @@ def _departures_for_stop(tt: Timetable, stop_id: str) -> dict:
             # route to the same place in the same minute are one departure
             # slot, which is the argument the headway median already makes.
             headsign = trip.get("headsign", "")
-            operator = tt.noc_for_route(trip.get("route_id", ""))
+            noc = tt.noc_for_route(trip.get("route_id", ""))
+            if service and not _route_matches(route.get("short_name", ""), noc, service, operator):
+                continue
             if trip_id not in patterns:
                 patterns[trip_id] = tuple(atco for _secs, atco in tt.trip_stops_for(trip_id))
             pattern = patterns[trip_id]
-            key = (operator, route.get("short_name", "?"), headsign,
+            key = (noc, route.get("short_name", "?"), headsign,
                    dep_secs, service_day, pattern)
             if key in seen:
                 continue
@@ -4484,10 +4642,10 @@ def _departures_for_stop(tt: Timetable, stop_id: str) -> dict:
                 calls = tt.trip_stops_for(trip_id)
                 if calls:
                     origin_name = _published_name(tt, calls[0][1])
-            place, place_stop = _destination_parts(headsign, published, origin_name, operator)
+            place, place_stop = _destination_parts(headsign, published, origin_name, noc)
             departures.append({
                 "service":            route.get("short_name", "?"),
-                "operator":           operator,
+                "operator":           noc,
                 "destination":        place,
                 "destination_stop":   place_stop,
                 "aimed_departure":    dep_dt.isoformat(),
@@ -4508,7 +4666,10 @@ def _departures_for_stop(tt: Timetable, stop_id: str) -> dict:
     due      = [d for d in departures if _aimed_key(d) < now_local]
     upcoming = [d for d in departures if _aimed_key(d) >= now_local]
     return {"stop_name": stop_name,
-            "departures": due + upcoming[:BOARD_ROWS],
+            "departures": due + upcoming[:FILTERED_ROWS if service else BOARD_ROWS],
+            **({"filtered": {"service": service, "operator": operator or "",
+                             "rows": FILTERED_ROWS, "hours": FILTERED_LOOKAHEAD_SECS // 3600}}
+               if service else {}),
             # Every service calling here in the next week, for the board's
             # route buttons: a route with nothing in the next two hours still
             # stops here, and its button opens its next timetabled times.

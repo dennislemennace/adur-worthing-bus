@@ -31,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for wf in process-snapshots.yml update-timetable.yml keep-warm.yml keepalive.yml; do
+          for wf in process-snapshots.yml update-timetable.yml keep-warm.yml collect-notices.yml keepalive.yml; do
             gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" \
               && echo "enabled $wf" || echo "::warning::could not enable $wf"
           done

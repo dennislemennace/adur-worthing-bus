@@ -103,8 +103,9 @@ only metric it says runs.
 
 17. **Say what the site does not do. Adopt.** Bristol says "no ads, no
     analytics, no app, no premium tier". Our footer's independence sentence
-    stays; the About page gains "no ads, no analytics, no tracking cookies"
-    beside the Ko-fi link (batch 5), each checked against `privacy.html`.
+    stays; the About page gains "no ads and no cookies" beside the Ko-fi link
+    (batch 5). Not "no analytics": checked against `privacy.html`, the site
+    counts visits with GoatCounter, cookie-free and switchable off.
 18. **Ko-fi. Adopt, in batch 5.** Bristol links Ko-fi from its footer. Ours
     is planned for the footer, About and Contact.
 19. **Credit fleet data, claim no permission. Already.** Bristol credits

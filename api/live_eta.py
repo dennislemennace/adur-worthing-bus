@@ -330,6 +330,38 @@ def from_previous_journey(tt, vehicle: dict, now: datetime, day,
                                           - PREVIOUS_JOURNEY_SLACK_SECS))}
 
 
+def departed_at(tt, trip_id: str, vehicle: dict, stop_id: str, aimed: datetime,
+                now: datetime) -> Optional[str]:
+    """When the bus on `trip_id` left `stop_id`, the call timetabled at
+    `aimed`, if that stop is behind it: by the bus's own lateness, never
+    later than its last report. None when the feed did not name the journey
+    or give a lateness, or the stop is still ahead of the bus.
+
+    The board keeps a departed bus for two minutes as "Departed 14:33"
+    (25 November 2026 feedback), and says that only where a tracked bus was
+    seen past the stop.
+    """
+    if not (vehicle.get("trip_source") in trip_match.DECLARED_SOURCES
+            and vehicle.get("trip_id") == trip_id):
+        return None
+    lateness = vehicle.get("lateness_secs")
+    if lateness is None:
+        return None
+    calls = [(secs, atco) for secs, atco in (tt.trip_stops_for(trip_id) or []) if secs is not None]
+    start = next_call(tt, calls, vehicle) if calls else None
+    if start is None:
+        return None
+    anchor = calls[min(start, len(calls) - 1)][0]
+    origin = vehicle.get("service_origin_epoch")
+    if origin is None:
+        origin = place_on_day(anchor, now).timestamp() - anchor
+    by = min((_report_time(vehicle) or now).timestamp(), now.timestamp())
+    for secs, atco in calls[:start]:
+        if atco == stop_id and abs(origin + secs - aimed.timestamp()) <= 60:
+            return datetime.fromtimestamp(min(origin + secs + int(lateness), by), LONDON).isoformat()
+    return None
+
+
 def estimate_at(tt, trip_id: str, vehicle: dict, stop_id: str,
                 aimed: datetime, now: datetime,
                 diversions_doc: Optional[dict] = None,

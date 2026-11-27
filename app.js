@@ -160,6 +160,7 @@ const state = {
   busMarkers:    {},    // vehicleRef → Leaflet marker
   selectedStop:  null,  // { atcoCode, name }
   boardFilter:   null,  // service shown on the stop board, or null for all
+  boardFiltered: null,  // the API's word that this board is of one route (its `filtered`)
   boardNearby:   null,  // an empty board's nearest stops with a bus coming (showBoardNearby)
   routeFocus:    null,  // Route view's one route: { operator, service, detail, dir, expanded }
   routeFocusLayer:   null,
@@ -7028,6 +7029,7 @@ function setOperatorShown(operatorRef, shown) {
   if (shown && !state.busesVisible) setBusesVisible(true);
   else {
     updateVehicleMarkers(state.lastVehicles);
+    renderLiveStats();
     updateBusesToggleBtn();
     renderBusFilter();
   }
@@ -7056,6 +7058,7 @@ function tapOperator(operatorRef, checked) {
   saveHiddenOperators();
   if (!state.busesVisible) setBusesVisible(true);
   else updateVehicleMarkers(state.lastVehicles);
+  renderLiveStats();
   updateBusesToggleBtn();
   renderBusFilter();
 }
@@ -7069,6 +7072,7 @@ function setAllOperatorsShown(show) {
   }
   setBusesVisible(show);
   if (show) updateVehicleMarkers(state.lastVehicles);
+  renderLiveStats();
   renderBusFilter();
 }
 
@@ -7142,6 +7146,7 @@ async function fetchVehicles() {
     if (state.viewMode !== "live" || !state.busesVisible) return;
 
     updateVehicleMarkers(data.vehicles);
+    renderLiveStats();
     resolvePendingBusRef();
 
     const now = londonClockSeconds();
@@ -7215,6 +7220,103 @@ function setStatusLabel({ text, loading, error = false }) {
   el.innerHTML = `<span class="status-pill-label">${escapeHtml(text)}</span>${dots}`;
 }
 
+// A bus glides to its new place on each refresh rather than jumping (25
+// November 2026 feedback), unless the jump is too far or too late to be one
+// movement, motion is reduced, the tab is hidden, or it is out of view.
+const SLIDE_MS = 1500;
+const SLIDE_MAX_M = 1000;
+const SLIDE_MAX_GAP_MS = 120_000;
+const slides = new Map();
+let slideFrame = null;
+
+function slideClock() {
+  return (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+}
+
+/** Move a bus marker to `to`, sliding where that reads as one movement. */
+function slideMarker(marker, to, now = slideClock()) {
+  const from = marker.getLatLng && marker.getLatLng();
+  const last = marker._slideAt || 0;
+  marker._slideAt = now;
+  const map = state.map;
+  const metres = from && map && map.distance ? map.distance(from, to) : Infinity;
+  const bounds = map && map.getBounds ? map.getBounds().pad(0.2) : null;
+  const inView = !bounds || bounds.contains(to) || (from && bounds.contains(from));
+  if (!from || !last || now - last > SLIDE_MAX_GAP_MS || metres > SLIDE_MAX_M || metres < 2
+      || motionReduced() || (typeof document !== "undefined" && document.hidden) || !inView) {
+    slides.delete(marker);
+    marker.setLatLng(to);
+    return false;
+  }
+  slides.set(marker, { from: { lat: from.lat, lng: from.lng }, to: { lat: to[0], lng: to[1] }, start: now });
+  if (slideFrame === null && typeof requestAnimationFrame === "function") slideFrame = requestAnimationFrame(stepSlides);
+  return true;
+}
+
+/** One frame of every sliding bus; the loop stops when none is moving. */
+function stepSlides(now = slideClock()) {
+  for (const [marker, s] of slides) {
+    const t = Math.min(1, (now - s.start) / SLIDE_MS);
+    const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;     // ease in and out
+    marker.setLatLng([s.from.lat + (s.to.lat - s.from.lat) * e, s.from.lng + (s.to.lng - s.from.lng) * e]);
+    if (t >= 1) slides.delete(marker);
+  }
+  slideFrame = slides.size && typeof requestAnimationFrame === "function" ? requestAnimationFrame(stepSlides) : null;
+}
+
+/** The buses the map shows now, counted: on time (1 minute early to 5:59
+ *  late, the DfT's window), early, late, waiting to start, and with no
+ *  timing (no journey matched, so no lateness to judge). */
+function liveStatsCounts(vehicles, shown = operatorShown) {
+  const c = { total: 0, onTime: 0, early: 0, late: 0, waiting: 0, noTiming: 0 };
+  for (const v of vehicles || []) {
+    if (!v || !v.latitude || !v.longitude || !shown(v.operator_ref)) continue;
+    c.total += 1;
+    const late = v.lateness_secs;
+    if (v.waiting_to_start) c.waiting += 1;
+    else if (late == null || !Number.isFinite(Number(late))) c.noTiming += 1;
+    else if (late < -60) c.early += 1;
+    else if (late < 360) c.onTime += 1;
+    else c.late += 1;
+  }
+  const timed = c.onTime + c.early + c.late;
+  c.pct = timed ? Math.round((100 * c.onTime) / timed) : null;
+  return c;
+}
+
+/** "Now, 14:35: 84 buses · 61 on time · …", with how it is counted. Not
+ *  called punctuality: it is a moment's snapshot from where buses say they
+ *  are, not a measure at timing points over a day. */
+function liveStatsHtml(c, at = new Date()) {
+  if (!c || !c.total) return "";
+  const n = (x, word) => `${x} ${word}`;
+  const bits = [n(c.total, c.total === 1 ? "bus" : "buses"), n(c.onTime, "on time"), n(c.early, "early"),
+    n(c.late, "late"), n(c.waiting, "waiting to start"), n(c.noTiming, "no timing")];
+  const pct = c.pct === null ? "" : ` · <strong>${c.pct}%</strong> of those timed on time`;
+  return `<p class="live-stats-line"><span class="live-stats-when">Now, ${escapeHtml(londonClock(at))}:</span>
+      ${bits.map(escapeHtml).join(" · ")}${pct}</p>
+    <details class="live-stats-how">
+      <summary>How this is counted</summary>
+      <p>Each bus on the map at ${escapeHtml(londonClock(at))}, judged against its own journey's timetable from
+        where it last said it was. On time is from 1 minute early to 5 minutes 59 late; early and late are either
+        side of that. Waiting to start means it is at its first stop before its time.</p>
+      <p>A bus we cannot match to a journey has no timing and is left out of the share on time. Those are more
+        often off route or between journeys, so the share describes the buses we can time, not every bus.
+        Positions, not timing points: a moment's snapshot, not punctuality over a day.</p>
+    </details>`;
+}
+
+function renderLiveStats() {
+  const host = document.getElementById("live-stats");
+  if (!host) return;
+  const html = state.viewMode === "live" && state.busesVisible !== false
+    ? liveStatsHtml(liveStatsCounts(state.lastVehicles), new Date()) : "";
+  const open = host.querySelector("details")?.open;
+  host.innerHTML = html;
+  if (open) host.querySelector("details")?.setAttribute("open", "");
+  host.hidden = !html;
+}
+
 function updateVehicleMarkers(vehicles) {
   const seenRefs = new Set();
 
@@ -7239,7 +7341,7 @@ function updateVehicleMarkers(vehicles) {
     if (marker) {
       // Move existing marker smoothly and update bearing/label in place
       marker._vehicle = vehicle;
-      marker.setLatLng([vehicle.latitude, vehicle.longitude]);
+      slideMarker(marker, [vehicle.latitude, vehicle.longitude]);
       // Only rebuild popup HTML for the (at most one) open popup; skipping
       // every closed bus avoids N string builds on each 20s refresh.
       if (marker.isPopupOpen()) {
@@ -7297,6 +7399,7 @@ function updateVehicleMarkers(vehicles) {
   // Remove markers for buses no longer in the feed
   Object.keys(state.busMarkers).forEach(ref => {
     if (!seenRefs.has(ref)) {
+      slides.delete(state.busMarkers[ref]);
       state.map.removeLayer(state.busMarkers[ref]);
       delete state.busMarkers[ref];
     }
@@ -8045,6 +8148,19 @@ function stationAccessHtml(crs) {
   </div>`;
 }
 
+/** The operators' own notices, collected hourly as facts and a link. Asked
+ *  for once a visit; none on failure, so the list shows ours alone. */
+async function loadOperatorNotices() {
+  if (state.operatorNotices) return null;
+  try {
+    state.operatorNotices = await apiFetch("/api/operator-notices");
+  } catch {
+    state.operatorNotices = { notices: [] };
+    return null;
+  }
+  return state.operatorNotices;
+}
+
 // ── Diversions detected in the buses' own positions ──────────
 // Published nightly beside the delay map (scripts/build_detected_diversions.py).
 // Never presented as confirmed: the operator's notices are the record.
@@ -8061,7 +8177,10 @@ function detectedDiversionHtml(d) {
   const names = (d.stops || []).map(s => prettifyName(s.name));
   const where = names.length > 1 ? `${names[0]} to ${names[names.length - 1]}` : names[0] || "";
   const pct = (v) => `${Math.round((v || 0) * 100)}%`;
+  // Dashed, and tagged in words, so the difference from the official notices
+  // above it is not carried by the outline alone (WCAG 1.4.1).
   return `<article class="detected-card">
+    <p class="detected-tag">Unconfirmed · from our tracking</p>
     <p class="detected-head"><span class="service-badge-text">${escapeHtml(d.service)}</span>
       ${escapeHtml(getOperatorName(d.operator) || d.operator)}${d.direction ? `, ${escapeHtml(d.direction)}` : ""}</p>
     <p>Buses have not been passing ${escapeHtml(where)} (${escapeHtml(String(names.length))} stop${names.length === 1 ? "" : "s"})
@@ -8301,7 +8420,8 @@ async function homeNextDepartures(atco) {
     pos ? `&lat=${pos.lat}&lon=${pos.lon}` : ""}`);
   // Two each, so two favourites, the search and the recent stops share the
   // first look (7 November 2026); the stop's own board has the rest.
-  return ((data && data.departures) || []).filter(d => !d.not_served).slice(0, 2);
+  // Not a bus that has just left (the board keeps those two minutes).
+  return ((data && data.departures) || []).filter(d => !d.not_served && !d.departed).slice(0, 2);
 }
 
 /** One departure on a saved stop's card, as on the board: the route's tile,
@@ -8318,7 +8438,7 @@ function homeDepartureHtml(dep) {
     : { label: "Timetable", cssClass: "status-scheduled" };
   return `<button type="button" class="home-dep" data-home-dep${
       dep.vehicle_ref ? ` data-vehicle="${escapeAttr(dep.vehicle_ref)}"` : ""}${
-      dep.trip_id ? ` data-trip="${escapeAttr(dep.trip_id)}"` : ""} data-service="${escapeAttr(service)}">
+      dep.trip_id ? ` data-trip="${escapeAttr(dep.trip_id)}"` : ""}${previousJourneyAttrs(dep)} data-service="${escapeAttr(service)}">
       <span class="service-badge ${textCls}" style="background:${escapeAttr(colour)}" aria-hidden="true">${escapeHtml(service)}</span>
       <span class="home-dep-what"><span class="home-dep-dest"><span class="visually-hidden">${escapeHtml(service)} to </span>${
         escapeHtml(prettifyName(dep.destination) || "")}</span>
@@ -8958,6 +9078,42 @@ function claimRender(slot) {
  *  is what makes one unable to paint over the other. */
 const PANEL_SLOT = "panel";
 
+/** A stop's board, of one route when a route chip is chosen: the API then
+ *  looks six hours ahead for that route's next five, where the whole board
+ *  holds two hours (api/main.py _departures_for_stop). */
+function boardUrl(atcoCode, service = state.boardFilter) {
+  let url = `/api/departures?stopId=${encodeURIComponent(atcoCode)}`;
+  const pos = state.stopData[atcoCode];
+  if (pos) url += `&lat=${pos.lat}&lon=${pos.lon}`;
+  if (service) url += `&service=${encodeURIComponent(service)}`;
+  return url;
+}
+
+/** A route chip chosen or cleared: the rows already here are filtered at
+ *  once, and the board for that choice replaces them quietly when it comes,
+ *  if the reader is still on the same stop and the same choice. */
+async function refreshBoardForFilter() {
+  const atco = state.selectedStop && state.selectedStop.atcoCode;
+  if (!atco) return;
+  const want = state.boardFilter;
+  // Back to All: the whole board as last fetched, at once, then fresh. The
+  // rows on screen are the one route's, and filtering them for All left an
+  // empty table under the next-times block.
+  if (!want && state.boardAll && state.boardAll.atco === atco) renderDepartures(state.boardAll.data);
+  try {
+    const data = await apiFetch(boardUrl(atco, want));
+    if (!state.selectedStop || state.selectedStop.atcoCode !== atco || state.boardFilter !== want) return;
+    // A route with nothing in six hours: the board stays as it is, with the
+    // chip's next times from the timetable (showBoardNext), rather than a
+    // table saying nothing comes in two hours.
+    if (want && !(data?.departures || []).some(d => !d.departed)) return;
+    if (!want) state.boardAll = { atco, data };
+    renderDepartures(data);
+  } catch (err) {
+    console.error("Filtered departures fetch failed:", err);
+  }
+}
+
 async function fetchDepartures(atcoCode) {
   const stillOurs = claimRender(PANEL_SLOT);
   // Still the stop the reader is looking at, and still the request that owns
@@ -8969,11 +9125,9 @@ async function fetchDepartures(atcoCode) {
 
   showPanelState("loading");
   try {
-    let url = `/api/departures?stopId=${encodeURIComponent(atcoCode)}`;
-    const pos = state.stopData[atcoCode];
-    if (pos) url += `&lat=${pos.lat}&lon=${pos.lon}`;
-    const data = await apiFetch(url);
+    const data = await apiFetch(boardUrl(atcoCode));
     if (!mine()) return;
+    if (!state.boardFilter) state.boardAll = { atco: atcoCode, data };
     renderDepartures(data);
   } catch (err) {
     console.error("Departures fetch failed:", err);
@@ -9038,7 +9192,9 @@ function renderDepartures(data) {
   // but cached responses can briefly contain entries that have just
   // departed.
   const now = nowMs();
+  const gone = goneRowsFrom(raw, now);
   const departures = sortBySoonest(raw.filter(d => {
+    if (d.departed) return false;
     const iso = d.expected_departure || d.aimed_departure;
     if (!iso) return true;
     const t = new Date(iso).getTime();
@@ -9103,7 +9259,7 @@ function renderDepartures(data) {
 
   // Every row goes into the table and the filter decides which show, so
   // choosing a route can reach its departures beyond the first ten.
-  dom.departuresTbody.innerHTML = departures.map(dep => buildDepartureRow(dep)).join("");
+  dom.departuresTbody.innerHTML = gone.join("") + departures.map(dep => buildDepartureRow(dep)).join("");
   restoreDeparturePlan();
 
   // Say when this was fetched, and describe the table rather than the
@@ -9111,6 +9267,7 @@ function renderDepartures(data) {
   // more existed — and a second, earlier assignment of the same element sat
   // just above, immediately overwritten and long dead.
   state.departuresAsOf = new Date();
+  state.boardFiltered = data?.filtered || null;
   renderBoardFilter([...departures.map(d => d.service || "?"), ...here.map(h => h.service)],
     // The first bus of each number decides its chip's colour, so it matches
     // the top row with that number.
@@ -9175,6 +9332,9 @@ function applyBoardFilter() {
   const matching = rows.filter(r => !want || r.dataset.service === want);
   rows.forEach(r => { r.hidden = true; });
   matching.slice(0, CONFIG.DEPARTURES_COUNT).forEach(r => { r.hidden = false; });
+  dom.departuresTbody?.querySelectorAll?.("tr.departure-gone").forEach(r => {
+    r.hidden = !!want && r.dataset.service !== want;
+  });
   // An open journey hides with its departure.
   dom.departuresTbody.querySelectorAll("tr.departure-plan").forEach(plan => {
     const owner = plan.previousElementSibling;
@@ -9342,17 +9502,20 @@ async function showBoardNext(service) {
  */
 function updateDepartureCount(shown, total, service = null) {
   if (!dom.departuresCount) return;
-  dom.departuresCount.textContent = departureCountText(shown, total, service, state.departuresAsOf);
+  const f = state.boardFiltered;
+  const hours = f && service && String(f.service).toUpperCase() === String(service).toUpperCase() ? f.hours : null;
+  dom.departuresCount.textContent = departureCountText(shown, total, service, state.departuresAsOf, hours);
 }
 
 /** "10 departures · as of 15:45": how many are showing, which with the
  *  refresh button fits one line on a phone. "Of 15" went (26 October 2026):
  *  the route chips say what else there is. */
-function departureCountText(shown, total, service = null, at = null) {
+function departureCountText(shown, total, service = null, at = null, hours = null) {
   const asOf = at
     ? ` · as of ${londonClock(at)}`
     : "";
-  const on = service ? ` on the ${service}` : "";
+  // A board of one route looks further ahead, and says how far.
+  const on = service ? ` on the ${service}${hours ? ` in the next ${hours} hours` : ""}` : "";
   if (shown === 0) {
     return total > 0
       ? `Nothing further due${on}${asOf}`
@@ -9631,17 +9794,73 @@ function disruptionScope(group) {
 function disruptionPartHtml(d) {
   const link = d.link && safeUrl(d.link)
     ? ` <a href="${escapeAttr(safeUrl(d.link))}" target="_blank" rel="noopener">${
-        d.source === "curated" ? "Their notice" : "More details"}</a>` : "";
+        d.source === "curated" || d.source === "collected" ? "Their notice" : "More details"}</a>` : "";
   return `
           ${closedHereHtml(d)}
           ${buildDiversionsHtml(d.diversions)}
           ${d.description && d.description !== d.summary ? `<p>${escapeHtml(d.description)}</p>` : ""}
           ${d.advice ? `<p><strong>Advice:</strong> ${escapeHtml(d.advice)}</p>` : ""}
+          ${d.source === "collected" && (d.stops_named || []).length
+            ? `<p><strong>Stops it names:</strong> ${escapeHtml(d.stops_named.join(", "))}</p>` : ""}
           <p class="disruption-source">${d.source === "curated"
             // Copied by hand from the operator's own page, because nobody
             // here publishes to BODS: say whose words, and when we looked.
             ? disruptionSourceText(d)
+            : d.source === "collected"
+            ? collectedSourceText(d)
             : `Published${d.publisher ? ` by ${escapeHtml(d.publisher)}` : ""} through the Bus Open Data Service.`}${link}</p>`;
+}
+
+/** "From Brighton & Hove Buses' website, collected automatically at 14:07":
+ *  a notice read hourly from the operator's page (api/operator_notices.py),
+ *  its title and routes only; its words are on their page, a link away. */
+function collectedSourceText(d) {
+  const at = d.collected_at ? new Date(d.collected_at) : null;
+  const when = at && !isNaN(at) ? ` at ${escapeHtml(londonClock(at))}` : "";
+  const who = d.publisher ? `${escapeHtml(d.publisher)}${/s$/i.test(d.publisher) ? "'" : "'s"} website`
+    : "the operator's website";
+  return `From ${who}, collected automatically${when}${d.stale ? " (their page could not be read since)" : ""}.
+    The details are in their notice.`;
+}
+
+// A bus gone from the board stays this long, at most this many (decided 26
+// November 2026; api/main.py DEPARTED_SHOWN_SECS and DEPARTED_ROWS).
+const DEPARTED_SHOWN_MS = 120_000;
+const DEPARTED_ROWS = 2;
+
+/** A bus that has left, kept on the board for two minutes: "Departed 14:33"
+ *  where a tracked bus was seen past the stop (api/main.py departed_at),
+ *  "14:30 · no live position" otherwise. Greyed, above the next bus, and
+ *  not counted among the departures (25 November 2026 feedback). */
+function buildGoneRow({ service = "?", operator = "", destination = "", aimed = null, departedAt = null }) {
+  const colour = getRouteColour(service, operator);
+  const textCls = pickTextOn(colour) === "dark" ? "service-badge--dark-text" : "service-badge--light-text";
+  const left = departedAt ? new Date(departedAt) : null;
+  const sched = aimed ? new Date(aimed) : null;
+  const goneAt = left || sched;
+  const shown = left ? `Departed ${londonClock(left)}`
+    : sched ? `${londonClock(sched)} · no live position` : "Gone";
+  const spoken = left ? `departed at ${londonClock(left)}`
+    : sched ? `due at ${londonClock(sched)}, no live position` : "gone";
+  return `<tr class="departure-gone" data-service="${escapeAttr(service)}"${
+      goneAt && !isNaN(goneAt) ? ` data-gone-at="${escapeAttr(goneAt.toISOString())}"` : ""}>
+      <td><span class="service-badge ${textCls}" style="background:${escapeAttr(colour)}" aria-hidden="true">${escapeHtml(service)}</span></td>
+      <td><span class="visually-hidden">${escapeHtml(service)} to </span><span class="destination-text">${escapeHtml(destination)}</span></td>
+      <td colspan="2"><span class="departure-gone-when" aria-hidden="true">${escapeHtml(shown)}</span><span class="visually-hidden">, ${escapeHtml(spoken)}</span></td>
+    </tr>`;
+}
+
+/** The departed rows to draw from a board's reply: the most recent two
+ *  gone within two minutes of `now`. */
+function goneRowsFrom(departures, now = nowMs()) {
+  return departures
+    .filter(d => d.departed)
+    .map(d => ({ d, at: new Date(d.departed_at || d.expected_departure || d.aimed_departure || "").getTime() }))
+    .filter(g => !isNaN(g.at) && now - g.at <= DEPARTED_SHOWN_MS)
+    .sort((a, b) => a.at - b.at)
+    .slice(-DEPARTED_ROWS)
+    .map(({ d }) => buildGoneRow({ service: d.service || "?", operator: d.operator || d.operator_ref || "",
+      destination: prettifyName(d.destination) || "", aimed: d.aimed_departure, departedAt: d.departed_at }));
 }
 
 function buildDepartureRow(dep) {
@@ -9695,8 +9914,10 @@ function buildDepartureRow(dep) {
 
   return `
     <tr class="departure-row${cancelled || notServed ? " departure-row--cancelled" : ""}" data-service="${escapeHtml(service)}"
+        data-operator="${escapeAttr(dep.operator || dep.operator_ref || "")}" data-dest="${escapeAttr(destination)}"
+        ${aimed ? `data-aimed="${escapeAttr(aimed)}"` : ""}
         ${dep.vehicle_ref ? `data-vehicle="${escapeAttr(dep.vehicle_ref)}"` : ""}
-        ${dep.trip_id ? `data-trip="${escapeAttr(dep.trip_id)}"` : ""} title="Show this bus">
+        ${dep.trip_id ? `data-trip="${escapeAttr(dep.trip_id)}"` : ""}${previousJourneyAttrs(dep)} title="Show this bus">
       <td><button type="button" class="service-badge-btn"
                   data-service="${escapeAttr(service)}"
                   aria-label="Show this ${escapeAttr(service)} bus and its stops"
@@ -9742,6 +9963,9 @@ function buildDepartureRow(dep) {
  *  nearest bus with the same number, which this used to open, is often the
  *  one before (the 700 in 14 min for the 700 in 35). */
 function departureBus(tr) {
+  // Still on its previous journey (api/main.py _mark_previous_journey): the
+  // row opens its own journey, with a way to the bus (previousJourneyBus).
+  if (tr.dataset.previous) return null;
   const named = tr.dataset.vehicle && state.busMarkers[tr.dataset.vehicle];
   if (named && named._vehicle) return named._vehicle;
   const trip = tr.dataset.trip;
@@ -9759,6 +9983,21 @@ function departureBus(tr) {
   return null;
 }
 
+/** A row's attributes saying its bus is still on an earlier journey, with
+ *  the lateness the board estimated from it. */
+function previousJourneyAttrs(dep) {
+  if (!dep.bus_on_previous_journey) return "";
+  const delay = Number.isFinite(dep.delay_seconds) ? ` data-delay="${Math.round(dep.delay_seconds)}"` : "";
+  return ` data-previous="1"${delay}`;
+}
+
+/** The bus that will run a row's departure once it finishes the journey it
+ *  is on now, if it is on the map. */
+function previousJourneyBus(tr) {
+  if (!tr.dataset.previous || !tr.dataset.vehicle) return null;
+  return state.busMarkers[tr.dataset.vehicle]?._vehicle || null;
+}
+
 /** A departure whose bus is not on the map: its own journey, from the
  *  timetable, opened under its row. A second click closes it. */
 async function toggleDeparturePlan(tr) {
@@ -9767,7 +10006,13 @@ async function toggleDeparturePlan(tr) {
   closeDeparturePlan();
   if (open && open.trip === trip) return;
   const stop = state.selectedStop && state.selectedStop.atcoCode;
-  const plan = { trip, stop, onRoad: Boolean(tr.dataset.vehicle), service: tr.dataset.service || "",
+  const before = previousJourneyBus(tr);
+  const plan = { trip, stop, onRoad: Boolean(tr.dataset.vehicle) && !tr.dataset.previous,
+                 service: tr.dataset.service || "",
+                 previous: tr.dataset.previous ? {
+                   vehicle: tr.dataset.vehicle || "", onMap: Boolean(before),
+                   service: before?.service_ref || "", destination: before?.destination || before?.trip_headsign || "",
+                   delay: tr.dataset.delay === undefined ? null : Number(tr.dataset.delay) } : null,
                  html: `<p class="departure-plan-sub">Loading this journey…</p>` };
   state.departurePlan = plan;
   restoreDeparturePlan();
@@ -9794,6 +10039,41 @@ function revealDeparturePlan(plan) {
 }
 
 
+/** "HH:MM" moved on by whole minutes, round the clock. */
+function addClockMinutes(clock, minutes) {
+  const [h, m] = String(clock || "").split(":").map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return clock;
+  const t = ((h * 60 + m + minutes) % 1440 + 1440) % 1440;
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+
+/** The chosen departure's journey, when its bus is still finishing the one
+ *  before: that journey's stops, each with the time the board's estimate
+ *  carries to it, under a banner with a way to the bus as it is now. */
+function previousJourneyPlanHtml(data, plan, svc, to, calls) {
+  const p = plan.previous;
+  const late = Number.isFinite(p.delay) ? Math.round(p.delay / 60) : null;
+  const now = p.service ? `the ${escapeHtml(p.service)}${p.destination
+    ? ` to ${escapeHtml(prettifyName(p.destination))}` : ""}` : "its journey before this one";
+  const link = p.onMap && p.vehicle
+    ? `<button type="button" class="departure-plan-link" data-plan-bus="${escapeAttr(p.vehicle)}">See its current journey</button>`
+    : "";
+  const when = late === null ? "Times are from the timetable."
+    : late <= 0 ? "Times are from the timetable; its bus is on time on the journey before."
+    : `Times include the ${late} min it is running late on the journey before, carried on as an estimate.`;
+  return `<p class="departure-plan-title departure-plan-banner">This bus is on its previous journey</p>
+    <p class="departure-plan-sub">It is finishing ${now} first, then runs this ${svc}${to}${
+      data.journey_start ? `, due to start at ${escapeHtml(data.journey_start)}` : ""}. ${when}</p>
+    ${link}
+    ${calls.length ? `<ol class="departure-plan-stops" tabindex="0"
+        aria-label="${calls.length} stops, from this one to the end of the journey">${calls.map((c, i) => `<li class="${[
+          "departure-plan-stop", i === 0 ? "departure-plan-stop--here" : "",
+          i === calls.length - 1 && i > 0 ? "departure-plan-stop--terminus" : ""].filter(Boolean).join(" ")}">
+        <span class="departure-plan-dot" aria-hidden="true"></span>
+        <span class="departure-plan-name">${escapeHtml(prettifyName(c.name || c.atco))}</span>
+        <span class="departure-plan-time">${escapeHtml(late > 0 ? addClockMinutes(c.time, late) : c.time)}</span></li>`).join("")}</ol>` : ""}`;
+}
+
 /** Minutes past midnight now, in London. */
 function londonMinutesNow() {
   const [h, m] = LONDON_CLOCK.format(clockNow()).split(":").map(Number);   // skew-corrected, as the board is
@@ -9810,6 +10090,7 @@ function buildDeparturePlanHtml(data, plan, nowMinutes = londonMinutesNow()) {
   const [sh, sm] = (data.journey_start || "").split(":").map(Number);
   const started = Number.isFinite(sh) && Number.isFinite(sm)
     && (nowMinutes - (sh * 60 + sm) + 1440) % 1440 < 12 * 60;
+  if (plan.previous) return previousJourneyPlanHtml(data, plan, svc, to, calls);
   const title = plan.onRoad ? `This ${svc}${to} is not on the map`
     : started ? `This ${svc}${to} is not being tracked` : `This ${svc}${to} has not set off yet`;
   const sub = plan.onRoad
@@ -10493,7 +10774,8 @@ function busTabShellHtml(v) {
       <p class="bus-more-note">Run by ${escapeHtml(operatorName)}${fleet ? `; this bus is fleet number ${escapeHtml(fleet)}` : ""}.</p>
       ${fleetEntry(v.operator_ref, v.vehicle_ref)
         ? `<p class="bus-more-note" id="bus-fleet-line">${escapeHtml(fleetSentence(fleetEntry(v.operator_ref, v.vehicle_ref)))}.
-             Vehicle details from <a href="https://bustimes.org/" target="_blank" rel="noopener">bustimes.org</a>.</p>`
+             Vehicle details from <a href="https://bustimes.org/" target="_blank" rel="noopener">bustimes.org</a>.</p>
+           ${flickrLinkHtml(fleetEntry(v.operator_ref, v.vehicle_ref))}`
         : ""}
       <div id="bus-registration"></div>
     </details>
@@ -11731,9 +12013,25 @@ function initSheet() {
  */
 const DEPARTURE_TICK_MS = 30_000;
 
+/** Departed rows go two minutes after the bus did, and never more than two. */
+function pruneGoneRows(now = clockNow()) {
+  const rows = [...(dom.departuresTbody?.querySelectorAll?.("tr.departure-gone") || [])];
+  const fresh = rows.filter(r => {
+    const at = new Date(r.dataset.goneAt || "").getTime();
+    if (isNaN(at) || now.getTime() - at > DEPARTED_SHOWN_MS) { r.remove(); return false; }
+    return true;
+  });
+  fresh.slice(0, Math.max(0, fresh.length - DEPARTED_ROWS)).forEach(r => r.remove());
+  return fresh.length - Math.max(0, fresh.length - DEPARTED_ROWS);
+}
+
 function ageDepartureBoard(now = clockNow()) {
+  const goneLeft = pruneGoneRows(now);
   const cells = document.querySelectorAll(".due-time[data-due-at]");
-  if (!cells || !cells.length) return 0;
+  if (!cells || !cells.length) {
+    if (!goneLeft && !document.querySelector?.("tr.departure-row")) stopDepartureTicker();
+    return 0;
+  }
   const before = cells.length;
   let removed = 0;
   cells.forEach(cell => {
@@ -11741,7 +12039,19 @@ function ageDepartureBoard(now = clockNow()) {
     const when = new Date(iso).getTime();
     const row = cell.closest && cell.closest("tr");
     if (!isNaN(when) && (when - now.getTime()) < -30_000) {
-      if (row && row.remove) { row.remove(); removed += 1; }
+      if (row && row.remove) {
+        // Not vanished: "14:30 · no live position" for two minutes. Only the
+        // API says "Departed", from a bus seen past the stop.
+        const keep = row.classList && row.classList.contains("departure-row")
+          && !row.classList.contains("departure-row--cancelled") && row.insertAdjacentHTML;
+        if (keep) {
+          row.insertAdjacentHTML("beforebegin", buildGoneRow({ service: row.dataset.service, operator: row.dataset.operator,
+            destination: row.dataset.dest || "", aimed: row.dataset.aimed || iso }));
+          const plan = row.nextElementSibling;
+          if (plan && plan.classList && plan.classList.contains("departure-plan")) plan.remove();
+        }
+        row.remove(); removed += 1;
+      }
       return;
     }
     // A bus that will not call here keeps its dash: no countdown to it.
@@ -11761,10 +12071,12 @@ function ageDepartureBoard(now = clockNow()) {
     if (left > 0 && dom.departuresTbody?.querySelectorAll) applyBoardFilter();
     else updateDepartureCount(left, left);
     if (left === 0 && dom.departuresTbody) {
-      dom.departuresTbody.innerHTML =
+      pruneGoneRows(now);
+      dom.departuresTbody.querySelectorAll("tr:not(.departure-gone)").forEach(r => r.remove());
+      dom.departuresTbody.insertAdjacentHTML("beforeend",
         `<tr><td colspan="4" class="no-departures">Nothing further due at this
-         stop. Refresh for the next departures.</td></tr>`;
-      stopDepartureTicker();
+         stop. Refresh for the next departures.</td></tr>`);
+      if (!dom.departuresTbody.querySelector("tr.departure-gone")) stopDepartureTicker();
     }
   }
   return removed;
@@ -11890,6 +12202,7 @@ function bindUIEvents() {
     btn.parentElement.querySelectorAll("button.board-filter-btn").forEach(b =>
       b.setAttribute("aria-pressed", String((b.dataset.service || null) === state.boardFilter)));
     applyBoardFilter();
+    refreshBoardForFilter();
   });
 
   // Report an issue at this stop
@@ -11910,6 +12223,18 @@ function bindUIEvents() {
   // real button so the same action has a keyboard route. A <tr> with a click
   // listener has none — it cannot be focused and Enter does nothing on it.
   dom.departuresTbody.addEventListener("click", (e) => {
+    const toBus = e.target.closest("[data-plan-bus]");
+    if (toBus) {
+      const bus = state.busMarkers[toBus.dataset.planBus]?._vehicle;
+      if (bus) {
+        state.boardReturn = { stop: state.selectedStop?.atcoCode, vehicle: bus.vehicle_ref,
+                              trip: state.departurePlan?.trip || "" };
+        openBusInfo(bus, { fromBoard: true });
+      } else {
+        showToast("That bus has just left the map. Try again in a moment.");
+      }
+      return;
+    }
     const tr  = e.target.closest("tr.departure-row");
     if (!tr) return;
     // This departure's own bus, or its own journey: never another bus with
@@ -12346,12 +12671,24 @@ function travelDisruptionWhen(d, now) {
 /** The Travel Updates list of disruptions: one card per works, as on a stop's
  *  board, but for the whole area. The file's records are the operators' own
  *  words, so they are shown with the same source line a board gives them. */
+/** A notice collected from an operator's page (/api/operator-notices), in
+ *  the shape Travel Updates lists the notices we record by hand. */
+function collectedNotice(n, now = new Date()) {
+  const starts = n.from && new Date(n.from) > now ? n.from : null;
+  return { id: `collected:${n.id}`, source: "collected", summary: n.title || "Notice", publisher: n.publisher,
+           link: n.url, lines: (n.routes || []).map(line => ({ line, operator: n.noc })),
+           operators: n.kind === "network" ? [{ operator: n.noc, name: n.publisher }] : [],
+           starts, ends: n.to || null, collected_at: n.last_seen, stops_named: n.stops || [],
+           stale: !!n.stale };
+}
+
 function travelDisruptionsHtml(list, now = new Date()) {
   if (!list || !list.length) {
     return `<p class="proposals-empty">No diversions or disruptions are recorded for the next
       two weeks. Each operator also posts its own service updates on its website.</p>`;
   }
-  const curated = list.map(d => ({ ...d, source: "curated", link: d.link || d.source_url }));
+  const curated = list.map(d => ({ ...d, source: d.source === "collected" ? "collected" : "curated",
+                                    link: d.link || d.source_url }));
   return `<div class="disruptions travel-disruptions">${groupDisruptions(curated).map(group => {
     const [d] = group;
     const [title, detail] = splitDisruptionSummary(d.summary || "Disruption");
@@ -12510,8 +12847,10 @@ function formatUpdateDate(iso) {
 function renderUpdates() {
   if (dom.travelDisruptionsList) {
     const now = new Date();
+    const collected = ((state.operatorNotices || {}).notices || []).map(n => collectedNotice(n, now));
     dom.travelDisruptionsList.innerHTML =
-      travelDisruptionsHtml(currentDisruptions(state.recordedDisruptions, now), now);
+      travelDisruptionsHtml(currentDisruptions([...(state.recordedDisruptions || []), ...collected], now), now);
+    if (!state.operatorNotices) loadOperatorNotices().then(doc => { if (doc) renderUpdates(); });
   }
   const fill = (host, items, empty) => {
     if (!host) return;
@@ -12747,6 +13086,8 @@ async function applyViewMode() {
   // as a stray box. The timestamp it also carries describes the vehicle feed,
   // which is paused outside Live view anyway.
   if (dom.liveStatusPill) dom.liveStatusPill.hidden = !live;
+  // The buses-now line describes the live feed, as the pill does.
+  if (!live) { const stats = document.getElementById("live-stats"); if (stats) stats.hidden = true; }
 
   // Any non-live section is a static network view: pause the live refresh,
   // hide vehicles, and dismiss the live stop/bus panel + popups.
@@ -20750,6 +21091,15 @@ function refreshBusMarkerIcons() {
 }
 
 /** "A Wright StreetDeck Ultroliner double-decker, in Coaster colours", or "". */
+/** "Photos of this bus on Flickr": a search for its registration, a link
+ *  only (decided 26 November 2026). Nothing is fetched from Flickr. */
+function flickrLinkHtml(row) {
+  const reg = row && String(row.r || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!reg || reg.length < 4) return "";
+  return `<p class="bus-more-note"><a href="https://www.flickr.com/search/?text=${encodeURIComponent(reg)}"
+    target="_blank" rel="noopener noreferrer">Photos of this bus on Flickr</a> (a search for ${escapeHtml(reg)})</p>`;
+}
+
 function fleetSentence(row) {
   if (!row) return "";
   const kind = { dd: "double-decker", sd: "single-decker", coach: "coach" }[row.d] || "bus";
