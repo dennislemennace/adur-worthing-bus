@@ -1104,3 +1104,17 @@ test("a bus with a known registration links to a Flickr search for it, and nothi
   assert.equal(link({}), "", "a link for a bus with no registration");
   assert.equal(link(null), "");
 });
+
+test("a later, faster bus is named with its time, place, gain and basis, and another operator's is flagged", () => {
+  const app = loadApp();
+  const html = vm.runInContext("overtakenHtml", app);
+  const found = { service: "1X", departs: "2026-12-02T14:20:00Z", at_name: "Portslade Railway Station", gain_secs: 240,
+    walk_metres: 0, board_name: "Churchill Square", same_operator: true };
+  const text = plainText(html(found, "6", "0"));
+  assert.match(text, /This 6 will be overtaken: the 14:20 1X gets to Portslade Railway Station 4 minutes sooner, by the timetable\./);
+  assert.doesNotMatch(text, /ticket may not be valid/);
+  assert.match(plainText(html({ ...found, same_operator: false, walk_metres: 150, board_name: "North St" }, "6", "200")),
+    /the 14:20 1X from North St, 150 m away, gets to[\s\S]*ticket may not be valid/);
+  assert.match(html(found, "6", "200"), /<option value="200" selected>/);
+  assert.match(plainText(html(null, "6")), /No later bus gets further along this route sooner/);
+});

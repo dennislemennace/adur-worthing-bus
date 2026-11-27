@@ -47,7 +47,7 @@ from fastapi.responses import Response
 
 from api import corridor_gaps
 from api import disruptions as sx
-from api import local_disruptions, operator_notices
+from api import local_disruptions, operator_notices, overtaken
 from api import journey_planner as planner
 from api import flixbus, gtfs_rt, live_eta, place_names, prediction_log, trip_match
 from api import rail_replacement as rrb
@@ -1893,6 +1893,34 @@ def _with_nearby_active(payload: dict, tt, stop_id: str) -> dict:
 
 
 # ── /api/stop-span ────────────────────────────────────────────
+@app.get("/api/overtaken")
+async def get_overtaken(
+    tripId: str = Query(..., min_length=1, max_length=120),
+    stopId: str = Query(..., pattern=STOP_ID_PATTERN),
+    walk: str = Query("0", pattern=r"^(0|200|5min)$"),
+):
+    """A later bus that beats this departure to where the two routes part
+    (api/overtaken.py): "This 6 will be overtaken by the 14:20 1X". From the
+    timetable, and said so; a preview (?preview=1 on the site)."""
+    tt = await _get_timetable()
+    key = f"overtaken:{tripId}:{stopId}:{walk}"
+    hit = cache_get(key)
+    if hit is not None:
+        return hit
+    day = datetime.now(UK_TZ).date()
+    found = await off_loop(overtaken.overtaken_by, tt, tripId, stopId, day, walk)
+    out = {"overtaken": None, "walk": walk}
+    if found:
+        start = _service_day_start(day)
+        at = lambda secs: (start + timedelta(seconds=secs)).astimezone(UK_TZ).isoformat()   # noqa: E731
+        out["overtaken"] = {**{k: v for k, v in found.items() if not k.endswith("_secs")},
+                            "gain_secs": found["gain_secs"], "departs": at(found["departs_secs"]),
+                            "slow_arrives": at(found["slow_arrives_secs"]),
+                            "fast_arrives": at(found["fast_arrives_secs"])}
+    cache_set(key, out, 120)
+    return out
+
+
 @app.get("/api/operator-notices")
 async def get_operator_notices():
     """The operators' own notices for this area, collected hourly as facts and

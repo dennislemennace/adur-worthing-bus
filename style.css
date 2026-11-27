@@ -9378,6 +9378,18 @@ body[data-tour-stop="route"] .panel-mode[data-mode="improvements"] .service-mode
   color: var(--color-link); text-decoration: underline; text-underline-offset: 2px;
 }
 .departure-plan-link:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+/* A later, faster bus (preview): a note, not a warning. */
+.overtaken-hint { margin: var(--space-xs) 0 0; padding: var(--space-xs) var(--space-sm);
+  border-left: 3px solid var(--color-link); background: var(--color-surface); border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm); color: var(--color-text); }
+.overtaken-hint p { margin: 0 0 4px; }
+.overtaken-note { color: var(--color-text-muted); font-size: var(--font-size-xs); }
+.overtaken-walk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--font-size-xs);
+  color: var(--color-text-muted); }
+.overtaken-walk select { min-height: var(--target-min); font: inherit; font-size: var(--font-size-sm);
+  color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm); padding: 0 8px; }
+#bus-overtaken:empty, .overtaken-host:empty { display: none; }
 /* Every stop to the end of the journey, as the Bus tab draws a live bus's
    (one rail, a dot per stop, the end a ring) but tighter, and scrolled in
    place so a long route does not push the rest of the board away. */

@@ -9998,6 +9998,76 @@ function previousJourneyBus(tr) {
   return state.busMarkers[tr.dataset.vehicle]?._vehicle || null;
 }
 
+// ── A later, faster bus (preview: ?preview=1) ──────────────────
+// "This 6 will be overtaken: the 14:20 1X gets to Portslade Railway Station
+// 4 minutes sooner" (api/overtaken.py, 25 November 2026 feedback). How far
+// the reader will walk for it is theirs to choose, kept on this device
+// (privacy.html, `walk-limit`).
+const WALK_KEY = "walk-limit";
+const WALK_OPTIONS = [["0", "at this stop"], ["200", "within 200 m"], ["5min", "within 5 minutes' walk"]];
+
+function walkLimit() {
+  try {
+    const v = localStorage.getItem(WALK_KEY);
+    return WALK_OPTIONS.some(([k]) => k === v) ? v : "0";
+  } catch { return "0"; }
+}
+
+function setWalkLimit(v) {
+  try { localStorage.setItem(WALK_KEY, v); } catch { /* the choice lasts this visit */ }
+}
+
+function fetchOvertaken(trip, stop, walk = walkLimit()) {
+  return apiFetchMemo(`/api/overtaken?tripId=${encodeURIComponent(trip)}&stopId=${encodeURIComponent(stop)}&walk=${walk}`);
+}
+
+/** The hint under a departure, or the line offering a wider look. Pure. */
+function overtakenHtml(found, slowService, walk = "0") {
+  const choose = `<label class="overtaken-walk">Look for a faster bus
+      <select data-walk-limit>${WALK_OPTIONS.map(([k, label]) =>
+        `<option value="${k}"${k === walk ? " selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select></label>`;
+  if (!found) {
+    return `<div class="overtaken-hint overtaken-hint--none"><p>No later bus gets further along this route sooner,
+      from the timetable, within 20 minutes.</p>${choose}</div>`;
+  }
+  const mins = Math.round((found.gain_secs || 0) / 60);
+  const where = found.walk_metres ? ` from ${escapeHtml(prettifyName(found.board_name))}, ${found.walk_metres} m away,` : "";
+  const ticket = found.same_operator ? ""
+    : ` It is another operator's bus, so your ticket may not be valid on it.`;
+  return `<div class="overtaken-hint" role="note">
+      <p><strong>This ${escapeHtml(slowService || "bus")} will be overtaken:</strong> the
+        ${escapeHtml(londonClock(new Date(found.departs)))} ${escapeHtml(found.service)}${where} gets to
+        ${escapeHtml(prettifyName(found.at_name))} ${mins} minute${mins === 1 ? "" : "s"} sooner, by the timetable.${ticket}</p>
+      <p class="overtaken-note">Preview. A late bus can still lose the race: check its live time.</p>
+      ${choose}
+    </div>`;
+}
+
+/** Fill `host` with the hint for this departure, if preview is on. */
+async function fillOvertaken(host, trip, stop, slowService) {
+  if (!host || !trip || !stop || !previewEnabled()) return;
+  const walk = walkLimit();
+  try {
+    const data = await fetchOvertaken(trip, stop, walk);
+    if (!host.isConnected) return;
+    host.dataset.trip = trip;
+    host.dataset.stop = stop;
+    host.dataset.service = slowService || "";
+    patchHtml(host, overtakenHtml(data && data.overtaken, slowService, walk));
+  } catch { /* the board stands without it */ }
+}
+
+/** A walk limit chosen in any hint: kept, and the hints asked again. */
+function bindWalkLimit(root) {
+  root?.addEventListener("change", (e) => {
+    const sel = e.target.closest && e.target.closest("select[data-walk-limit]");
+    if (!sel) return;
+    setWalkLimit(sel.value);
+    const host = sel.closest("[data-overtaken]");
+    if (host) fillOvertaken(host, host.dataset.trip, host.dataset.stop, host.dataset.service);
+  });
+}
+
 /** A departure whose bus is not on the map: its own journey, from the
  *  timetable, opened under its row. A second click closes it. */
 async function toggleDeparturePlan(tr) {
@@ -10019,13 +10089,16 @@ async function toggleDeparturePlan(tr) {
   revealDeparturePlan(plan);
   try {
     const data = await apiFetch(`/api/trip?tripId=${encodeURIComponent(trip)}&from=${encodeURIComponent(stop || "")}`);
-    plan.html = buildDeparturePlanHtml(data, plan);
+    plan.html = buildDeparturePlanHtml(data, plan)
+      + (previewEnabled() ? `<div class="overtaken-host" data-overtaken></div>` : "");
   } catch {
     plan.html = `<p class="departure-plan-sub">We could not load this journey's stops. Try again in a moment.</p>`;
   }
   if (state.departurePlan === plan) {
     restoreDeparturePlan();
     revealDeparturePlan(plan);
+    const host = dom.departuresTbody?.querySelector(`tr.departure-plan[data-trip="${CSS.escape(trip)}"] [data-overtaken]`);
+    fillOvertaken(host, trip, stop, plan.service);
   }
 }
 
@@ -10757,6 +10830,7 @@ function busTabShellHtml(v) {
     <small class="follow-bus-hint" id="notify-move-hint">Notifications work while this site is open.</small>
 
     <div id="bus-disruptions"></div>
+    <div id="bus-overtaken" class="overtaken-host" data-overtaken></div>
 
     <div id="bus-upcoming"></div>
 
@@ -10835,6 +10909,15 @@ function updateBusTabLive() {
   const services = v.service_ref ? [{ service: v.service_ref, operator: v.operator_ref || "" }] : null;
   patchHtml(document.getElementById("bus-disruptions"),
     compactDisruptionsHtml(state.busDetails?.disruptions || [], services));
+  // Opened from a stop's board: whether a later bus beats this one from there.
+  const from = state.boardReturn;
+  const busTrip = v.declared_trip_id || v.trip_id;
+  if (previewEnabled() && from && from.stop && busTrip && from.vehicle === v.vehicle_ref) {
+    const host = document.getElementById("bus-overtaken");
+    if (host && (host.dataset.trip !== busTrip || host.dataset.stop !== from.stop)) {
+      fillOvertaken(host, busTrip, from.stop, v.service_ref);
+    }
+  }
   // A rail replacement bus names no journey: its stations and times come
   // from the replacement journey it was matched to by where it is
   // (api/rail_replacement.py), or, with no match, there are none to give.
@@ -12222,6 +12305,8 @@ function bindUIEvents() {
   // The whole row stays clickable for pointer users; the badge inside it is a
   // real button so the same action has a keyboard route. A <tr> with a click
   // listener has none — it cannot be focused and Enter does nothing on it.
+  bindWalkLimit(dom.departuresTbody);
+  bindWalkLimit(document.getElementById("tab-content-bus") || document.getElementById("panel-bus"));
   dom.departuresTbody.addEventListener("click", (e) => {
     const toBus = e.target.closest("[data-plan-bus]");
     if (toBus) {
