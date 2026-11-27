@@ -61,6 +61,11 @@ def recorded_stream(tt, day, xml_files, rt_files, health, manifest, siri_parser,
                                       "destination": trip.get("headsign", ""),
                                       "recorded_epoch": stamp,
                                       "recorded_secs": stamp - service_origin(day)})
+                    # From 2 November 2026 GTFS-RT, too, sent each Stagecoach bus
+                    # twice ("10944" and "SCSO-10944"), both naming one journey.
+                    # Unmerged, every such journey read as claimed by two buses
+                    # (conflicting_declared_vehicles) and left the figures.
+                    fresh = trip_match.merge_double_reports(fresh)
                     rt_vehicles = fresh
                 else:
                     tree = ET.fromstring(raw)

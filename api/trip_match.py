@@ -89,7 +89,10 @@ def merge_double_reports(vehicles: list) -> list:
 
 def _reported(v) -> float:
     """When a report was made, as an epoch; the two feeds need not write the
-    time alike ("Z" or "+00:00")."""
+    time alike ("Z" or "+00:00"), and a recorded GTFS-RT report carries only
+    its epoch."""
+    if v.get("recorded_epoch") is not None:
+        return float(v["recorded_epoch"])
     try:
         return datetime.fromisoformat(str(v.get("recorded_at")).replace("Z", "+00:00")).timestamp()
     except (TypeError, ValueError):

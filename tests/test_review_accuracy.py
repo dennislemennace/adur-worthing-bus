@@ -147,6 +147,27 @@ def test_stale_rt_identity_is_not_joined_to_a_fresh_siri_position(tt, tmp_path):
     assert health["gtfs_rt"]["fresh_vehicles"] == 1  # Fresh enough to retain, too old for this join.
 
 
+def test_a_bus_gtfs_rt_reports_twice_is_one_bus_and_its_journey_is_not_disputed(tt, tmp_path):
+    # From 2 November 2026 Stagecoach's GTFS-RT also sent each bus twice, as
+    # "10944" and "SCSO-10944", both naming the same journey. Only SIRI-VM's
+    # copies were merged, so each journey looked claimed by two buses and was
+    # flagged conflicting_declared_vehicles: 97% of Stagecoach's timing-point
+    # observations by 12 November, every one of them kept off the delay map.
+    from api import trip_match
+    from recorded_inputs import recorded_stream
+    lat, lon = west_xy(15)
+    stamp = int(datetime(2026, 9, 16, 10, 15, tzinfo=timezone.utc).timestamp())
+    pb = tmp_path / "1115.pb"
+    pb.write_bytes(a_feed([a_vehicle(trip="W600", vehicle="10944", lat=lat, lon=lon, stamp=stamp - 4),
+                           a_vehicle(trip="W600", vehicle="SCSO-10944", lat=lat, lon=lon, stamp=stamp)]))
+    health, manifest = {}, []
+    [(at_secs, vehicles)] = list(recorded_stream(tt, DAY, [], [(40500, pb)], health, manifest, ps.parse_snapshot))
+    assert [v["vehicle_ref"] for v in vehicles] == ["SCSO-10944"], "one bus, under the name the site uses"
+    inst, _ = trip_match.build_instances(tt, DAY, ps.stops_in_box(tt), (0, 86400))
+    trip_match.place_declared(tt, vehicles, inst, at_secs)
+    assert not any("conflicting_declared_vehicles" in (v.get("identity_flags") or []) for v in vehicles)
+
+
 import pytest
 
 
