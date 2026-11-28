@@ -1113,8 +1113,9 @@ test("a later, faster bus is named with its time, place, gain and basis, and ano
   const text = plainText(html(found, "6", "0"));
   assert.match(text, /This 6 will be overtaken: the 14:20 1X gets to Portslade Railway Station 4 minutes sooner, by the timetable\./);
   assert.doesNotMatch(text, /ticket may not be valid/);
-  assert.match(plainText(html({ ...found, same_operator: false, walk_metres: 150, board_name: "North St" }, "6", "200")),
-    /the 14:20 1X from North St, 150 m away, gets to[\s\S]*ticket may not be valid/);
+  assert.match(plainText(html({ ...found, same_operator: false, walk_metres: 200, board_name: "North St" }, "6", "200")),
+    /the 14:20 1X from North St, about 200 m on foot, gets to[\s\S]*ticket may not be valid/,
+    "a straight-line distance said as though walked (Codex review, 28 November 2026)");
   assert.match(html(found, "6", "200"), /<option value="200" selected>/);
   assert.match(plainText(html(null, "6")), /No later bus gets further along this route sooner/);
 });
@@ -1130,4 +1131,46 @@ test("a destination shows the longest reviewed form that fits, and a draft is ne
   assert.equal(pick(entry, 10, chars), "SWAN", "nothing fits: the shortest, not nothing");
   const html = readFileSync(join(ROOT, "app.js"), "utf8");
   assert.match(html, /if \(e && e\.reviewed\) index\.set/, "drafts would reach the board");
+});
+
+test("a board of buses already gone keeps them above the empty message and the nearby stops", () => {
+  // Codex review, 28 November 2026: with nothing still to come, the board took
+  // its empty branch and threw the two "Departed" rows away.
+  const app = loadApp();
+  const run = (code) => vm.runInContext(code, app);
+  const now = new Date(Date.now() - 30_000).toISOString();
+  run(`state.selectedStop = { atcoCode: "4400NB000", name: "Here" };
+       dom.departuresTbody = { innerHTML: "", querySelectorAll: () => [] };
+       dom.departuresCount = { textContent: "" };
+       globalThis.__nearbyShown = null; globalThis.__ticking = false;
+       showBoardNearby = () => { globalThis.__nearbyShown = state.boardNearby; };
+       startDepartureTicker = () => { globalThis.__ticking = true; };`);
+  run(`renderDepartures(${JSON.stringify({
+    departures: [{ service: "7", destination: "Marina", departed: true, aimed_departure: now, departed_at: now }],
+    nearby_active: [{ atco: "4400NB100", name: "East Road", metres: 200, direction: "east", routes: ["1"], next: now }],
+  })})`);
+  const html = run("dom.departuresTbody.innerHTML");
+  assert.match(plainText(html), /Departed \d\d:\d\d/, "the departed row was dropped");
+  assert.match(html, /no-departures/, "the empty message went");
+  assert.equal(run("globalThis.__nearbyShown?.length"), 1, "the nearby stops went");
+  assert.equal(run("globalThis.__ticking"), true, "nothing ages the departed row off after two minutes");
+});
+
+test("two destinations sharing a place name keep their own names", () => {
+  // Codex review, 28 November 2026: the names were looked up by (operator,
+  // full), and NATX's "Brighton" and "Brighton, Station" share full="Brighton",
+  // so once reviewed the last one won for both. The data's key is the headsign.
+  const app = loadApp();
+  const index = vm.runInContext("destinationIndex", app)({ names: [
+    { operator: "NATX", headsign: "Brighton", full: "Brighton", max4: "BRI", reviewed: true },
+    { operator: "NATX", headsign: "Brighton, Station", full: "Brighton", max4: "BSTN", reviewed: true },
+    { operator: "NATX", headsign: "Worthing", full: "Worthing", max4: "WOR", reviewed: false },
+  ] });
+  const key = vm.runInContext("destinationKey", app);
+  assert.equal(index.get(key("NATX", "Brighton")).max4, "BRI");
+  assert.equal(index.get(key("NATX", "Brighton, Station")).max4, "BSTN");
+  assert.equal(index.get(key("NATX", "Worthing")), undefined, "a draft reached the board");
+  const row = vm.runInContext("buildDepartureRow", app)({ service: "025", operator: "NATX", destination: "Brighton",
+    headsign: "Brighton, Station", aimed_departure: "2026-12-02T14:40:00Z" });
+  assert.match(row, /data-headsign="Brighton, Station"/, "the row does not carry its headsign");
 });

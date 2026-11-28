@@ -152,3 +152,12 @@ def test_only_an_empty_board_carries_them(tt, tuesday):
     assert [s["atco"] for s in empty["nearby_active"]][:1] == ["4400NB100"]
     busy = {"departures": [{"service": "1"}]}
     assert main._with_nearby_active(busy, tt, "4400NB100") is busy, "a board with buses needs no directions"
+
+
+def test_a_board_of_buses_already_gone_still_gets_directions(tt, tuesday):
+    # Codex review, 28 November 2026: two "Departed" rows made the board
+    # non-empty, so a reader with nothing left to catch got no nearby stops.
+    gone = {"departures": [{"service": "1", "departed": True}, {"service": "2", "departed": True}]}
+    out = main._with_nearby_active(gone, tt, "4400NB000")
+    assert [s["atco"] for s in out["nearby_active"]][:1] == ["4400NB100"]
+    assert out["departures"] == gone["departures"], "the departed rows stay on the board"

@@ -330,12 +330,25 @@ def from_previous_journey(tt, vehicle: dict, now: datetime, day,
                                           - PREVIOUS_JOURNEY_SLACK_SECS))}
 
 
+# How far from a stop a bus must be seen before the board says it has left:
+# twice AT_STOP_KM ("stood at the pole"). A fix wanders 10 to 20 m, and a bus
+# pulled up just beyond the flag is still boarding. Codex's review of 28
+# November 2026 found a fix 1.1 m past the pole read as "Departed 14:03" for
+# a bus due at 14:04 that had not moved.
+DEPARTED_CLEAR_KM = 2 * trip_match.AT_STOP_KM
+
+
 def departed_at(tt, trip_id: str, vehicle: dict, stop_id: str, aimed: datetime,
-                now: datetime) -> Optional[str]:
+                now: datetime, beyond_next: bool = False) -> Optional[str]:
     """When the bus on `trip_id` left `stop_id`, the call timetabled at
     `aimed`, if that stop is behind it: by the bus's own lateness, never
     later than its last report. None when the feed did not name the journey
-    or give a lateness, or the stop is still ahead of the bus.
+    or give a lateness, the stop is still ahead of the bus, or the bus is
+    within DEPARTED_CLEAR_KM of it.
+
+    `beyond_next` asks for more: the bus past the following stop as well. The
+    board asks it when a live prediction still has the bus to come, so that
+    one position does not overrule it.
 
     The board keeps a departed bus for two minutes as "Departed 14:33"
     (25 November 2026 feedback), and says that only where a tracked bus was
@@ -347,6 +360,12 @@ def departed_at(tt, trip_id: str, vehicle: dict, stop_id: str, aimed: datetime,
     lateness = vehicle.get("lateness_secs")
     if lateness is None:
         return None
+    pole = tt.stops.get(stop_id) or {}
+    lat, lon = vehicle.get("latitude"), vehicle.get("longitude")
+    if pole.get("lat") is None or lat is None or lon is None:
+        return None
+    if trip_match.km(lat, lon, pole["lat"], pole["lon"]) < DEPARTED_CLEAR_KM:
+        return None
     calls = [(secs, atco) for secs, atco in (tt.trip_stops_for(trip_id) or []) if secs is not None]
     start = next_call(tt, calls, vehicle) if calls else None
     if start is None:
@@ -356,8 +375,10 @@ def departed_at(tt, trip_id: str, vehicle: dict, stop_id: str, aimed: datetime,
     if origin is None:
         origin = place_on_day(anchor, now).timestamp() - anchor
     by = min((_report_time(vehicle) or now).timestamp(), now.timestamp())
-    for secs, atco in calls[:start]:
+    for i, (secs, atco) in enumerate(calls[:start]):
         if atco == stop_id and abs(origin + secs - aimed.timestamp()) <= 60:
+            if beyond_next and i + 1 >= start:
+                return None
             return datetime.fromtimestamp(min(origin + secs + int(lateness), by), LONDON).isoformat()
     return None
 

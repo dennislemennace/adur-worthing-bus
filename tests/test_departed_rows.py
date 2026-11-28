@@ -61,3 +61,24 @@ def test_when_a_tracked_bus_left_a_stop_behind_it():
         "a stop still ahead of the bus"
     assert live_eta.departed_at(tt, "VJ_1400", {**bus, "trip_source": None}, "STOP2", at(14, 4), at(14, 12)) is None, \
         "a journey the feed did not name"
+
+
+def test_a_bus_just_past_the_pole_is_still_at_the_stop():
+    # Codex review, 28 November 2026: a fix 1.1 m beyond the flag moved the
+    # bus on to the next call, and the board said "Departed 14:03" for a bus
+    # due at 14:04 that was still boarding.
+    tt = FakeTimetable()                          # STOP2 at 14:04, STOP3 111 m on
+    waiting = declared(0, lat=50.83201, recorded_at=at(14, 3).isoformat())
+    assert live_eta.departed_at(tt, "VJ_1400", waiting, "STOP2", at(14, 4), at(14, 3)) is None
+    gone = declared(0, lat=50.83308, recorded_at=at(14, 5).isoformat())     # 120 m on
+    left = live_eta.departed_at(tt, "VJ_1400", gone, "STOP2", at(14, 4), at(14, 5))
+    assert left and left.startswith("2026-09-18T14:04")
+
+
+def test_a_live_prediction_needs_more_than_one_stop_of_evidence_to_overrule():
+    # A prediction still to come is kept unless the bus is past the next stop too.
+    tt = FakeTimetable()
+    one_on = declared(0, lat=50.8326, recorded_at=at(14, 5).isoformat())      # 67 m on, short of STOP3
+    assert live_eta.departed_at(tt, "VJ_1400", one_on, "STOP2", at(14, 4), at(14, 5), beyond_next=True) is None
+    two_on = declared(0, lat=50.83415, recorded_at=at(14, 7).isoformat())
+    assert live_eta.departed_at(tt, "VJ_1400", two_on, "STOP2", at(14, 4), at(14, 7), beyond_next=True)

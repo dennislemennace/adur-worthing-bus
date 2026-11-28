@@ -59,7 +59,8 @@ def test_a_bus_round_the_corner_counts_only_within_the_walk_allowed():
     tt._calls["TWOFIVE"] = [(36600, "D"), (36900, "C")]        # the 25 would gain 300 s
     assert overtaken.overtaken_by(tt, "SIX", "A", DAY)["service"] == "1X", "the 25's stop is not this one"
     far = overtaken.overtaken_by(tt, "SIX", "A", DAY, walk="200")
-    assert far["service"] == "25" and far["walk_metres"] == 150 and far["board_name"] == "Round the corner"
+    assert far["service"] == "25" and far["walk_metres"] == 200 and far["board_name"] == "Round the corner", \
+        "150 m as the crow flies, about 200 m on foot"
 
 
 def test_a_slower_later_bus_and_a_small_gain_are_not_offered():
@@ -68,3 +69,76 @@ def test_a_slower_later_bus_and_a_small_gain_are_not_offered():
     assert overtaken.overtaken_by(tt, "SIX", "A", DAY) is None, "a later, slower 6 offered as faster"
     tt._calls["ONEX"] = [(36180, "A"), (37140, "C")]           # one minute sooner only
     assert overtaken.overtaken_by(tt, "SIX", "A", DAY) is None
+
+
+# ── Around midnight (Codex review, 28 November 2026) ──────────────────────
+
+class Overnight(Corridor):
+    """The 6 at 23:55 on DAY; the 1X at 00:05 on the next service day, which
+    reaches C three minutes before the 6. And a Saturday-only 6 at 24:10."""
+
+    def __init__(self):
+        super().__init__()
+        self._calls = {"SIX": [(86100, "A"), (86700, "B"), (87300, "C")],
+                       "ONEX": [(300, "A"), (720, "C")],
+                       "SATLATE": [(87000, "A"), (88200, "C")]}
+        self.trips["SATLATE"] = {"route_id": "R6", "service_id": "SAT"}
+
+    def runs_on(self, service_id, day):
+        return service_id != "SAT" or day.weekday() == 5
+
+
+def test_an_express_after_midnight_overtakes_the_last_bus_of_the_day():
+    r = overtaken.overtaken_by(Overnight(), "SIX", "A", DAY)
+    assert r and r["service"] == "1X", "the next service day's 00:05 was never looked at"
+    assert r["gain_secs"] == 180
+    assert r["departs_secs"] == 86400 + 300, "the 00:05 placed on the 23:55's own clock"
+
+
+def test_a_journey_after_midnight_is_on_yesterdays_service_day():
+    from datetime import datetime
+    from api.trip_match import LONDON
+    tt = Overnight()
+    sunday_small_hours = datetime(2026, 12, 6, 0, 5, tzinfo=LONDON)        # Saturday's 24:10 is due
+    assert overtaken.service_day_for(tt, "SATLATE", "A", sunday_small_hours) == date(2026, 12, 5)
+    evening = datetime(2026, 12, 2, 23, 50, tzinfo=LONDON)
+    assert overtaken.service_day_for(tt, "SIX", "A", evening) == DAY
+    aimed = datetime(2026, 12, 2, 23, 55, tzinfo=LONDON)
+    assert overtaken.service_day_for(tt, "SIX", "A", evening, aimed=aimed) == DAY
+
+
+def test_a_walk_is_the_straight_line_allowing_for_streets():
+    # Codex review: 150 m as the crow flies can be far more on foot. Counted
+    # as 1.3 times the straight line, and said to be about that.
+    tt = Corridor()
+    tt._calls["ONEX"] = [(36180, "A"), (37000, "C")]
+    tt._calls["TWOFIVE"] = [(36600, "D"), (36900, "C")]
+    far = overtaken.overtaken_by(tt, "SIX", "A", DAY, walk="200")
+    assert far["service"] == "25" and far["walk_metres"] == 200, "150 m straight is about 195 m on foot"
+    tt.stops["D"]["lat"] = 50.8230 + 0.0015                                # 167 m straight, 217 m on foot
+    assert overtaken.overtaken_by(tt, "SIX", "A", DAY, walk="200")["service"] == "1X"
+
+
+def test_the_endpoint_asks_on_the_departures_own_service_day(monkeypatch):
+    import asyncio
+    from datetime import datetime
+    import api.main as main
+    from api.trip_match import LONDON
+
+    class Late(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 2, 23, 50, tzinfo=LONDON)
+
+    async def tt():
+        return Overnight()
+    keys = []
+    monkeypatch.setattr(main, "_get_timetable", tt)
+    monkeypatch.setattr(main, "datetime", Late)
+    monkeypatch.setattr(main, "cache_get", lambda k: keys.append(k))
+    monkeypatch.setattr(main, "cache_set", lambda *_a: None)
+    out = asyncio.run(main.get_overtaken(tripId="SIX", stopId="A", walk="0",
+                                         aimed="2026-12-02T23:55:00+00:00"))
+    assert out["overtaken"]["service"] == "1X"
+    assert out["overtaken"]["departs"].startswith("2026-12-03T00:05"), "the 00:05 put on the wrong day"
+    assert keys and keys[0].endswith(":2026-12-02"), "the cache would share one answer across days"

@@ -9092,16 +9092,27 @@ function boardUrl(atcoCode, service = state.boardFilter) {
 /** A route chip chosen or cleared: the rows already here are filtered at
  *  once, and the board for that choice replaces them quietly when it comes,
  *  if the reader is still on the same stop and the same choice. */
+/** Each board request takes the next number, and only the latest may paint
+ *  the board or be kept as the whole board (`boardAll`). Both paths below
+ *  share it. Codex's review of 28 November 2026: the refresh button on the
+ *  37, then All, and the 37's late reply replaced All and was saved as it. */
+function nextBoardRequest() {
+  state.boardRequest = (state.boardRequest || 0) + 1;
+  return state.boardRequest;
+}
+
 async function refreshBoardForFilter() {
   const atco = state.selectedStop && state.selectedStop.atcoCode;
   if (!atco) return;
   const want = state.boardFilter;
+  const ticket = nextBoardRequest();
   // Back to All: the whole board as last fetched, at once, then fresh. The
   // rows on screen are the one route's, and filtering them for All left an
   // empty table under the next-times block.
   if (!want && state.boardAll && state.boardAll.atco === atco) renderDepartures(state.boardAll.data);
   try {
     const data = await apiFetch(boardUrl(atco, want));
+    if (ticket !== state.boardRequest) return;
     if (!state.selectedStop || state.selectedStop.atcoCode !== atco || state.boardFilter !== want) return;
     // A route with nothing in six hours: the board stays as it is, with the
     // chip's next times from the timetable (showBoardNext), rather than a
@@ -9120,14 +9131,18 @@ async function fetchDepartures(atcoCode) {
   // the panel. The second condition is the one that stops a rail station
   // being painted over: selecting one clears `selectedStop` and claims the
   // panel, so this board has nowhere legitimate to go.
+  // And still the latest board request, for the route it asked about.
+  const want = state.boardFilter;
+  const ticket = nextBoardRequest();
   const mine = () => stillOurs()
-    && state.selectedStop && state.selectedStop.atcoCode === atcoCode;
+    && state.selectedStop && state.selectedStop.atcoCode === atcoCode
+    && ticket === state.boardRequest && state.boardFilter === want;
 
   showPanelState("loading");
   try {
-    const data = await apiFetch(boardUrl(atcoCode));
+    const data = await apiFetch(boardUrl(atcoCode, want));
     if (!mine()) return;
-    if (!state.boardFilter) state.boardAll = { atco: atcoCode, data };
+    if (!want) state.boardAll = { atco: atcoCode, data };
     renderDepartures(data);
   } catch (err) {
     console.error("Departures fetch failed:", err);
@@ -9141,17 +9156,28 @@ async function fetchDepartures(atcoCode) {
 // person has marked it reviewed, so a draft never reaches a passenger.
 const DESTINATION_FORMS = ["full_with_stop", "full", "max20", "max10", "max4"];
 
+/** An entry's key: its operator and the timetable's own headsign, the data's
+ *  identity. Not the place name: NATX's "Brighton" and "Brighton, Station"
+ *  share full="Brighton", and keyed by that the last one won for both
+ *  (Codex review, 28 November 2026). */
+function destinationKey(operator, headsign) {
+  return `${operator || ""}|${String(headsign || "").trim().toLowerCase()}`;
+}
+
+/** The reviewed entries of data/destination_names.json, by destinationKey. */
+function destinationIndex(doc) {
+  const index = new Map();
+  for (const e of (doc && doc.names) || []) {
+    if (e && e.reviewed) index.set(destinationKey(e.operator, e.headsign), e);
+  }
+  return index;
+}
+
 function loadDestinationNames() {
   if (!state._destinationNamesPromise) {
     state._destinationNamesPromise = fetch("data/destination_names.json")
       .then(r => (r.ok ? r.json() : null))
-      .then(doc => {
-        const index = new Map();
-        for (const e of (doc && doc.names) || []) {
-          if (e && e.reviewed) index.set(`${e.operator}|${String(e.full).toLowerCase()}`, e);
-        }
-        return (state.destinationNames = index);
-      })
+      .then(doc => (state.destinationNames = destinationIndex(doc)))
       .catch(() => (state.destinationNames = new Map()));
   }
   return state._destinationNamesPromise;
@@ -9174,7 +9200,9 @@ function fitDestinations(root) {
   if (!ctx) return;
   root.querySelectorAll("tr.departure-row").forEach(row => {
     const el = row.querySelector(".destination-text");
-    const entry = el && index.get(`${row.dataset.operator}|${String(row.dataset.dest || "").toLowerCase()}`);
+    // A row with no headsign (a prediction the timetable did not supply) keeps
+    // the name it came with rather than guessing from the place name.
+    const entry = el && row.dataset.headsign && index.get(destinationKey(row.dataset.operator, row.dataset.headsign));
     if (!entry) return;
     const style = getComputedStyle(el);
     ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
@@ -9298,10 +9326,14 @@ function renderDepartures(data) {
   if (departures.length === 0) {
     // "No services until 06:12" once the timetable's next time is known
     // (showBoardNext), as RTIGT035 words an empty sign.
-    dom.departuresTbody.innerHTML = `<tr><td colspan="4" class="no-departures">No services from this stop in the next 2 hours.</td></tr>`;
+    // Buses that have just left stay above the message, as on a full board:
+    // a reader who missed one can see it went (Codex review, 28 November).
+    dom.departuresTbody.innerHTML = gone.join("")
+      + `<tr><td colspan="4" class="no-departures">No services from this stop in the next 2 hours.</td></tr>`;
     dom.departuresCount.textContent = "No upcoming departures";
     renderBoardFilter(here.map(h => h.service), hereOperators);
     showBoardNext(state.boardFilter);
+    if (gone.length) startDepartureTicker();
     showPanelState("results");
     return;
   }
@@ -9966,6 +9998,7 @@ function buildDepartureRow(dep) {
   return `
     <tr class="departure-row${cancelled || notServed ? " departure-row--cancelled" : ""}" data-service="${escapeHtml(service)}"
         data-operator="${escapeAttr(dep.operator || dep.operator_ref || "")}" data-dest="${escapeAttr(destination)}"
+        ${dep.headsign ? `data-headsign="${escapeAttr(dep.headsign)}"` : ""}
         ${aimed ? `data-aimed="${escapeAttr(aimed)}"` : ""}
         ${dep.vehicle_ref ? `data-vehicle="${escapeAttr(dep.vehicle_ref)}"` : ""}
         ${dep.trip_id ? `data-trip="${escapeAttr(dep.trip_id)}"` : ""}${previousJourneyAttrs(dep)} title="Show this bus">
@@ -10055,7 +10088,7 @@ function previousJourneyBus(tr) {
 // the reader will walk for it is theirs to choose, kept on this device
 // (privacy.html, `walk-limit`).
 const WALK_KEY = "walk-limit";
-const WALK_OPTIONS = [["0", "at this stop"], ["200", "within 200 m"], ["5min", "within 5 minutes' walk"]];
+const WALK_OPTIONS = [["0", "at this stop"], ["200", "within about 200 m on foot"], ["5min", "within about 5 minutes' walk"]];
 
 function walkLimit() {
   try {
@@ -10068,8 +10101,11 @@ function setWalkLimit(v) {
   try { localStorage.setItem(WALK_KEY, v); } catch { /* the choice lasts this visit */ }
 }
 
-function fetchOvertaken(trip, stop, walk = walkLimit()) {
-  return apiFetchMemo(`/api/overtaken?tripId=${encodeURIComponent(trip)}&stopId=${encodeURIComponent(stop)}&walk=${walk}`);
+/** `aimed`, the departure's own time at the stop, tells the API which
+ *  service day it is: a 24:10 seen after midnight is yesterday's. */
+function fetchOvertaken(trip, stop, walk = walkLimit(), aimed = "") {
+  return apiFetchMemo(`/api/overtaken?tripId=${encodeURIComponent(trip)}&stopId=${encodeURIComponent(stop)}&walk=${walk}`
+    + (aimed ? `&aimed=${encodeURIComponent(aimed)}` : ""));
 }
 
 /** The hint under a departure, or the line offering a wider look. Pure. */
@@ -10082,7 +10118,10 @@ function overtakenHtml(found, slowService, walk = "0") {
       from the timetable, within 20 minutes.</p>${choose}</div>`;
   }
   const mins = Math.round((found.gain_secs || 0) / 60);
-  const where = found.walk_metres ? ` from ${escapeHtml(prettifyName(found.board_name))}, ${found.walk_metres} m away,` : "";
+  // About so far on foot: the straight line with a third added for streets
+  // (api/overtaken.py WALK_DETOUR), not a walked route.
+  const where = found.walk_metres
+    ? ` from ${escapeHtml(prettifyName(found.board_name))}, about ${found.walk_metres} m on foot,` : "";
   const ticket = found.same_operator ? ""
     : ` It is another operator's bus, so your ticket may not be valid on it.`;
   return `<div class="overtaken-hint" role="note">
@@ -10095,15 +10134,20 @@ function overtakenHtml(found, slowService, walk = "0") {
 }
 
 /** Fill `host` with the hint for this departure, if preview is on. */
-async function fillOvertaken(host, trip, stop, slowService) {
+async function fillOvertaken(host, trip, stop, slowService, aimed = "") {
   if (!host || !trip || !stop || !previewEnabled()) return;
   const walk = walkLimit();
+  // The latest question asked of this hint is the only one it shows: a
+  // reply for 200 m arriving after the reader chose "same stop" is dropped.
+  const asked = `${trip}|${stop}|${walk}|${aimed}`;
+  host.dataset.asked = asked;
   try {
-    const data = await fetchOvertaken(trip, stop, walk);
-    if (!host.isConnected) return;
+    const data = await fetchOvertaken(trip, stop, walk, aimed);
+    if (!host.isConnected || host.dataset.asked !== asked) return;
     host.dataset.trip = trip;
     host.dataset.stop = stop;
     host.dataset.service = slowService || "";
+    host.dataset.aimed = aimed || "";
     patchHtml(host, overtakenHtml(data && data.overtaken, slowService, walk));
   } catch { /* the board stands without it */ }
 }
@@ -10115,7 +10159,7 @@ function bindWalkLimit(root) {
     if (!sel) return;
     setWalkLimit(sel.value);
     const host = sel.closest("[data-overtaken]");
-    if (host) fillOvertaken(host, host.dataset.trip, host.dataset.stop, host.dataset.service);
+    if (host) fillOvertaken(host, host.dataset.trip, host.dataset.stop, host.dataset.service, host.dataset.aimed || "");
   });
 }
 
@@ -10128,7 +10172,7 @@ async function toggleDeparturePlan(tr) {
   if (open && open.trip === trip) return;
   const stop = state.selectedStop && state.selectedStop.atcoCode;
   const before = previousJourneyBus(tr);
-  const plan = { trip, stop, onRoad: Boolean(tr.dataset.vehicle) && !tr.dataset.previous,
+  const plan = { trip, stop, aimed: tr.dataset.aimed || "", onRoad: Boolean(tr.dataset.vehicle) && !tr.dataset.previous,
                  service: tr.dataset.service || "",
                  previous: tr.dataset.previous ? {
                    vehicle: tr.dataset.vehicle || "", onMap: Boolean(before),
@@ -10149,7 +10193,7 @@ async function toggleDeparturePlan(tr) {
     restoreDeparturePlan();
     revealDeparturePlan(plan);
     const host = dom.departuresTbody?.querySelector(`tr.departure-plan[data-trip="${CSS.escape(trip)}"] [data-overtaken]`);
-    fillOvertaken(host, trip, stop, plan.service);
+    fillOvertaken(host, trip, stop, plan.service, plan.aimed);
   }
 }
 

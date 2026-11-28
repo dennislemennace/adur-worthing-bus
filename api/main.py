@@ -1763,10 +1763,14 @@ def _apply_own_feed_estimates(payload: dict, tt, stop_id: str, now: datetime,
         if on_trip and on_trip.get("vehicle_ref") and not new.get("vehicle_ref"):
             new["vehicle_ref"] = on_trip["vehicle_ref"]
         # Its bus is already past this stop: when it left, for "Departed 14:33".
+        # A live prediction still to come is overruled only by a bus past the
+        # next stop as well, not by one position just beyond this one.
         seen = by_trip.get(dep.get("_trip_id"))
         aimed_at = _parse_iso_datetime(dep.get("aimed_departure"))
         if seen and aimed_at and tt is not None and aimed_at <= now + timedelta(minutes=30):
-            left = live_eta.departed_at(tt, dep["_trip_id"], seen, stop_id, aimed_at, now)
+            predicted = _parse_iso_datetime(new.get("expected_departure"))
+            left = live_eta.departed_at(tt, dep["_trip_id"], seen, stop_id, aimed_at, now,
+                                        beyond_next=bool(predicted and predicted > now))
             if left:
                 new["departed_at"] = left
                 out.append(new)
@@ -1880,9 +1884,11 @@ def _nearby_active_stops(tt, stop_id: str) -> list:
 
 
 def _with_nearby_active(payload: dict, tt, stop_id: str) -> dict:
-    """An empty board, with the nearest stops that have a bus coming
-    (`nearby_active`). A board with buses on it is returned as it is."""
-    if payload.get("departures"):
+    """A board with nothing still to come, with the nearest stops that have a
+    bus coming (`nearby_active`). Rows for buses already gone ("Departed
+    14:33") stay and do not count as coming. A board with a bus to come is
+    returned as it is."""
+    if any(not d.get("departed") for d in payload.get("departures") or []):
         return payload
     key = f"nearby:{stop_id}"
     nearby = cache_get(key)
@@ -1898,18 +1904,26 @@ async def get_overtaken(
     tripId: str = Query(..., min_length=1, max_length=120),
     stopId: str = Query(..., pattern=STOP_ID_PATTERN),
     walk: str = Query("0", pattern=r"^(0|200|5min)$"),
+    aimed: Optional[str] = Query(None, max_length=40),
 ):
     """A later bus that beats this departure to where the two routes part
     (api/overtaken.py): "This 6 will be overtaken by the 14:20 1X". From the
-    timetable, and said so; a preview (?preview=1 on the site)."""
+    timetable, and said so; a preview (?preview=1 on the site).
+
+    `aimed`, the departure's own time at this stop, says which service day
+    it is; without it, the running day whose call is nearest now. A 24:10
+    seen at five past midnight is yesterday's (Codex review, 28 November)."""
     tt = await _get_timetable()
-    key = f"overtaken:{tripId}:{stopId}:{walk}"
+    when = _parse_iso_datetime(aimed) if isinstance(aimed, str) else None
+    day = overtaken.service_day_for(tt, tripId, stopId, datetime.now(UK_TZ), when)
+    out = {"overtaken": None, "walk": walk}
+    if day is None:
+        return out
+    key = f"overtaken:{tripId}:{stopId}:{walk}:{day.isoformat()}"
     hit = cache_get(key)
     if hit is not None:
         return hit
-    day = datetime.now(UK_TZ).date()
     found = await off_loop(overtaken.overtaken_by, tt, tripId, stopId, day, walk)
-    out = {"overtaken": None, "walk": walk}
     if found:
         start = _service_day_start(day)
         at = lambda secs: (start + timedelta(seconds=secs)).astimezone(UK_TZ).isoformat()   # noqa: E731
@@ -4676,6 +4690,10 @@ def _departures_for_stop(tt: Timetable, stop_id: str, service: Optional[str] = N
                 "operator":           noc,
                 "destination":        place,
                 "destination_stop":   place_stop,
+                # The timetable's own words: the key of the reviewed short
+                # forms in data/destination_names.json, which two places
+                # sharing a name ("Brighton", "Brighton, Station") keep apart.
+                "headsign":           headsign,
                 "aimed_departure":    dep_dt.isoformat(),
                 "expected_departure": None,   # Phase 2: filled from GTFS-RT
                 "status":             "Scheduled",

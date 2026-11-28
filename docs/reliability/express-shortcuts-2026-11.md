@@ -27,7 +27,10 @@ The "overtaken by a later bus" hint, which needs no change of bus.
   stop it finds the later bus that reaches the furthest stop both share sooner
   by at least 2 minutes. The later bus must leave within 20 minutes, from the
   same stop or one within the walk the reader allows.
-- **Walking limit:** same stop, up to 200 m, or 5 minutes at 80 m a minute.
+- **Walking limit:** same stop, about 200 m on foot, or about 5 minutes at 80 m a
+  minute. On foot is the straight line times 1.3 for streets, not a walked
+  route (changed on 28 November after Codex's review: a straight 150 m can be
+  far more across a railway).
 - **Check:** with a gain of 2 minutes or more, it finds 12 of the 57 westbound
   6s from Churchill Square overtaken by a 1X (about 2 ms each).
 - **Wording:** "This 6 will be overtaken: the 14:20 1X gets to Portslade

@@ -47,6 +47,13 @@ function appWithControlledFetch() {
       ctl.resolve(value);
       return new Promise(r => setTimeout(r, 0));   // let continuations run
     },
+    resolveExact(url, value) {
+      const ctl = pending.get(url);
+      if (!ctl) throw new Error(`no in-flight request ${url}; have: ${[...pending.keys()].join(", ")}`);
+      pending.delete(url);
+      ctl.resolve(value);
+      return new Promise(r => setTimeout(r, 0));
+    },
     reject(fragment, err) {
       const { url, ctl } = findPending(fragment);
       pending.delete(url);
@@ -355,4 +362,47 @@ test("times are shown in London, not in the visitor's time zone", () => {
   vm.runInContext("updateDepartureCount", app)(10, 16);
   assert.match(countText, /as of 21:07/,
     "the as-of stamp followed the viewer's clock instead of London's");
+});
+
+// ── One stop, two choices of route (Codex review, 28 November 2026) ─────
+
+test("an older route-37 board does not replace All, nor become the saved whole board", async () => {
+  const h = appWithControlledFetch();
+  const painted = [];
+  h.app.renderDepartures = (d) => { painted.push(d.tag); };
+  h.state.viewMode = "live";
+  h.state.selectedStop = { atcoCode: "A", stopName: "A" };
+
+  h.state.boardFilter = "37";
+  const refresh = h.app.fetchDepartures("A");          // the refresh button, on the 37
+  h.state.boardFilter = null;
+  const all = h.app.refreshBoardForFilter();            // then All chosen
+
+  await h.resolveExact("/api/departures?stopId=A", { tag: "all", departures: [] });
+  await h.resolve("service=37", { tag: "37", departures: [{ service: "37" }] });
+  await Promise.all([refresh, all]);
+
+  assert.deepEqual(painted, ["all"], `the board ended up showing ${painted.at(-1)} under All`);
+  assert.equal(h.state.boardAll?.data?.tag, "all", "the 37's board was saved as the whole board");
+});
+
+test("a hint asked for at 200 m does not replace the one asked for on the spot", async () => {
+  const h = appWithControlledFetch();
+  const shown = [];
+  h.app.previewEnabled = () => true;
+  h.app.patchHtml = (_host, html) => { shown.push(html); };
+  h.app.overtakenHtml = (found, _svc, walk) => `walk=${walk}:${found?.service || "none"}`;
+  let walk = "200";
+  h.app.walkLimit = () => walk;
+  const host = { isConnected: true, dataset: {} };
+
+  const wide = h.app.fillOvertaken(host, "T1", "S1", "6");
+  walk = "0";
+  const near = h.app.fillOvertaken(host, "T1", "S1", "6");
+
+  await h.resolve("walk=0", { overtaken: null });
+  await h.resolve("walk=200", { overtaken: { service: "1X" } });
+  await Promise.all([wide, near]);
+
+  assert.deepEqual(shown, ["walk=0:none"], `the hint ended up as ${shown.at(-1)}`);
 });
