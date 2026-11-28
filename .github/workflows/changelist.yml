@@ -1,0 +1,65 @@
+name: Post the changelist
+
+# Every update posts what it changed (asked for on 28 November 2026): each
+# push to main becomes an entry, from its commit messages
+# (scripts/build_changelist.py), posted as the notes of one release,
+# `changes-latest` ("Site changes"), with the whole history as its asset
+# changelog.json. One release updated in place: no tag per push, and no
+# commit back to main, which would redeploy the API for nothing. Pushes made
+# by the bot's own token do not start workflows, and the script leaves the
+# bot's commits out in any case.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: changelist
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: ".python-version"
+
+      - name: Fetch the changelist so far
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download changes-latest -p changelog.json -O previous-changelog.json \
+            || echo "::notice::No changelist published yet; this is the first"
+
+      - name: Build this update's entry
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python scripts/build_changelist.py --before "$BEFORE" --after "$GITHUB_SHA" \
+            --repo "$GITHUB_REPOSITORY" --json changelog.json --notes notes.md \
+            $( [ -f previous-changelog.json ] && echo --previous previous-changelog.json )
+
+      - name: Post it
+        if: ${{ hashFiles('notes.md') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view changes-latest >/dev/null 2>&1; then
+            gh release edit changes-latest --notes-file notes.md
+            gh release upload changes-latest changelog.json --clobber
+          else
+            gh release create changes-latest changelog.json --latest=false \
+              --title "Site changes" --notes-file notes.md
+          fi

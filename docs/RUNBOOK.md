@@ -12,6 +12,8 @@ intended at various points and is not a description of what exists.
 | API | Render (free plan), `api/main.py` | Sleeps when idle; the first request after a sleep is slow. Health check is `/`. |
 | Submissions | Cloudflare Worker, `worker/src/index.js` | Files issues in the private `adur-worthing-bus-inbox` repo; nothing is public until published with `scripts/add_*.py`. Secrets set via `wrangler secret put`, never in the repo. |
 | Timetable | SQLite, published as a GitHub release asset | The API downloads it at startup and re-checks hourly. |
+| Operator notices | Release asset `notices-latest/notices.json`, hourly (`collect-notices.yml`) | Facts and a link only. A page that answers but is not a service-updates page counts as unread; after three hours unread, a `notices-collect` issue opens. |
+| Changelist | Release `changes-latest` ("Site changes"), on every push to `main` (`changelist.yml`) | The notes are the newest update's commits; `changelog.json` holds the last 200. Written from commit messages, so a commit's subject and first paragraph are public twice over: write them for a reader. |
 
 ## Routine operations
 
