@@ -344,13 +344,33 @@ def _patterns(tt, stop_id: str, entry: Optional[dict] = None) -> dict:
     return per_pattern
 
 
-def still_served_nearby(tt, stop_id: str, closed: set, entry: Optional[dict] = None) -> list:
+def _closed_to_journey(tt, now: datetime, route: str, trip_id: str, atcos: list,
+                       path: Optional[Path] = None) -> set:
+    """Every stop one journey will not call at now, by any notice in force:
+    the whole-stop closures and each notice naming its route. Where the
+    timetable cannot say whose the route is, any operator's notice for it."""
+    rid = (tt.trips.get(trip_id) or {}).get("route_id", "")
+    noc = getattr(tt, "noc_for_route", None)
+    op = noc(rid) if noc else ""
+    ops = [op] if op else sorted({l["operator"] for e in load(path) for l in e.get("lines", [])
+                                  if _line(l["line"]) == _line(route)}) or [""]
+    out: set = set()
+    for o in ops:
+        out |= set(closed_for(now, o, route, calls=lambda: atcos, path=path))
+    return out
+
+
+def still_served_nearby(tt, stop_id: str, closed: set, entry: Optional[dict] = None,
+                        now: Optional[datetime] = None, path: Optional[Path] = None) -> list:
     """The nearest stops, on each side, that buses through `stop_id` still call at.
 
     Every route through the stop (or only the journeys a sub-entry `entry`
     covers) is walked backwards and forwards to the first call not in
-    `closed`. Returned nearest first, each with the routes that reach it that
-    way and whether buses get there before or after this stop.
+    `closed`. Given `now`, also past every stop another notice in force closes
+    to that journey's route: two notices for the 1, closing B and C, must not
+    send C's riders to B (Codex review, 28 November 2026). Returned nearest
+    first, each with the routes that reach it that way and whether buses get
+    there before or after this stop.
     """
     here = tt.stops.get(stop_id)
     if not here or here.get("lat") is None:
@@ -363,11 +383,12 @@ def still_served_nearby(tt, stop_id: str, closed: set, entry: Optional[dict] = N
             atcos = [a for _s, a in tt.trip_stops_for(trip_id)]
             if stop_id not in atcos:
                 continue
+            blocked = closed if now is None else closed | _closed_to_journey(tt, now, route, trip_id, atcos, path)
             i = atcos.index(stop_id)
             for side, walk in (("before", range(i - 1, -1, -1)),
                                ("after", range(i + 1, len(atcos)))):
                 for j in walk:
-                    if atcos[j] not in closed:
+                    if atcos[j] not in blocked:
                         slot = found.setdefault(atcos[j], {"routes": set(), "sides": set()})
                         if route:
                             slot["routes"].add(route)
@@ -406,7 +427,7 @@ def closure_for(tt, stop_id: str, now: datetime, path: Optional[Path] = None) ->
         s["atco"] for e in line_closures_at(now, stop_id, path) if not e.get("parent")
         for s in e.get("stops_not_served", [])}
     return {**_closure_fields(entry, now),
-            "still_served": still_served_nearby(tt, stop_id, closed)}
+            "still_served": still_served_nearby(tt, stop_id, closed, now=now, path=path)}
 
 
 def _closure_fields(entry: dict, now: datetime) -> dict:
@@ -447,5 +468,5 @@ def line_closures_for(tt, stop_id: str, now: datetime, path: Optional[Path] = No
         # `parent`: the board tells it inside the works' main notice.
         out.append({**_closure_fields(e, now), "lines": lines,
                     **({"parent": e["parent"]} if e.get("parent") else {}),
-                    "still_served": still_served_nearby(tt, stop_id, closed, e)})
+                    "still_served": still_served_nearby(tt, stop_id, closed, e, now=now, path=path)})
     return out

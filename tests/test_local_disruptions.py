@@ -349,3 +349,16 @@ def test_a_notice_naming_no_routes_closes_the_stop_to_every_bus(tmp_path):
     path = a_file(tmp_path, an_entry(lines=[]))
     assert set(ld.closures_now(NOW, path)) == {"C", "D"}
     assert set(ld.closed_for(NOW, "SCSO", "700", path=path)) == {"C", "D"}
+
+
+def test_an_alternative_is_not_a_stop_another_notice_closes_to_the_same_route(tmp_path):
+    # Codex review, 28 November 2026: two notices for the 1, one closing B and
+    # one C. C's board sent its riders to B, which the 1 does not call at either.
+    path = a_file(tmp_path,
+                  an_entry(id="closes-b", stops_not_served=[{"atco": "B", "as_named": "Stop B"}]),
+                  an_entry(id="closes-c", stops_not_served=[{"atco": "C", "as_named": "Stop C"}]))
+    tt = LineTimetable()
+    assert ld.stop_closed_to_all(tt, "B", NOW, path), "B is closed to every bus there"
+    out = ld.closure_for(tt, "C", NOW, path)
+    assert out and out["id"] == "closes-c"
+    assert {a["atco"] for a in out["still_served"]} == {"A", "D"}, "offered a stop that is closed too"
