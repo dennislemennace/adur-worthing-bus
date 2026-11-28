@@ -1565,3 +1565,25 @@ def test_destination_names_fit_their_lengths_and_say_whether_reviewed():
         assert isinstance(e.get("max4"), str), key
         for form, limit in limits.items():
             assert len(e[form]) <= limit, f"{key}: {form} {e[form]!r} is over {limit} characters"
+
+
+def test_an_end_measured_from_the_buses_carries_its_evidence():
+    """evidence-provenance: an end date we measured ourselves ships with its
+    method, inputs, build and caveats (Codex review, 28 November 2026: the
+    Western Road ends cited mutable file names and no counts)."""
+    doc = _load("analysis_exclusions.json")
+    items = doc["exclusions"] if isinstance(doc, dict) else doc
+    measured = [e for e in items if "end_measured" in e]
+    assert measured, "no measured end to check: the test has nothing to hold"
+    for e in measured:
+        ev = e.get("end_evidence")
+        assert isinstance(ev, dict), f"{e['id']}: end_measured with no end_evidence"
+        for field in ("method", "results", "manifest"):
+            assert (ROOT / ev[field]).is_file(), f"{e['id']}: {field} {ev[field]} is not in the tree"
+        assert ev["data_version"] and all(str(v).startswith("timetable.sqlite sha256:") for v in ev["data_version"])
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", ev["as_of"])
+        assert ev["caveats"] and all(_nonempty_str(c) for c in ev["caveats"])
+        manifest = json.loads((ROOT / ev["manifest"]).read_text(encoding="utf-8"))
+        assert all(re.fullmatch(r"[0-9a-f]{64}", i["sha256"]) for i in manifest["inputs"])
+        assert sorted({i["data_version"] for i in manifest["inputs"]}) == sorted(ev["data_version"]), \
+            f"{e['id']}: the builds named differ from the inputs'"

@@ -57,7 +57,22 @@
       "label": "the Western Road diversion",
       "disruption_id": "bhbc-western-road-hove-2026-09-28",
       "recorded_on": "2026-09-29",
-      "end_measured": "From tracked buses: back on Western Road from the 14:00 hour on 10 November 2026 (Brighton & Hove from 14:07, the 700 from 14:03)."
+      "end_measured": "From tracked buses: back on Western Road from the 14:00 hour on 10 November 2026 (Brighton & Hove from 14:07, the 700 from 14:03).",
+      "end_evidence": {
+        "method": "docs/reliability/western-road-return-2026-11/measure.py",
+        "results": "docs/reliability/western-road-return-2026-11/results.json",
+        "manifest": "docs/reliability/western-road-return-2026-11/manifest.json",
+        "data_version": [
+          "timetable.sqlite sha256:007e98e9b1ae0f706043bb501012a09fb629fae1b1f5b63f1cb6b5c2d6a78789",
+          "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+          "timetable.sqlite sha256:e50beb919e862a0011fac83cab69ae6607eb5bb862ff65b20640c6ed1e856112"
+        ],
+        "as_of": "2026-11-28",
+        "caveats": [
+          "The 14:00 hour on 10 November is excluded whole: some journeys in it ran the normal way.",
+          "Stagecoach's 2-26 November files are to be reprocessed after the GTFS-RT double-report fix; rerun measure.py from them."
+        ]
+      }
     },
     {
       "id": "scso-700-western-road-hove-2026-09-28",
@@ -100,7 +115,22 @@
       "label": "the Western Road diversion",
       "disruption_id": "scso-700-western-road-hove-2026-09-28",
       "recorded_on": "2026-10-15",
-      "end_measured": "From tracked buses: back on Western Road from the 14:00 hour on 10 November 2026 (Brighton & Hove from 14:07, the 700 from 14:03)."
+      "end_measured": "From tracked buses: back on Western Road from the 14:00 hour on 10 November 2026 (Brighton & Hove from 14:07, the 700 from 14:03).",
+      "end_evidence": {
+        "method": "docs/reliability/western-road-return-2026-11/measure.py",
+        "results": "docs/reliability/western-road-return-2026-11/results.json",
+        "manifest": "docs/reliability/western-road-return-2026-11/manifest.json",
+        "data_version": [
+          "timetable.sqlite sha256:007e98e9b1ae0f706043bb501012a09fb629fae1b1f5b63f1cb6b5c2d6a78789",
+          "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+          "timetable.sqlite sha256:e50beb919e862a0011fac83cab69ae6607eb5bb862ff65b20640c6ed1e856112"
+        ],
+        "as_of": "2026-11-28",
+        "caveats": [
+          "The 14:00 hour on 10 November is excluded whole: some journeys in it ran the normal way.",
+          "Stagecoach's 2-26 November files are to be reprocessed after the GTFS-RT double-report fix; rerun measure.py from them."
+        ]
+      }
     },
     {
       "id": "bhbc-old-steine-2026-10-23-bhbc",

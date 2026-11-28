@@ -1,9 +1,17 @@
 """Costing the measures: what each would add, in timetabled slots covered."""
-import collections, glob, json, datetime as dt
+import collections, glob, json, datetime as dt, sys
 from pathlib import Path
-exec(open(Path(__file__).parent / "coverage.py").read().split("today = collected[-1]")[0])  # reuse loaders
-today = collected[-1]; window_start = collected[0]
-FLOOR = 30
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+import coverage as cv                       # the site's choice of cell, both floors, a calendar window
+slots, collected = cv.load()
+MAPS = cv.MAPS
+first_day = {}
+for _day, _v in sorted(json.load(open(HERE / "day_versions.json")).items()):
+    if _v and _v not in first_day:
+        first_day[_v] = dt.date.fromisoformat(_day)
+today = collected[-1]; window_start = today - dt.timedelta(days=cv.WINDOW_DAYS - 1)
+FLOOR = cv.FLOOR
 def dtype(d): return "weekend" if d.weekday() >= 5 else "weekday"
 N = {t: sum(1 for x in collected if dtype(x) == t) for t in ("weekday", "weekend")}
 allcells = collections.defaultdict(list)   # slot -> every period cell, any era
@@ -55,13 +63,15 @@ def era_start(c):
     known = [first_day[v] for v in c["data_versions"] if v in first_day]
     return window_start if any(v not in first_day for v in c["data_versions"]) else min(known)
 for weeks in (13, 18, 26):
-    days = {t: round(N[t] * weeks * 7 / len(collected)) for t in N}
+    # Day-type days in a window of that many calendar weeks, collected at today's rate.
+    days = {t: round(N[t] * weeks * 7 / cv.WINDOW_DAYS) for t in N}
     gained = 0
     for k in timetabled - cov:
         c = slots[k]["cell"]
         if not c: continue
         el = sum(1 for x in collected if x >= era_start(c) and dtype(x) == k[3])
-        if el and c["journeys"] / el * days[k[3]] >= FLOOR:
+        share = min(1.0, c["distinct_days"] / el) if el else 0.0
+        if el and c["journeys"] / el * days[k[3]] >= FLOOR and share * days[k[3]] >= cv.FLOOR_DAYS:
             gained += 1
     print(f"C. a {weeks}-week window, if no timetable changed in it: +{pct(gained, tot)}")
 

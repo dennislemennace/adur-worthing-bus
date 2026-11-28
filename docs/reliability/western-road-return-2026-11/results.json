@@ -1,0 +1,3077 @@
+{
+ "as_of": "2026-11-28T22:12:12+00:00",
+ "near_m": 40,
+ "closed_stops": [
+  "149000006101",
+  "149000006946",
+  "149000007100",
+  "149000007101",
+  "149000007945"
+ ],
+ "days": [
+  {
+   "day": "2026-11-03",
+   "data_version": "timetable.sqlite sha256:007e98e9b1ae0f706043bb501012a09fb629fae1b1f5b63f1cb6b5c2d6a78789",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1143,
+     "also_near_closed_stops": 6,
+     "share": 0.005,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 18
+      },
+      "01": {
+       "near": 0,
+       "of": 4
+      },
+      "02": {
+       "near": 1,
+       "of": 4
+      },
+      "03": {
+       "near": 0,
+       "of": 3
+      },
+      "04": {
+       "near": 0,
+       "of": 1
+      },
+      "05": {
+       "near": 0,
+       "of": 13
+      },
+      "06": {
+       "near": 0,
+       "of": 49
+      },
+      "07": {
+       "near": 1,
+       "of": 71
+      },
+      "08": {
+       "near": 0,
+       "of": 61
+      },
+      "09": {
+       "near": 0,
+       "of": 73
+      },
+      "10": {
+       "near": 1,
+       "of": 73
+      },
+      "11": {
+       "near": 0,
+       "of": 73
+      },
+      "12": {
+       "near": 0,
+       "of": 69
+      },
+      "13": {
+       "near": 0,
+       "of": 76
+      },
+      "14": {
+       "near": 0,
+       "of": 64
+      },
+      "15": {
+       "near": 0,
+       "of": 62
+      },
+      "16": {
+       "near": 0,
+       "of": 67
+      },
+      "17": {
+       "near": 1,
+       "of": 64
+      },
+      "18": {
+       "near": 0,
+       "of": 60
+      },
+      "19": {
+       "near": 0,
+       "of": 64
+      },
+      "20": {
+       "near": 1,
+       "of": 47
+      },
+      "21": {
+       "near": 0,
+       "of": 43
+      },
+      "22": {
+       "near": 0,
+       "of": 45
+      },
+      "23": {
+       "near": 1,
+       "of": 39
+      }
+     },
+     "first_near_at_palmeira": "02:13",
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    },
+    "700": {
+     "journeys_at_palmeira": 148,
+     "also_near_closed_stops": 0,
+     "share": 0.0,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 3
+      },
+      "01": {
+       "near": 0,
+       "of": 2
+      },
+      "02": {
+       "near": 0,
+       "of": 2
+      },
+      "03": {
+       "near": 0,
+       "of": 1
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 0,
+       "of": 5
+      },
+      "06": {
+       "near": 0,
+       "of": 4
+      },
+      "07": {
+       "near": 0,
+       "of": 9
+      },
+      "08": {
+       "near": 0,
+       "of": 8
+      },
+      "09": {
+       "near": 0,
+       "of": 9
+      },
+      "10": {
+       "near": 0,
+       "of": 9
+      },
+      "11": {
+       "near": 0,
+       "of": 10
+      },
+      "12": {
+       "near": 0,
+       "of": 11
+      },
+      "13": {
+       "near": 0,
+       "of": 7
+      },
+      "14": {
+       "near": 0,
+       "of": 9
+      },
+      "15": {
+       "near": 0,
+       "of": 7
+      },
+      "16": {
+       "near": 0,
+       "of": 8
+      },
+      "17": {
+       "near": 0,
+       "of": 7
+      },
+      "18": {
+       "near": 0,
+       "of": 9
+      },
+      "19": {
+       "near": 0,
+       "of": 5
+      },
+      "20": {
+       "near": 0,
+       "of": 5
+      },
+      "21": {
+       "near": 0,
+       "of": 6
+      },
+      "22": {
+       "near": 0,
+       "of": 5
+      },
+      "23": {
+       "near": 0,
+       "of": 5
+      }
+     },
+     "first_near_at_palmeira": null,
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 66,
+    "median_minutes": 13.1
+   }
+  },
+  {
+   "day": "2026-11-04",
+   "data_version": "timetable.sqlite sha256:007e98e9b1ae0f706043bb501012a09fb629fae1b1f5b63f1cb6b5c2d6a78789",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1116,
+     "also_near_closed_stops": 6,
+     "share": 0.005,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 17
+      },
+      "01": {
+       "near": 0,
+       "of": 4
+      },
+      "02": {
+       "near": 1,
+       "of": 4
+      },
+      "03": {
+       "near": 1,
+       "of": 3
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 0,
+       "of": 13
+      },
+      "06": {
+       "near": 0,
+       "of": 47
+      },
+      "07": {
+       "near": 0,
+       "of": 72
+      },
+      "08": {
+       "near": 0,
+       "of": 66
+      },
+      "09": {
+       "near": 1,
+       "of": 71
+      },
+      "10": {
+       "near": 0,
+       "of": 79
+      },
+      "11": {
+       "near": 0,
+       "of": 76
+      },
+      "12": {
+       "near": 0,
+       "of": 66
+      },
+      "13": {
+       "near": 1,
+       "of": 76
+      },
+      "14": {
+       "near": 0,
+       "of": 66
+      },
+      "15": {
+       "near": 0,
+       "of": 61
+      },
+      "16": {
+       "near": 0,
+       "of": 70
+      },
+      "17": {
+       "near": 0,
+       "of": 22
+      },
+      "18": {
+       "near": 0,
+       "of": 60
+      },
+      "19": {
+       "near": 0,
+       "of": 65
+      },
+      "20": {
+       "near": 1,
+       "of": 48
+      },
+      "21": {
+       "near": 1,
+       "of": 46
+      },
+      "22": {
+       "near": 0,
+       "of": 43
+      },
+      "23": {
+       "near": 0,
+       "of": 39
+      }
+     },
+     "first_near_at_palmeira": "02:14",
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    },
+    "700": {
+     "journeys_at_palmeira": 138,
+     "also_near_closed_stops": 0,
+     "share": 0.0,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 3
+      },
+      "01": {
+       "near": 0,
+       "of": 2
+      },
+      "02": {
+       "near": 0,
+       "of": 1
+      },
+      "03": {
+       "near": 0,
+       "of": 1
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 0,
+       "of": 3
+      },
+      "06": {
+       "near": 0,
+       "of": 7
+      },
+      "07": {
+       "near": 0,
+       "of": 8
+      },
+      "08": {
+       "near": 0,
+       "of": 7
+      },
+      "09": {
+       "near": 0,
+       "of": 8
+      },
+      "10": {
+       "near": 0,
+       "of": 8
+      },
+      "11": {
+       "near": 0,
+       "of": 10
+      },
+      "12": {
+       "near": 0,
+       "of": 8
+      },
+      "13": {
+       "near": 0,
+       "of": 9
+      },
+      "14": {
+       "near": 0,
+       "of": 6
+      },
+      "15": {
+       "near": 0,
+       "of": 9
+      },
+      "16": {
+       "near": 0,
+       "of": 9
+      },
+      "17": {
+       "near": 0,
+       "of": 3
+      },
+      "18": {
+       "near": 0,
+       "of": 6
+      },
+      "19": {
+       "near": 0,
+       "of": 6
+      },
+      "20": {
+       "near": 0,
+       "of": 5
+      },
+      "21": {
+       "near": 0,
+       "of": 6
+      },
+      "22": {
+       "near": 0,
+       "of": 6
+      },
+      "23": {
+       "near": 0,
+       "of": 5
+      }
+     },
+     "first_near_at_palmeira": null,
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 59,
+    "median_minutes": 13.1
+   }
+  },
+  {
+   "day": "2026-11-05",
+   "data_version": "timetable.sqlite sha256:007e98e9b1ae0f706043bb501012a09fb629fae1b1f5b63f1cb6b5c2d6a78789",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1126,
+     "also_near_closed_stops": 2,
+     "share": 0.002,
+     "by_hour": {
+      "00": {
+       "near": 1,
+       "of": 17
+      },
+      "01": {
+       "near": 0,
+       "of": 2
+      },
+      "02": {
+       "near": 0,
+       "of": 3
+      },
+      "03": {
+       "near": 0,
+       "of": 3
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 0,
+       "of": 12
+      },
+      "06": {
+       "near": 0,
+       "of": 45
+      },
+      "07": {
+       "near": 1,
+       "of": 72
+      },
+      "08": {
+       "near": 0,
+       "of": 69
+      },
+      "09": {
+       "near": 0,
+       "of": 74
+      },
+      "10": {
+       "near": 0,
+       "of": 71
+      },
+      "11": {
+       "near": 0,
+       "of": 70
+      },
+      "12": {
+       "near": 0,
+       "of": 69
+      },
+      "13": {
+       "near": 0,
+       "of": 73
+      },
+      "14": {
+       "near": 0,
+       "of": 63
+      },
+      "15": {
+       "near": 0,
+       "of": 60
+      },
+      "16": {
+       "near": 0,
+       "of": 68
+      },
+      "17": {
+       "near": 0,
+       "of": 63
+      },
+      "18": {
+       "near": 0,
+       "of": 62
+      },
+      "19": {
+       "near": 0,
+       "of": 61
+      },
+      "20": {
+       "near": 0,
+       "of": 50
+      },
+      "21": {
+       "near": 0,
+       "of": 44
+      },
+      "22": {
+       "near": 0,
+       "of": 37
+      },
+      "23": {
+       "near": 0,
+       "of": 36
+      }
+     },
+     "first_near_at_palmeira": "00:05",
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    },
+    "700": {
+     "journeys_at_palmeira": 148,
+     "also_near_closed_stops": 0,
+     "share": 0.0,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 3
+      },
+      "01": {
+       "near": 0,
+       "of": 2
+      },
+      "02": {
+       "near": 0,
+       "of": 1
+      },
+      "03": {
+       "near": 0,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 0,
+       "of": 4
+      },
+      "06": {
+       "near": 0,
+       "of": 8
+      },
+      "07": {
+       "near": 0,
+       "of": 8
+      },
+      "08": {
+       "near": 0,
+       "of": 10
+      },
+      "09": {
+       "near": 0,
+       "of": 7
+      },
+      "10": {
+       "near": 0,
+       "of": 7
+      },
+      "11": {
+       "near": 0,
+       "of": 8
+      },
+      "12": {
+       "near": 0,
+       "of": 9
+      },
+      "13": {
+       "near": 0,
+       "of": 9
+      },
+      "14": {
+       "near": 0,
+       "of": 8
+      },
+      "15": {
+       "near": 0,
+       "of": 8
+      },
+      "16": {
+       "near": 0,
+       "of": 7
+      },
+      "17": {
+       "near": 0,
+       "of": 11
+      },
+      "18": {
+       "near": 0,
+       "of": 8
+      },
+      "19": {
+       "near": 0,
+       "of": 6
+      },
+      "20": {
+       "near": 0,
+       "of": 3
+      },
+      "21": {
+       "near": 0,
+       "of": 6
+      },
+      "22": {
+       "near": 0,
+       "of": 5
+      },
+      "23": {
+       "near": 0,
+       "of": 6
+      }
+     },
+     "first_near_at_palmeira": null,
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 58,
+    "median_minutes": 15.5
+   }
+  },
+  {
+   "day": "2026-11-06",
+   "data_version": "timetable.sqlite sha256:007e98e9b1ae0f706043bb501012a09fb629fae1b1f5b63f1cb6b5c2d6a78789",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1163,
+     "also_near_closed_stops": 7,
+     "share": 0.006,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 16
+      },
+      "01": {
+       "near": 0,
+       "of": 4
+      },
+      "02": {
+       "near": 0,
+       "of": 4
+      },
+      "03": {
+       "near": 0,
+       "of": 3
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 0,
+       "of": 12
+      },
+      "06": {
+       "near": 0,
+       "of": 50
+      },
+      "07": {
+       "near": 1,
+       "of": 71
+      },
+      "08": {
+       "near": 0,
+       "of": 62
+      },
+      "09": {
+       "near": 0,
+       "of": 72
+      },
+      "10": {
+       "near": 0,
+       "of": 79
+      },
+      "11": {
+       "near": 0,
+       "of": 72
+      },
+      "12": {
+       "near": 0,
+       "of": 72
+      },
+      "13": {
+       "near": 1,
+       "of": 70
+      },
+      "14": {
+       "near": 1,
+       "of": 69
+      },
+      "15": {
+       "near": 0,
+       "of": 57
+      },
+      "16": {
+       "near": 0,
+       "of": 68
+      },
+      "17": {
+       "near": 1,
+       "of": 60
+      },
+      "18": {
+       "near": 0,
+       "of": 73
+      },
+      "19": {
+       "near": 0,
+       "of": 61
+      },
+      "20": {
+       "near": 0,
+       "of": 54
+      },
+      "21": {
+       "near": 1,
+       "of": 46
+      },
+      "22": {
+       "near": 0,
+       "of": 47
+      },
+      "23": {
+       "near": 2,
+       "of": 39
+      }
+     },
+     "first_near_at_palmeira": "07:45",
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    },
+    "700": {
+     "journeys_at_palmeira": 165,
+     "also_near_closed_stops": 0,
+     "share": 0.0,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 3
+      },
+      "01": {
+       "near": 0,
+       "of": 1
+      },
+      "02": {
+       "near": 0,
+       "of": 2
+      },
+      "03": {
+       "near": 0,
+       "of": 1
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 0,
+       "of": 4
+      },
+      "06": {
+       "near": 0,
+       "of": 8
+      },
+      "07": {
+       "near": 0,
+       "of": 9
+      },
+      "08": {
+       "near": 0,
+       "of": 8
+      },
+      "09": {
+       "near": 0,
+       "of": 9
+      },
+      "10": {
+       "near": 0,
+       "of": 9
+      },
+      "11": {
+       "near": 0,
+       "of": 8
+      },
+      "12": {
+       "near": 0,
+       "of": 10
+      },
+      "13": {
+       "near": 0,
+       "of": 9
+      },
+      "14": {
+       "near": 0,
+       "of": 11
+      },
+      "15": {
+       "near": 0,
+       "of": 10
+      },
+      "16": {
+       "near": 0,
+       "of": 10
+      },
+      "17": {
+       "near": 0,
+       "of": 9
+      },
+      "18": {
+       "near": 0,
+       "of": 11
+      },
+      "19": {
+       "near": 0,
+       "of": 8
+      },
+      "20": {
+       "near": 0,
+       "of": 6
+      },
+      "21": {
+       "near": 0,
+       "of": 5
+      },
+      "22": {
+       "near": 0,
+       "of": 7
+      },
+      "23": {
+       "near": 0,
+       "of": 5
+      }
+     },
+     "first_near_at_palmeira": null,
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 66,
+    "median_minutes": 15.1
+   }
+  },
+  {
+   "day": "2026-11-07",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1045,
+     "also_near_closed_stops": 2,
+     "share": 0.002,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 14
+      },
+      "01": {
+       "near": 1,
+       "of": 3
+      },
+      "02": {
+       "near": 0,
+       "of": 4
+      },
+      "03": {
+       "near": 1,
+       "of": 3
+      },
+      "04": {
+       "near": 0,
+       "of": 1
+      },
+      "05": {
+       "near": 0,
+       "of": 11
+      },
+      "06": {
+       "near": 0,
+       "of": 22
+      },
+      "07": {
+       "near": 0,
+       "of": 36
+      },
+      "08": {
+       "near": 0,
+       "of": 42
+      },
+      "09": {
+       "near": 0,
+       "of": 64
+      },
+      "10": {
+       "near": 0,
+       "of": 67
+      },
+      "11": {
+       "near": 0,
+       "of": 68
+      },
+      "12": {
+       "near": 0,
+       "of": 71
+      },
+      "13": {
+       "near": 0,
+       "of": 67
+      },
+      "14": {
+       "near": 0,
+       "of": 76
+      },
+      "15": {
+       "near": 0,
+       "of": 61
+      },
+      "16": {
+       "near": 0,
+       "of": 64
+      },
+      "17": {
+       "near": 0,
+       "of": 69
+      },
+      "18": {
+       "near": 0,
+       "of": 67
+      },
+      "19": {
+       "near": 0,
+       "of": 58
+      },
+      "20": {
+       "near": 0,
+       "of": 44
+      },
+      "21": {
+       "near": 0,
+       "of": 48
+      },
+      "22": {
+       "near": 0,
+       "of": 43
+      },
+      "23": {
+       "near": 0,
+       "of": 42
+      }
+     },
+     "first_near_at_palmeira": "01:32",
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    },
+    "700": {
+     "journeys_at_palmeira": 154,
+     "also_near_closed_stops": 0,
+     "share": 0.0,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 3
+      },
+      "01": {
+       "near": 0,
+       "of": 2
+      },
+      "02": {
+       "near": 0,
+       "of": 2
+      },
+      "03": {
+       "near": 0,
+       "of": 1
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 0,
+       "of": 2
+      },
+      "06": {
+       "near": 0,
+       "of": 4
+      },
+      "07": {
+       "near": 0,
+       "of": 7
+      },
+      "08": {
+       "near": 0,
+       "of": 7
+      },
+      "09": {
+       "near": 0,
+       "of": 9
+      },
+      "10": {
+       "near": 0,
+       "of": 10
+      },
+      "11": {
+       "near": 0,
+       "of": 8
+      },
+      "12": {
+       "near": 0,
+       "of": 10
+      },
+      "13": {
+       "near": 0,
+       "of": 10
+      },
+      "14": {
+       "near": 0,
+       "of": 8
+      },
+      "15": {
+       "near": 0,
+       "of": 9
+      },
+      "16": {
+       "near": 0,
+       "of": 11
+      },
+      "17": {
+       "near": 0,
+       "of": 11
+      },
+      "18": {
+       "near": 0,
+       "of": 8
+      },
+      "19": {
+       "near": 0,
+       "of": 8
+      },
+      "20": {
+       "near": 0,
+       "of": 7
+      },
+      "21": {
+       "near": 0,
+       "of": 5
+      },
+      "22": {
+       "near": 0,
+       "of": 5
+      },
+      "23": {
+       "near": 0,
+       "of": 5
+      }
+     },
+     "first_near_at_palmeira": null,
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 62,
+    "median_minutes": 13.3
+   }
+  },
+  {
+   "day": "2026-11-08",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 710,
+     "also_near_closed_stops": 7,
+     "share": 0.01,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 14
+      },
+      "01": {
+       "near": 0,
+       "of": 1
+      },
+      "02": {
+       "near": 0,
+       "of": 2
+      },
+      "03": {
+       "near": 0,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 1
+      },
+      "05": {
+       "near": 0,
+       "of": 6
+      },
+      "06": {
+       "near": 0,
+       "of": 8
+      },
+      "07": {
+       "near": 0,
+       "of": 19
+      },
+      "08": {
+       "near": 0,
+       "of": 34
+      },
+      "09": {
+       "near": 0,
+       "of": 40
+      },
+      "10": {
+       "near": 0,
+       "of": 47
+      },
+      "11": {
+       "near": 0,
+       "of": 45
+      },
+      "12": {
+       "near": 0,
+       "of": 45
+      },
+      "13": {
+       "near": 0,
+       "of": 46
+      },
+      "14": {
+       "near": 0,
+       "of": 51
+      },
+      "15": {
+       "near": 1,
+       "of": 54
+      },
+      "16": {
+       "near": 0,
+       "of": 52
+      },
+      "17": {
+       "near": 4,
+       "of": 52
+      },
+      "18": {
+       "near": 0,
+       "of": 43
+      },
+      "19": {
+       "near": 0,
+       "of": 40
+      },
+      "20": {
+       "near": 1,
+       "of": 31
+      },
+      "21": {
+       "near": 1,
+       "of": 28
+      },
+      "22": {
+       "near": 0,
+       "of": 30
+      },
+      "23": {
+       "near": 0,
+       "of": 19
+      }
+     },
+     "first_near_at_palmeira": "15:52",
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    },
+    "700": {
+     "journeys_at_palmeira": 97,
+     "also_near_closed_stops": 0,
+     "share": 0.0,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 2
+      },
+      "01": {
+       "near": 0,
+       "of": 2
+      },
+      "03": {
+       "near": 0,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 1
+      },
+      "05": {
+       "near": 0,
+       "of": 2
+      },
+      "06": {
+       "near": 0,
+       "of": 2
+      },
+      "07": {
+       "near": 0,
+       "of": 3
+      },
+      "08": {
+       "near": 0,
+       "of": 7
+      },
+      "09": {
+       "near": 0,
+       "of": 8
+      },
+      "10": {
+       "near": 0,
+       "of": 6
+      },
+      "11": {
+       "near": 0,
+       "of": 3
+      },
+      "12": {
+       "near": 0,
+       "of": 8
+      },
+      "13": {
+       "near": 0,
+       "of": 3
+      },
+      "15": {
+       "near": 0,
+       "of": 2
+      },
+      "16": {
+       "near": 0,
+       "of": 8
+      },
+      "17": {
+       "near": 0,
+       "of": 8
+      },
+      "18": {
+       "near": 0,
+       "of": 8
+      },
+      "19": {
+       "near": 0,
+       "of": 7
+      },
+      "20": {
+       "near": 0,
+       "of": 5
+      },
+      "21": {
+       "near": 0,
+       "of": 3
+      },
+      "22": {
+       "near": 0,
+       "of": 4
+      },
+      "23": {
+       "near": 0,
+       "of": 3
+      }
+     },
+     "first_near_at_palmeira": null,
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 40,
+    "median_minutes": 12.9
+   }
+  },
+  {
+   "day": "2026-11-09",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1149,
+     "also_near_closed_stops": 5,
+     "share": 0.004,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 5
+      },
+      "01": {
+       "near": 0,
+       "of": 2
+      },
+      "02": {
+       "near": 0,
+       "of": 1
+      },
+      "03": {
+       "near": 0,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 0,
+       "of": 12
+      },
+      "06": {
+       "near": 0,
+       "of": 46
+      },
+      "07": {
+       "near": 1,
+       "of": 79
+      },
+      "08": {
+       "near": 0,
+       "of": 61
+      },
+      "09": {
+       "near": 0,
+       "of": 76
+      },
+      "10": {
+       "near": 0,
+       "of": 74
+      },
+      "11": {
+       "near": 0,
+       "of": 72
+      },
+      "12": {
+       "near": 0,
+       "of": 68
+      },
+      "13": {
+       "near": 1,
+       "of": 66
+      },
+      "14": {
+       "near": 1,
+       "of": 67
+      },
+      "15": {
+       "near": 0,
+       "of": 64
+      },
+      "16": {
+       "near": 0,
+       "of": 64
+      },
+      "17": {
+       "near": 1,
+       "of": 66
+      },
+      "18": {
+       "near": 0,
+       "of": 71
+      },
+      "19": {
+       "near": 1,
+       "of": 67
+      },
+      "20": {
+       "near": 0,
+       "of": 51
+      },
+      "21": {
+       "near": 0,
+       "of": 45
+      },
+      "22": {
+       "near": 0,
+       "of": 45
+      },
+      "23": {
+       "near": 0,
+       "of": 43
+      }
+     },
+     "first_near_at_palmeira": "07:50",
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    },
+    "700": {
+     "journeys_at_palmeira": 155,
+     "also_near_closed_stops": 0,
+     "share": 0.0,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 2
+      },
+      "01": {
+       "near": 0,
+       "of": 2
+      },
+      "02": {
+       "near": 0,
+       "of": 1
+      },
+      "03": {
+       "near": 0,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 3
+      },
+      "05": {
+       "near": 0,
+       "of": 4
+      },
+      "06": {
+       "near": 0,
+       "of": 7
+      },
+      "07": {
+       "near": 0,
+       "of": 9
+      },
+      "08": {
+       "near": 0,
+       "of": 11
+      },
+      "09": {
+       "near": 0,
+       "of": 9
+      },
+      "10": {
+       "near": 0,
+       "of": 11
+      },
+      "11": {
+       "near": 0,
+       "of": 10
+      },
+      "12": {
+       "near": 0,
+       "of": 9
+      },
+      "13": {
+       "near": 0,
+       "of": 9
+      },
+      "14": {
+       "near": 0,
+       "of": 10
+      },
+      "15": {
+       "near": 0,
+       "of": 8
+      },
+      "16": {
+       "near": 0,
+       "of": 10
+      },
+      "17": {
+       "near": 0,
+       "of": 10
+      },
+      "18": {
+       "near": 0,
+       "of": 9
+      },
+      "19": {
+       "near": 0,
+       "of": 6
+      },
+      "20": {
+       "near": 0,
+       "of": 5
+      },
+      "21": {
+       "near": 0,
+       "of": 3
+      },
+      "22": {
+       "near": 0,
+       "of": 3
+      },
+      "23": {
+       "near": 0,
+       "of": 2
+      }
+     },
+     "first_near_at_palmeira": null,
+     "return_hour": null,
+     "first_back_at_palmeira": null
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 62,
+    "median_minutes": 15.0
+   }
+  },
+  {
+   "day": "2026-11-10",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1169,
+     "also_near_closed_stops": 300,
+     "share": 0.257,
+     "by_hour": {
+      "00": {
+       "near": 1,
+       "of": 15
+      },
+      "01": {
+       "near": 0,
+       "of": 4
+      },
+      "02": {
+       "near": 0,
+       "of": 4
+      },
+      "03": {
+       "near": 0,
+       "of": 3
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 0,
+       "of": 13
+      },
+      "06": {
+       "near": 0,
+       "of": 47
+      },
+      "07": {
+       "near": 0,
+       "of": 76
+      },
+      "08": {
+       "near": 1,
+       "of": 59
+      },
+      "09": {
+       "near": 0,
+       "of": 73
+      },
+      "10": {
+       "near": 0,
+       "of": 69
+      },
+      "11": {
+       "near": 0,
+       "of": 72
+      },
+      "12": {
+       "near": 1,
+       "of": 71
+      },
+      "13": {
+       "near": 1,
+       "of": 67
+      },
+      "14": {
+       "near": 34,
+       "of": 77
+      },
+      "15": {
+       "near": 31,
+       "of": 65
+      },
+      "16": {
+       "near": 40,
+       "of": 74
+      },
+      "17": {
+       "near": 46,
+       "of": 68
+      },
+      "18": {
+       "near": 37,
+       "of": 71
+      },
+      "19": {
+       "near": 31,
+       "of": 64
+      },
+      "20": {
+       "near": 18,
+       "of": 51
+      },
+      "21": {
+       "near": 20,
+       "of": 46
+      },
+      "22": {
+       "near": 24,
+       "of": 42
+      },
+      "23": {
+       "near": 15,
+       "of": 36
+      }
+     },
+     "first_near_at_palmeira": "00:03",
+     "return_hour": "14:00",
+     "first_back_at_palmeira": "14:05"
+    },
+    "700": {
+     "journeys_at_palmeira": 156,
+     "also_near_closed_stops": 40,
+     "share": 0.256,
+     "by_hour": {
+      "01": {
+       "near": 0,
+       "of": 1
+      },
+      "02": {
+       "near": 0,
+       "of": 1
+      },
+      "03": {
+       "near": 0,
+       "of": 1
+      },
+      "04": {
+       "near": 0,
+       "of": 3
+      },
+      "05": {
+       "near": 0,
+       "of": 4
+      },
+      "06": {
+       "near": 0,
+       "of": 9
+      },
+      "07": {
+       "near": 0,
+       "of": 10
+      },
+      "08": {
+       "near": 0,
+       "of": 10
+      },
+      "09": {
+       "near": 0,
+       "of": 9
+      },
+      "10": {
+       "near": 0,
+       "of": 11
+      },
+      "11": {
+       "near": 0,
+       "of": 9
+      },
+      "12": {
+       "near": 0,
+       "of": 10
+      },
+      "13": {
+       "near": 0,
+       "of": 7
+      },
+      "14": {
+       "near": 7,
+       "of": 9
+      },
+      "15": {
+       "near": 3,
+       "of": 9
+      },
+      "16": {
+       "near": 5,
+       "of": 9
+      },
+      "17": {
+       "near": 5,
+       "of": 9
+      },
+      "18": {
+       "near": 7,
+       "of": 10
+      },
+      "19": {
+       "near": 0,
+       "of": 4
+      },
+      "20": {
+       "near": 5,
+       "of": 8
+      },
+      "21": {
+       "near": 3,
+       "of": 5
+      },
+      "22": {
+       "near": 4,
+       "of": 5
+      },
+      "23": {
+       "near": 1,
+       "of": 3
+      }
+     },
+     "first_near_at_palmeira": "14:02",
+     "return_hour": "14:00",
+     "first_back_at_palmeira": "14:02"
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 67,
+    "median_minutes": 13.0
+   }
+  },
+  {
+   "day": "2026-11-11",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1186,
+     "also_near_closed_stops": 591,
+     "share": 0.498,
+     "by_hour": {
+      "00": {
+       "near": 5,
+       "of": 15
+      },
+      "01": {
+       "near": 1,
+       "of": 4
+      },
+      "02": {
+       "near": 0,
+       "of": 2
+      },
+      "03": {
+       "near": 0,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 1
+      },
+      "05": {
+       "near": 4,
+       "of": 14
+      },
+      "06": {
+       "near": 18,
+       "of": 47
+      },
+      "07": {
+       "near": 35,
+       "of": 69
+      },
+      "08": {
+       "near": 33,
+       "of": 66
+      },
+      "09": {
+       "near": 35,
+       "of": 77
+      },
+      "10": {
+       "near": 36,
+       "of": 74
+      },
+      "11": {
+       "near": 35,
+       "of": 72
+      },
+      "12": {
+       "near": 37,
+       "of": 75
+      },
+      "13": {
+       "near": 45,
+       "of": 82
+      },
+      "14": {
+       "near": 38,
+       "of": 70
+      },
+      "15": {
+       "near": 33,
+       "of": 64
+      },
+      "16": {
+       "near": 42,
+       "of": 76
+      },
+      "17": {
+       "near": 40,
+       "of": 75
+      },
+      "18": {
+       "near": 36,
+       "of": 66
+      },
+      "19": {
+       "near": 36,
+       "of": 66
+      },
+      "20": {
+       "near": 23,
+       "of": 45
+      },
+      "21": {
+       "near": 20,
+       "of": 40
+      },
+      "22": {
+       "near": 18,
+       "of": 45
+      },
+      "23": {
+       "near": 21,
+       "of": 39
+      }
+     },
+     "first_near_at_palmeira": "00:04",
+     "return_hour": "00:00",
+     "first_back_at_palmeira": "00:04"
+    },
+    "700": {
+     "journeys_at_palmeira": 145,
+     "also_near_closed_stops": 92,
+     "share": 0.634,
+     "by_hour": {
+      "01": {
+       "near": 0,
+       "of": 1
+      },
+      "03": {
+       "near": 0,
+       "of": 1
+      },
+      "04": {
+       "near": 1,
+       "of": 1
+      },
+      "05": {
+       "near": 3,
+       "of": 4
+      },
+      "06": {
+       "near": 6,
+       "of": 9
+      },
+      "07": {
+       "near": 3,
+       "of": 8
+      },
+      "08": {
+       "near": 6,
+       "of": 9
+      },
+      "09": {
+       "near": 8,
+       "of": 10
+      },
+      "10": {
+       "near": 4,
+       "of": 9
+      },
+      "11": {
+       "near": 3,
+       "of": 8
+      },
+      "12": {
+       "near": 5,
+       "of": 9
+      },
+      "13": {
+       "near": 5,
+       "of": 7
+      },
+      "14": {
+       "near": 5,
+       "of": 9
+      },
+      "15": {
+       "near": 8,
+       "of": 10
+      },
+      "16": {
+       "near": 7,
+       "of": 9
+      },
+      "17": {
+       "near": 5,
+       "of": 8
+      },
+      "18": {
+       "near": 8,
+       "of": 9
+      },
+      "19": {
+       "near": 4,
+       "of": 6
+      },
+      "20": {
+       "near": 4,
+       "of": 6
+      },
+      "21": {
+       "near": 3,
+       "of": 4
+      },
+      "22": {
+       "near": 3,
+       "of": 5
+      },
+      "23": {
+       "near": 1,
+       "of": 3
+      }
+     },
+     "first_near_at_palmeira": "04:37",
+     "return_hour": "06:00",
+     "first_back_at_palmeira": "06:04"
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 73,
+    "median_minutes": 12.0
+   }
+  },
+  {
+   "day": "2026-11-12",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1189,
+     "also_near_closed_stops": 646,
+     "share": 0.543,
+     "by_hour": {
+      "00": {
+       "near": 5,
+       "of": 14
+      },
+      "01": {
+       "near": 0,
+       "of": 2
+      },
+      "02": {
+       "near": 0,
+       "of": 3
+      },
+      "03": {
+       "near": 1,
+       "of": 3
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 5,
+       "of": 11
+      },
+      "06": {
+       "near": 17,
+       "of": 49
+      },
+      "07": {
+       "near": 36,
+       "of": 70
+      },
+      "08": {
+       "near": 39,
+       "of": 68
+      },
+      "09": {
+       "near": 43,
+       "of": 79
+      },
+      "10": {
+       "near": 50,
+       "of": 75
+      },
+      "11": {
+       "near": 45,
+       "of": 78
+      },
+      "12": {
+       "near": 43,
+       "of": 70
+      },
+      "13": {
+       "near": 45,
+       "of": 72
+      },
+      "14": {
+       "near": 36,
+       "of": 73
+      },
+      "15": {
+       "near": 39,
+       "of": 63
+      },
+      "16": {
+       "near": 48,
+       "of": 78
+      },
+      "17": {
+       "near": 45,
+       "of": 70
+      },
+      "18": {
+       "near": 38,
+       "of": 69
+      },
+      "19": {
+       "near": 31,
+       "of": 68
+      },
+      "20": {
+       "near": 25,
+       "of": 46
+      },
+      "21": {
+       "near": 14,
+       "of": 42
+      },
+      "22": {
+       "near": 20,
+       "of": 40
+      },
+      "23": {
+       "near": 21,
+       "of": 44
+      }
+     },
+     "first_near_at_palmeira": "00:01",
+     "return_hour": "00:00",
+     "first_back_at_palmeira": "00:01"
+    },
+    "700": {
+     "journeys_at_palmeira": 161,
+     "also_near_closed_stops": 104,
+     "share": 0.646,
+     "by_hour": {
+      "00": {
+       "near": 1,
+       "of": 2
+      },
+      "01": {
+       "near": 0,
+       "of": 1
+      },
+      "02": {
+       "near": 0,
+       "of": 1
+      },
+      "03": {
+       "near": 1,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 2,
+       "of": 2
+      },
+      "06": {
+       "near": 2,
+       "of": 7
+      },
+      "07": {
+       "near": 6,
+       "of": 9
+      },
+      "08": {
+       "near": 6,
+       "of": 8
+      },
+      "09": {
+       "near": 5,
+       "of": 11
+      },
+      "10": {
+       "near": 5,
+       "of": 8
+      },
+      "11": {
+       "near": 8,
+       "of": 10
+      },
+      "12": {
+       "near": 7,
+       "of": 9
+      },
+      "13": {
+       "near": 5,
+       "of": 9
+      },
+      "14": {
+       "near": 6,
+       "of": 10
+      },
+      "15": {
+       "near": 8,
+       "of": 9
+      },
+      "16": {
+       "near": 6,
+       "of": 10
+      },
+      "17": {
+       "near": 6,
+       "of": 7
+      },
+      "18": {
+       "near": 7,
+       "of": 12
+      },
+      "19": {
+       "near": 7,
+       "of": 8
+      },
+      "20": {
+       "near": 6,
+       "of": 7
+      },
+      "21": {
+       "near": 4,
+       "of": 6
+      },
+      "22": {
+       "near": 3,
+       "of": 7
+      },
+      "23": {
+       "near": 3,
+       "of": 4
+      }
+     },
+     "first_near_at_palmeira": "00:38",
+     "return_hour": "06:00",
+     "first_back_at_palmeira": "06:18"
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 77,
+    "median_minutes": 12.0
+   }
+  },
+  {
+   "day": "2026-11-13",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1146,
+     "also_near_closed_stops": 629,
+     "share": 0.549,
+     "by_hour": {
+      "00": {
+       "near": 6,
+       "of": 13
+      },
+      "01": {
+       "near": 1,
+       "of": 3
+      },
+      "02": {
+       "near": 0,
+       "of": 2
+      },
+      "03": {
+       "near": 0,
+       "of": 3
+      },
+      "04": {
+       "near": 1,
+       "of": 1
+      },
+      "05": {
+       "near": 6,
+       "of": 13
+      },
+      "06": {
+       "near": 13,
+       "of": 44
+      },
+      "07": {
+       "near": 43,
+       "of": 71
+      },
+      "08": {
+       "near": 38,
+       "of": 67
+      },
+      "09": {
+       "near": 38,
+       "of": 75
+      },
+      "10": {
+       "near": 37,
+       "of": 76
+      },
+      "11": {
+       "near": 45,
+       "of": 70
+      },
+      "12": {
+       "near": 47,
+       "of": 78
+      },
+      "13": {
+       "near": 43,
+       "of": 69
+      },
+      "14": {
+       "near": 41,
+       "of": 67
+      },
+      "15": {
+       "near": 37,
+       "of": 60
+      },
+      "16": {
+       "near": 40,
+       "of": 70
+      },
+      "17": {
+       "near": 36,
+       "of": 66
+      },
+      "18": {
+       "near": 38,
+       "of": 62
+      },
+      "19": {
+       "near": 35,
+       "of": 65
+      },
+      "20": {
+       "near": 20,
+       "of": 49
+      },
+      "21": {
+       "near": 18,
+       "of": 41
+      },
+      "22": {
+       "near": 26,
+       "of": 46
+      },
+      "23": {
+       "near": 20,
+       "of": 35
+      }
+     },
+     "first_near_at_palmeira": "00:00",
+     "return_hour": "00:00",
+     "first_back_at_palmeira": "00:00"
+    },
+    "700": {
+     "journeys_at_palmeira": 159,
+     "also_near_closed_stops": 110,
+     "share": 0.692,
+     "by_hour": {
+      "00": {
+       "near": 3,
+       "of": 3
+      },
+      "02": {
+       "near": 0,
+       "of": 1
+      },
+      "03": {
+       "near": 1,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 1,
+       "of": 3
+      },
+      "06": {
+       "near": 6,
+       "of": 7
+      },
+      "07": {
+       "near": 6,
+       "of": 8
+      },
+      "08": {
+       "near": 7,
+       "of": 9
+      },
+      "09": {
+       "near": 8,
+       "of": 10
+      },
+      "10": {
+       "near": 7,
+       "of": 9
+      },
+      "11": {
+       "near": 7,
+       "of": 10
+      },
+      "12": {
+       "near": 5,
+       "of": 9
+      },
+      "13": {
+       "near": 7,
+       "of": 9
+      },
+      "14": {
+       "near": 9,
+       "of": 10
+      },
+      "15": {
+       "near": 6,
+       "of": 9
+      },
+      "16": {
+       "near": 6,
+       "of": 10
+      },
+      "17": {
+       "near": 8,
+       "of": 9
+      },
+      "18": {
+       "near": 5,
+       "of": 9
+      },
+      "19": {
+       "near": 6,
+       "of": 7
+      },
+      "20": {
+       "near": 3,
+       "of": 7
+      },
+      "21": {
+       "near": 4,
+       "of": 5
+      },
+      "22": {
+       "near": 2,
+       "of": 6
+      },
+      "23": {
+       "near": 3,
+       "of": 5
+      }
+     },
+     "first_near_at_palmeira": "00:02",
+     "return_hour": "06:00",
+     "first_back_at_palmeira": "06:04"
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 73,
+    "median_minutes": 12.1
+   }
+  },
+  {
+   "day": "2026-11-14",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1098,
+     "also_near_closed_stops": 566,
+     "share": 0.515,
+     "by_hour": {
+      "00": {
+       "near": 7,
+       "of": 14
+      },
+      "01": {
+       "near": 2,
+       "of": 4
+      },
+      "02": {
+       "near": 1,
+       "of": 4
+      },
+      "03": {
+       "near": 1,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 1
+      },
+      "05": {
+       "near": 1,
+       "of": 8
+      },
+      "06": {
+       "near": 4,
+       "of": 21
+      },
+      "07": {
+       "near": 17,
+       "of": 38
+      },
+      "08": {
+       "near": 19,
+       "of": 50
+      },
+      "09": {
+       "near": 34,
+       "of": 67
+      },
+      "10": {
+       "near": 33,
+       "of": 74
+      },
+      "11": {
+       "near": 35,
+       "of": 75
+      },
+      "12": {
+       "near": 38,
+       "of": 73
+      },
+      "13": {
+       "near": 37,
+       "of": 74
+      },
+      "14": {
+       "near": 41,
+       "of": 77
+      },
+      "15": {
+       "near": 35,
+       "of": 71
+      },
+      "16": {
+       "near": 48,
+       "of": 75
+      },
+      "17": {
+       "near": 42,
+       "of": 71
+      },
+      "18": {
+       "near": 41,
+       "of": 68
+      },
+      "19": {
+       "near": 39,
+       "of": 64
+      },
+      "20": {
+       "near": 21,
+       "of": 42
+      },
+      "21": {
+       "near": 20,
+       "of": 44
+      },
+      "22": {
+       "near": 30,
+       "of": 43
+      },
+      "23": {
+       "near": 20,
+       "of": 38
+      }
+     },
+     "first_near_at_palmeira": "00:00",
+     "return_hour": "00:00",
+     "first_back_at_palmeira": "00:00"
+    },
+    "700": {
+     "journeys_at_palmeira": 140,
+     "also_near_closed_stops": 91,
+     "share": 0.65,
+     "by_hour": {
+      "00": {
+       "near": 2,
+       "of": 3
+      },
+      "01": {
+       "near": 1,
+       "of": 1
+      },
+      "02": {
+       "near": 2,
+       "of": 2
+      },
+      "03": {
+       "near": 0,
+       "of": 2
+      },
+      "04": {
+       "near": 1,
+       "of": 1
+      },
+      "05": {
+       "near": 2,
+       "of": 3
+      },
+      "06": {
+       "near": 4,
+       "of": 4
+      },
+      "07": {
+       "near": 3,
+       "of": 7
+      },
+      "08": {
+       "near": 5,
+       "of": 8
+      },
+      "09": {
+       "near": 3,
+       "of": 7
+      },
+      "10": {
+       "near": 7,
+       "of": 8
+      },
+      "11": {
+       "near": 4,
+       "of": 9
+      },
+      "12": {
+       "near": 5,
+       "of": 11
+      },
+      "13": {
+       "near": 6,
+       "of": 6
+      },
+      "14": {
+       "near": 2,
+       "of": 7
+      },
+      "15": {
+       "near": 6,
+       "of": 10
+      },
+      "16": {
+       "near": 8,
+       "of": 11
+      },
+      "17": {
+       "near": 7,
+       "of": 8
+      },
+      "18": {
+       "near": 5,
+       "of": 8
+      },
+      "19": {
+       "near": 5,
+       "of": 6
+      },
+      "20": {
+       "near": 1,
+       "of": 3
+      },
+      "21": {
+       "near": 4,
+       "of": 4
+      },
+      "22": {
+       "near": 5,
+       "of": 6
+      },
+      "23": {
+       "near": 3,
+       "of": 5
+      }
+     },
+     "first_near_at_palmeira": "00:20",
+     "return_hour": "07:00",
+     "first_back_at_palmeira": "07:19"
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 64,
+    "median_minutes": 11.4
+   }
+  },
+  {
+   "day": "2026-11-15",
+   "data_version": "timetable.sqlite sha256:e50beb919e862a0011fac83cab69ae6607eb5bb862ff65b20640c6ed1e856112",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 728,
+     "also_near_closed_stops": 399,
+     "share": 0.548,
+     "by_hour": {
+      "00": {
+       "near": 1,
+       "of": 2
+      },
+      "01": {
+       "near": 1,
+       "of": 1
+      },
+      "02": {
+       "near": 0,
+       "of": 1
+      },
+      "03": {
+       "near": 2,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 1
+      },
+      "05": {
+       "near": 1,
+       "of": 5
+      },
+      "06": {
+       "near": 2,
+       "of": 6
+      },
+      "07": {
+       "near": 10,
+       "of": 19
+      },
+      "08": {
+       "near": 14,
+       "of": 35
+      },
+      "09": {
+       "near": 18,
+       "of": 40
+      },
+      "10": {
+       "near": 26,
+       "of": 49
+      },
+      "11": {
+       "near": 30,
+       "of": 53
+      },
+      "12": {
+       "near": 40,
+       "of": 53
+      },
+      "13": {
+       "near": 34,
+       "of": 52
+      },
+      "14": {
+       "near": 36,
+       "of": 56
+      },
+      "15": {
+       "near": 28,
+       "of": 50
+      },
+      "16": {
+       "near": 29,
+       "of": 57
+      },
+      "17": {
+       "near": 26,
+       "of": 50
+      },
+      "18": {
+       "near": 28,
+       "of": 45
+      },
+      "19": {
+       "near": 18,
+       "of": 42
+      },
+      "20": {
+       "near": 18,
+       "of": 34
+      },
+      "21": {
+       "near": 14,
+       "of": 27
+      },
+      "22": {
+       "near": 16,
+       "of": 28
+      },
+      "23": {
+       "near": 7,
+       "of": 20
+      }
+     },
+     "first_near_at_palmeira": "00:34",
+     "return_hour": "06:00",
+     "first_back_at_palmeira": "06:27"
+    },
+    "700": {
+     "journeys_at_palmeira": 107,
+     "also_near_closed_stops": 69,
+     "share": 0.645,
+     "by_hour": {
+      "05": {
+       "near": 1,
+       "of": 1
+      },
+      "06": {
+       "near": 1,
+       "of": 2
+      },
+      "07": {
+       "near": 0,
+       "of": 3
+      },
+      "08": {
+       "near": 1,
+       "of": 2
+      },
+      "09": {
+       "near": 6,
+       "of": 9
+      },
+      "10": {
+       "near": 5,
+       "of": 7
+      },
+      "11": {
+       "near": 3,
+       "of": 7
+      },
+      "12": {
+       "near": 7,
+       "of": 9
+      },
+      "13": {
+       "near": 5,
+       "of": 7
+      },
+      "14": {
+       "near": 7,
+       "of": 8
+      },
+      "15": {
+       "near": 6,
+       "of": 8
+      },
+      "16": {
+       "near": 5,
+       "of": 6
+      },
+      "17": {
+       "near": 5,
+       "of": 8
+      },
+      "18": {
+       "near": 5,
+       "of": 8
+      },
+      "19": {
+       "near": 3,
+       "of": 8
+      },
+      "20": {
+       "near": 2,
+       "of": 4
+      },
+      "21": {
+       "near": 2,
+       "of": 3
+      },
+      "22": {
+       "near": 3,
+       "of": 4
+      },
+      "23": {
+       "near": 2,
+       "of": 3
+      }
+     },
+     "first_near_at_palmeira": "05:47",
+     "return_hour": "09:00",
+     "first_back_at_palmeira": "09:03"
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 50,
+    "median_minutes": 11.1
+   }
+  },
+  {
+   "day": "2026-11-16",
+   "data_version": "timetable.sqlite sha256:e50beb919e862a0011fac83cab69ae6607eb5bb862ff65b20640c6ed1e856112",
+   "families": {
+    "BHBC": {
+     "journeys_at_palmeira": 1160,
+     "also_near_closed_stops": 594,
+     "share": 0.512,
+     "by_hour": {
+      "00": {
+       "near": 0,
+       "of": 4
+      },
+      "01": {
+       "near": 1,
+       "of": 2
+      },
+      "02": {
+       "near": 0,
+       "of": 1
+      },
+      "03": {
+       "near": 0,
+       "of": 2
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 4,
+       "of": 13
+      },
+      "06": {
+       "near": 14,
+       "of": 50
+      },
+      "07": {
+       "near": 37,
+       "of": 75
+      },
+      "08": {
+       "near": 38,
+       "of": 60
+      },
+      "09": {
+       "near": 41,
+       "of": 75
+      },
+      "10": {
+       "near": 40,
+       "of": 74
+      },
+      "11": {
+       "near": 43,
+       "of": 78
+      },
+      "12": {
+       "near": 41,
+       "of": 74
+      },
+      "13": {
+       "near": 31,
+       "of": 71
+      },
+      "14": {
+       "near": 51,
+       "of": 74
+      },
+      "15": {
+       "near": 34,
+       "of": 56
+      },
+      "16": {
+       "near": 42,
+       "of": 76
+      },
+      "17": {
+       "near": 44,
+       "of": 65
+      },
+      "18": {
+       "near": 31,
+       "of": 67
+      },
+      "19": {
+       "near": 33,
+       "of": 72
+      },
+      "20": {
+       "near": 20,
+       "of": 50
+      },
+      "21": {
+       "near": 21,
+       "of": 45
+      },
+      "22": {
+       "near": 15,
+       "of": 38
+      },
+      "23": {
+       "near": 13,
+       "of": 36
+      }
+     },
+     "first_near_at_palmeira": "01:31",
+     "return_hour": "05:00",
+     "first_back_at_palmeira": "05:27"
+    },
+    "700": {
+     "journeys_at_palmeira": 152,
+     "also_near_closed_stops": 85,
+     "share": 0.559,
+     "by_hour": {
+      "00": {
+       "near": 1,
+       "of": 2
+      },
+      "01": {
+       "near": 0,
+       "of": 1
+      },
+      "02": {
+       "near": 0,
+       "of": 2
+      },
+      "03": {
+       "near": 0,
+       "of": 1
+      },
+      "04": {
+       "near": 0,
+       "of": 2
+      },
+      "05": {
+       "near": 2,
+       "of": 4
+      },
+      "06": {
+       "near": 6,
+       "of": 9
+      },
+      "07": {
+       "near": 5,
+       "of": 10
+      },
+      "08": {
+       "near": 7,
+       "of": 10
+      },
+      "09": {
+       "near": 4,
+       "of": 7
+      },
+      "10": {
+       "near": 4,
+       "of": 8
+      },
+      "11": {
+       "near": 5,
+       "of": 10
+      },
+      "12": {
+       "near": 6,
+       "of": 7
+      },
+      "13": {
+       "near": 6,
+       "of": 9
+      },
+      "14": {
+       "near": 8,
+       "of": 9
+      },
+      "15": {
+       "near": 5,
+       "of": 8
+      },
+      "16": {
+       "near": 5,
+       "of": 10
+      },
+      "17": {
+       "near": 6,
+       "of": 8
+      },
+      "18": {
+       "near": 3,
+       "of": 9
+      },
+      "19": {
+       "near": 5,
+       "of": 9
+      },
+      "20": {
+       "near": 2,
+       "of": 5
+      },
+      "21": {
+       "near": 3,
+       "of": 5
+      },
+      "22": {
+       "near": 2,
+       "of": 4
+      },
+      "23": {
+       "near": 0,
+       "of": 3
+      }
+     },
+     "first_near_at_palmeira": "00:00",
+     "return_hour": "06:00",
+     "first_back_at_palmeira": "06:05"
+    }
+   },
+   "700_westbound_churchill_to_king_alfred": {
+    "journeys": 76,
+    "median_minutes": 11.8
+   }
+  }
+ ]
+}

@@ -2,8 +2,10 @@
 
 Slots: every (operator, service, stretch, day type, period) the current
 timetable runs (each stretch's `timetabled_hours`). A slot is *covered* when
-its latest-era period cell meets the floor (30 journeys on 5 days), *drawn*
-when it has a latest-era cell at all.
+the cell the map would colour it by meets the floor (30 journeys on 5
+days), *drawn* when it has a latest-era cell at all. The cell is chosen as
+the site chooses it (`delayCellFor` in app.js): of the slot's latest-era
+cells, one that meets the floor, then the one with the most journeys.
 
 Era start: the first observation day whose timetable build (the day's
 data_version, read from the published observation files) is in the cell's
@@ -12,23 +14,28 @@ pooling an older build has an era start between the window start and 21
 October; both bounds are kept and the projection is given for each.
 
 Projection, if timetables hold: a cell gains `rate` journeys per eligible
-day (journeys / days of its day type collected since its era start), the
-window keeps the last 63 collected days, and the cell fills on the first
-future day its windowed total reaches 30 (5 distinct days is always met
-first at these rates).
+day (journeys / days of its day type collected since its era start) and a
+distinct day on `share` of them (distinct_days / those days). The window is
+the last 63 calendar days, as the pipeline's. The cell fills on the first
+future day its windowed totals reach both floors: 30 journeys and 5 days.
+
+Corrected on 28 November 2026 after Codex's review: the slot took the last
+cell in the file, not the site's choice; the projection ignored the 5-day
+floor; and the window counted 63 collected days, not calendar days.
+
+    python coverage.py            # the tables, and below_floor_cells.json
 """
 import collections
 import datetime as dt
 import glob
 import json
-import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
 MAPS = HERE / "maps"
-DAY_VERSIONS = json.load(open(HERE / "day_versions.json"))
 FLOOR = 30
-WINDOW = 63
+FLOOR_DAYS = 5
+WINDOW_DAYS = 63
 PERIODS = {"08-10": range(8, 10), "10-16": range(10, 16), "16-18": range(16, 18)}
 
 
@@ -43,75 +50,75 @@ def day_type(d):
     return "weekend" if d.weekday() >= 5 else "weekday"
 
 
-first_day = {}
-for day, v in sorted(DAY_VERSIONS.items()):
-    if v and v not in first_day:
-        first_day[v] = dt.date.fromisoformat(day)
-OLDEST_KNOWN = min(dt.date.fromisoformat(d) for d in DAY_VERSIONS)
+def choose_cell(cells):
+    """The cell the map colours a slot by (app.js `delayCellFor`): latest era
+    only; one that meets the floor first, then the most journeys."""
+    latest = [c for c in cells if c.get("latest") is not False]
+    if not latest:
+        return None
+    return sorted(latest, key=lambda c: (not c.get("sample_sufficient"), -(c.get("journeys") or 0)))[0]
 
-slots = {}          # key -> dict
-cells_all = []
-window_start = None
-collected = None
-for f in sorted(glob.glob(str(MAPS / "hotspot-map-*-*.json"))):
-    d = json.load(open(f))
-    op, svc = d["operator"], d["service"]
-    days = [dt.date.fromisoformat(x) for x in d["days_collected"]]
-    if collected is None or len(days) > len(collected):
-        collected = days
-    for s in d["stretches"]:
-        for dtp, hours in (s.get("timetabled_hours") or {}).items():
-            for p in {period_of(h) for h in hours}:
-                slots[(op, svc, s["id"], dtp, p)] = {"cell": None}
-    for c in d["cells"]:
-        if c.get("resolution") != "period" or not c.get("latest"):
+
+def load(maps=MAPS):
+    """(slots, collected days). slots[(op, svc, stretch, day type, period)] =
+    {"cell": the chosen cell or None, "untimetabled": True if no timetable}."""
+    slots, cells, collected = {}, collections.defaultdict(list), None
+    for f in sorted(glob.glob(str(Path(maps) / "hotspot-map-*-*.json"))):
+        d = json.load(open(f))
+        op, svc = d["operator"], d["service"]
+        days = [dt.date.fromisoformat(x) for x in d["days_collected"]]
+        if collected is None or len(days) > len(collected):
+            collected = days
+        for s in d["stretches"]:
+            for dtp, hours in (s.get("timetabled_hours") or {}).items():
+                for p in {period_of(h) for h in hours}:
+                    slots[(op, svc, s["id"], dtp, p)] = {"cell": None}
+        for c in d["cells"]:
+            if c.get("resolution") != "period":
+                continue
+            key = (op, svc, c["stretch"], c["day_type"], c["period"])
+            cells[key].append({**c, "operator": op, "service": svc})
+    for key, cs in cells.items():
+        chosen = choose_cell(cs)
+        if chosen is None:
             continue
-        key = (op, svc, c["stretch"], c["day_type"], c["period"])
-        c = {**c, "operator": op, "service": svc}
-        cells_all.append(c)
         if key in slots:
-            slots[key]["cell"] = c
+            slots[key]["cell"] = chosen
         else:
-            slots[key] = {"cell": c, "untimetabled": True}
-
-today = collected[-1]
-window_start = collected[0]
+            slots[key] = {"cell": chosen, "untimetabled": True}
+    return slots, collected or []
 
 
-def eligible(start, dtp, upto=None):
-    return [x for x in collected if x >= start and day_type(x) == dtp and (upto is None or x <= upto)]
+def projected_fill(c, era_start, collected, today, horizon=365):
+    """(First future date the cell meets both floors or None, journeys a day,
+    journeys the window could hold)."""
+    elig = [x for x in collected if x >= era_start and day_type(x) == c["day_type"]]
+    if not elig:
+        return None, 0.0, 0.0
+    rate = c["journeys"] / len(elig)
+    share = min(1.0, (c.get("distinct_days") or 0) / len(elig))
+    hist = list(collected)
+    day = today
+    n = 0
+    for _ in range(horizon):
+        day += dt.timedelta(days=1)
+        hist.append(day)                         # recording is daily
+        start = day - dt.timedelta(days=WINDOW_DAYS - 1)
+        n = sum(1 for x in hist if start <= x <= day and x >= era_start and day_type(x) == c["day_type"])
+        if rate * n >= FLOOR and share * n >= FLOOR_DAYS:
+            return day, rate, rate * n
+    return None, rate, rate * n
 
 
-def era_bounds(c):
+def era_bounds(c, first_day, window_start, oldest_known):
     known = [first_day[v] for v in c["data_versions"] if v in first_day]
-    unknown = [v for v in c["data_versions"] if v not in first_day]
-    if unknown:
-        return window_start, OLDEST_KNOWN - dt.timedelta(days=1), True
+    if any(v not in first_day for v in c["data_versions"]) or not known:
+        return window_start, oldest_known - dt.timedelta(days=1), True
     s = min(known)
     return s, s, False
 
 
-def projected_fill(c, era_start):
-    """First future date the cell reaches the floor, or None within a year."""
-    elig = eligible(era_start, c["day_type"])
-    if not elig:
-        return None, 0.0, 0.0
-    rate = c["journeys"] / len(elig)
-    # Future collected days: every calendar day (recording is daily).
-    day = today
-    hist = list(collected)
-    for _ in range(365):
-        day += dt.timedelta(days=1)
-        hist.append(day)
-        win = hist[-WINDOW:]
-        n = sum(1 for x in win if x >= era_start and day_type(x) == c["day_type"])
-        if rate * n >= FLOOR:
-            return day, rate, rate * sum(1 for x in win if day_type(x) == c["day_type"])
-    ceiling = rate * sum(1 for x in hist[-WINDOW:] if day_type(x) == c["day_type"])
-    return None, rate, ceiling
-
-
-def bucket(fill):
+def bucket(fill, today):
     if fill is None:
         return "never (63-day window)"
     weeks = (fill - today).days / 7
@@ -121,35 +128,6 @@ def bucket(fill):
 
 ORDER = ["covered now", "within 4 weeks", "5-9 weeks", "10-13 weeks", "14-26 weeks", "27-52 weeks",
          "never (63-day window)", "no cell yet"]
-rows = collections.defaultdict(collections.Counter)
-rows_hi = collections.defaultdict(collections.Counter)
-young = collections.Counter(); young_tot = collections.Counter()
-detail = []
-for key, slot in slots.items():
-    op, svc, stretch, dtp, p = key
-    if slot.get("untimetabled"):
-        continue
-    c = slot["cell"]
-    group = (op, dtp)
-    if c is None:
-        rows[group]["no cell yet"] += 1; rows_hi[group]["no cell yet"] += 1
-        continue
-    lo_start, hi_start, old = era_bounds(c)
-    young_tot[group] += 1
-    if not old and lo_start >= dt.date(2026, 11, 1):
-        young[group] += 1
-    if c.get("sample_sufficient"):
-        rows[group]["covered now"] += 1; rows_hi[group]["covered now"] += 1
-        continue
-    f_lo, r_lo, ceil_lo = projected_fill(c, lo_start)     # earliest era start: slowest rate
-    f_hi, r_hi, ceil_hi = projected_fill(c, hi_start)     # latest era start: fastest rate
-    rows[group][bucket(f_lo)] += 1
-    rows_hi[group][bucket(f_hi)] += 1
-    detail.append({"operator": op, "service": svc, "stretch": stretch, "day_type": dtp, "period": p,
-                   "journeys": c["journeys"], "distinct_days": c["distinct_days"],
-                   "era_start": f"{lo_start}" if not old else f"{lo_start}..{hi_start}",
-                   "rate_per_day": round(r_lo, 2), "fill_by": str(f_lo) if f_lo else None,
-                   "ceiling_in_window": round(ceil_lo, 1)})
 
 
 def table(rows, title):
@@ -171,11 +149,57 @@ def table(rows, title):
         print(f"| all {dtp} | {n} | " + " | ".join(f"{100*r[k]/n:.1f}%" for k in ORDER) + " |")
 
 
-print(f"Window {window_start} to {today}, {len(collected)} days collected; slots from each stretch's timetabled hours.")
-table(rows, "Slots by projected fill date, slowest case (older eras started at the window's start)")
-table(rows_hi, "Slots by projected fill date, fastest case (older eras started on 21 October)")
-print("\n## Cells in eras that began on or after 1 November\n")
-for g in sorted(young_tot):
-    print(f"- {g[0]} {g[1]}: {young[g]} of {young_tot[g]} drawn slots ({100*young[g]/young_tot[g]:.0f}%)")
-json.dump(detail, open(HERE / "below_floor_cells.json", "w"), indent=0)
-print(f"\n{len(detail)} below-floor cells written to below_floor_cells.json")
+def main():
+    day_versions = json.load(open(HERE / "day_versions.json"))
+    first_day = {}
+    for day, v in sorted(day_versions.items()):
+        if v and v not in first_day:
+            first_day[v] = dt.date.fromisoformat(day)
+    oldest_known = min(dt.date.fromisoformat(d) for d in day_versions)
+    slots, collected = load()
+    today = collected[-1]
+    window_start = today - dt.timedelta(days=WINDOW_DAYS - 1)
+    rows = collections.defaultdict(collections.Counter)
+    rows_hi = collections.defaultdict(collections.Counter)
+    young, young_tot = collections.Counter(), collections.Counter()
+    detail = []
+    for key, slot in slots.items():
+        op, svc, stretch, dtp, p = key
+        if slot.get("untimetabled"):
+            continue
+        c = slot["cell"]
+        group = (op, dtp)
+        if c is None:
+            rows[group]["no cell yet"] += 1
+            rows_hi[group]["no cell yet"] += 1
+            continue
+        lo_start, hi_start, old = era_bounds(c, first_day, window_start, oldest_known)
+        young_tot[group] += 1
+        if not old and lo_start >= dt.date(2026, 11, 1):
+            young[group] += 1
+        if c.get("sample_sufficient"):
+            rows[group]["covered now"] += 1
+            rows_hi[group]["covered now"] += 1
+            continue
+        f_lo, r_lo, ceil_lo = projected_fill(c, lo_start, collected, today)    # earliest era start: slowest
+        f_hi, _r_hi, _ceil_hi = projected_fill(c, hi_start, collected, today)  # latest era start: fastest
+        rows[group][bucket(f_lo, today)] += 1
+        rows_hi[group][bucket(f_hi, today)] += 1
+        detail.append({"operator": op, "service": svc, "stretch": stretch, "day_type": dtp, "period": p,
+                       "journeys": c["journeys"], "distinct_days": c["distinct_days"],
+                       "era_start": f"{lo_start}" if not old else f"{lo_start}..{hi_start}",
+                       "rate_per_day": round(r_lo, 2), "fill_by": str(f_lo) if f_lo else None,
+                       "ceiling_in_window": round(ceil_lo, 1)})
+    print(f"Window {window_start} to {today} ({WINDOW_DAYS} calendar days, {len(collected)} collected); "
+          "slots from each stretch's timetabled hours.")
+    table(rows, "Slots by projected fill date, slowest case (older eras started at the window's start)")
+    table(rows_hi, "Slots by projected fill date, fastest case (older eras started on 21 October)")
+    print("\n## Cells in eras that began on or after 1 November\n")
+    for g in sorted(young_tot):
+        print(f"- {g[0]} {g[1]}: {young[g]} of {young_tot[g]} drawn slots ({100*young[g]/young_tot[g]:.0f}%)")
+    json.dump(detail, open(HERE / "below_floor_cells.json", "w"), indent=0)
+    print(f"\n{len(detail)} below-floor cells written to below_floor_cells.json")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,130 @@
+{
+ "inputs": [
+  {
+   "file": "observations-2026-11-03.json.gz",
+   "sha256": "85e46cbde9174538f4fb0def16a581e04d01029bae56643e1991a188bc920be3",
+   "bytes": 24965258,
+   "day": "2026-11-03",
+   "data_version": "timetable.sqlite sha256:007e98e9b1ae0f706043bb501012a09fb629fae1b1f5b63f1cb6b5c2d6a78789",
+   "method_version": 7,
+   "as_of": "2026-11-07T11:41:22+00:00"
+  },
+  {
+   "file": "observations-2026-11-04.json.gz",
+   "sha256": "9c71e4acd91e9b49242da7a9afebd25acda042399077cbb87a7273d1719b5060",
+   "bytes": 24048021,
+   "day": "2026-11-04",
+   "data_version": "timetable.sqlite sha256:007e98e9b1ae0f706043bb501012a09fb629fae1b1f5b63f1cb6b5c2d6a78789",
+   "method_version": 7,
+   "as_of": "2026-11-07T12:18:49+00:00"
+  },
+  {
+   "file": "observations-2026-11-05.json.gz",
+   "sha256": "c043971e4b99a2ff3ace5565ab85e3c7f41b061accf9b7dea44cfc87eb43eb61",
+   "bytes": 25010217,
+   "day": "2026-11-05",
+   "data_version": "timetable.sqlite sha256:007e98e9b1ae0f706043bb501012a09fb629fae1b1f5b63f1cb6b5c2d6a78789",
+   "method_version": 7,
+   "as_of": "2026-11-07T12:57:56+00:00"
+  },
+  {
+   "file": "observations-2026-11-06.json.gz",
+   "sha256": "c5d8b2c797d384a6634ec23895d51222937f5a238adb7cdf6c01c0aad7da2c25",
+   "bytes": 24565371,
+   "day": "2026-11-06",
+   "data_version": "timetable.sqlite sha256:007e98e9b1ae0f706043bb501012a09fb629fae1b1f5b63f1cb6b5c2d6a78789",
+   "method_version": 7,
+   "as_of": "2026-11-07T10:45:48+00:00"
+  },
+  {
+   "file": "observations-2026-11-07.json.gz",
+   "sha256": "a5fd3cd35054710f372386ac79584ecc019ff2dffba9c17827c0bf651a3f9c2c",
+   "bytes": 22485988,
+   "day": "2026-11-07",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "method_version": 7,
+   "as_of": "2026-11-08T11:54:06+00:00"
+  },
+  {
+   "file": "observations-2026-11-08.json.gz",
+   "sha256": "4549d35ad10b871c5de9432b2c5c18b3ef327020cd651a76d16701a58d075a71",
+   "bytes": 14065921,
+   "day": "2026-11-08",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "method_version": 7,
+   "as_of": "2026-11-09T11:36:28+00:00"
+  },
+  {
+   "file": "observations-2026-11-09.json.gz",
+   "sha256": "0c92d3d37b1845fd0db344cc1f21e3ec8314fea873112acd6767b95614f12cdc",
+   "bytes": 24063759,
+   "day": "2026-11-09",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "method_version": 7,
+   "as_of": "2026-11-10T11:16:38+00:00"
+  },
+  {
+   "file": "observations-2026-11-10.json.gz",
+   "sha256": "9657302f9bd75ec2721418bdb0c336061b16b42fd98c9a4042550c249416ee33",
+   "bytes": 24162250,
+   "day": "2026-11-10",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "method_version": 7,
+   "as_of": "2026-11-11T11:01:58+00:00"
+  },
+  {
+   "file": "observations-2026-11-11.json.gz",
+   "sha256": "026a49c63948d397b2da224bd6fbb956d01d7587c5dcfeb5ae93807e7543f4ad",
+   "bytes": 24306670,
+   "day": "2026-11-11",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "method_version": 7,
+   "as_of": "2026-11-12T11:16:04+00:00"
+  },
+  {
+   "file": "observations-2026-11-12.json.gz",
+   "sha256": "c01d098203e9c368a5f673d87b1ba8b9f001b7b7eb9a4ff58d4a77fe615696d9",
+   "bytes": 24839488,
+   "day": "2026-11-12",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "method_version": 7,
+   "as_of": "2026-11-13T11:03:47+00:00"
+  },
+  {
+   "file": "observations-2026-11-13.json.gz",
+   "sha256": "9c445a2dbd23cc0f2dbbb959df6b2f29d13835713db0fffda48eb6a99820aab5",
+   "bytes": 24037468,
+   "day": "2026-11-13",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "method_version": 7,
+   "as_of": "2026-11-14T10:31:04+00:00"
+  },
+  {
+   "file": "observations-2026-11-14.json.gz",
+   "sha256": "91fbafc25823e4f12c5391cc2acefa0d33c4676393825d3650274e59452cd19b",
+   "bytes": 22326734,
+   "day": "2026-11-14",
+   "data_version": "timetable.sqlite sha256:20ccce32000e604fdbe7b47a0034d65cbab2827e0964768ff5bfeb926baebaf3",
+   "method_version": 7,
+   "as_of": "2026-11-16T11:58:10+00:00"
+  },
+  {
+   "file": "observations-2026-11-15.json.gz",
+   "sha256": "1e1b44c1611d4f68c63cb1e33f981abfee02eb0a50929352c1a1a0d5abf12051",
+   "bytes": 13651529,
+   "day": "2026-11-15",
+   "data_version": "timetable.sqlite sha256:e50beb919e862a0011fac83cab69ae6607eb5bb862ff65b20640c6ed1e856112",
+   "method_version": 7,
+   "as_of": "2026-11-16T11:23:16+00:00"
+  },
+  {
+   "file": "observations-2026-11-16.json.gz",
+   "sha256": "dc07efa0fcc69f1fffb3708d6e0020d1868dd01d77d41db4acfea6eaa7e53b0c",
+   "bytes": 23945728,
+   "day": "2026-11-16",
+   "data_version": "timetable.sqlite sha256:e50beb919e862a0011fac83cab69ae6607eb5bb862ff65b20640c6ed1e856112",
+   "method_version": 7,
+   "as_of": "2026-11-17T11:56:17+00:00"
+  }
+ ]
+}

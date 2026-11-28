@@ -9,6 +9,21 @@ put the published `hotspot-map-*.json` files in a `maps/` folder beside them,
 then run `python dv.py index.json` (the published `index.json`, giving
 `day_versions.json`), `python coverage.py` and `python measures.py`.
 
+> **Correction, 28 November 2026: do not quote the figures below yet.** An
+> adversarial review (Codex) found three faults in `coverage.py`, now fixed
+> and pinned by `tests/test_delay_map_coverage.py`:
+>
+> - A slot took the last cell in the file, not the cell the map colours it
+>   by (`delayCellFor`: one past the floor, then the most journeys). So some
+>   slots the map draws counted as undrawn, which understates the 48.0%.
+> - The projection ignored the floor's 5 days, so one busy day could count
+>   as sufficient the next day. That overstates the 2.2% to 10.4%.
+> - The window was 63 collected days, not the pipeline's 63 calendar days.
+>
+> The figures will be recomputed once Stagecoach's 2 to 26 November are
+> reprocessed (below). Until then, the size of each correction is unknown,
+> and so is its direction for the measures' costings.
+
 ## In short
 
 - **48.0% of what the timetable runs is drawn today**: 3,026 of 6,306 slots,
