@@ -66,3 +66,75 @@ def test_main_writes_the_file_and_survives_one_source_down(tmp_path):
     assert cn.main(["--out", str(out)], opener=opener, now=NOW) == 0
     doc = json.loads(out.read_text())
     assert len(doc["notices"]) == 3 and doc["schema_version"] == 1
+
+
+# ── Codex review, 28 November 2026 ─────────────────────────────────────────
+
+def test_a_window_across_new_year_reads_the_same_either_side_of_it():
+    on_28th = cn.window("28th Dec - 5th Jan", datetime(2026, 12, 28).date())
+    on_2nd = cn.window("28th Dec - 5th Jan", datetime(2027, 1, 2).date())
+    assert on_28th["from"].startswith("2026-12-28") and on_28th["to"].startswith("2027-01-05")
+    assert on_2nd == on_28th, f"read on 2 January it became {on_2nd}"
+
+
+def test_a_window_that_ends_before_it_starts_is_not_believed():
+    assert cn.window("20th Dec 2026 - 5th Dec 2026", datetime(2026, 12, 1).date()) == {"from": None, "to": None}
+
+
+def test_an_unchanged_notice_keeps_the_dates_it_was_first_read_with():
+    # "Today 18:00 - 20th Dec": read again tomorrow, "Today" would move.
+    first = cn.merge({}, cn.notices_from(BH, PAGE, NOW), NOW, set())
+    tomorrow = datetime(2026, 12, 3, 9, 0, tzinfo=timezone.utc)
+    again = cn.merge(first, cn.notices_from(BH, PAGE, tomorrow), tomorrow, set())
+    network = next(n for n in again["notices"] if n["kind"] == "network")
+    assert network["from"] == "2026-12-02T18:00:00+00:00", "an unchanged notice's start moved a day"
+
+
+MAINTENANCE = "<html><body><h1>We'll be back soon</h1><p>Our website is being updated.</p></body></html>"
+NONE_TODAY = '<html><body><main><h2>Service updates</h2><p>There are currently no service updates.</p></main></body></html>'
+
+
+def test_a_page_that_is_not_a_notices_page_is_a_failure_not_an_empty_list():
+    try:
+        cn.notices_from(BH, MAINTENANCE, NOW)
+    except cn.PageNotRecognised:
+        pass
+    else:
+        raise AssertionError("a maintenance page read as 'no notices', which deletes them")
+    assert cn.notices_from(BH, NONE_TODAY, NOW) == [], "the page's own 'no service updates' is an empty list"
+
+
+def test_an_unrecognised_page_keeps_the_last_notices_and_warns_after_three_hours(tmp_path):
+    class Response:
+        def __init__(self, body): self.body = body
+        def read(self): return self.body
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def opener(request, timeout):
+        return Response((MAINTENANCE if "buses.co.uk" in request.full_url else PAGE).encode())
+    prev = tmp_path / "prev.json"
+    prev.write_text(json.dumps(cn.merge({}, cn.notices_from(BH, PAGE, NOW), NOW, set())))
+    out, warn = tmp_path / "notices.json", tmp_path / "notices.tsv"
+    an_hour = datetime(2026, 12, 2, 13, 0, tzinfo=timezone.utc)
+    assert cn.main(["--out", str(out), "--previous", str(prev), "--warnings", str(warn)],
+                   opener=opener, now=an_hour) == 0
+    doc = json.loads(out.read_text())
+    assert sum(1 for n in doc["notices"] if n["source"] == "buses.co.uk" and n.get("stale")) == 3
+    assert "notices-collect:bhbc\twarn" not in warn.read_text(), "one bad hour opened an issue"
+    later = datetime(2026, 12, 2, 16, 0, tzinfo=timezone.utc)
+    assert cn.main(["--out", str(prev), "--previous", str(out), "--warnings", str(warn)],
+                   opener=opener, now=later) == 0
+    assert "notices-collect:bhbc\twarn\t" in warn.read_text(), "three hours unread and nobody told"
+    assert "notices-collect:metr\tclear" in warn.read_text()
+
+
+def test_every_source_down_still_writes_the_file_so_the_hours_add_up(tmp_path):
+    def opener(request, timeout):
+        raise OSError("down")
+    out, warn = tmp_path / "n.json", tmp_path / "w.tsv"
+    assert cn.main(["--out", str(out), "--warnings", str(warn)], opener=opener, now=NOW) == 1
+    doc = json.loads(out.read_text())
+    assert all(s["failing_since"] == "2026-12-02T12:00:00+00:00" for s in doc["sources"])
+    workflow = (ROOT / ".github" / "workflows" / "collect-notices.yml").read_text()
+    assert "hashFiles('notices.json')" in workflow, "a run with every source down would not publish"

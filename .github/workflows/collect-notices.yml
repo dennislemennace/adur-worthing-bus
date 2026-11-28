@@ -7,8 +7,11 @@ name: Collect Operator Notices
 # its retention prunes anything its index does not name.
 #
 # Two requests an hour to the operators' pages. A source that cannot be read
-# keeps its last notices, marked stale; the run fails only when every source
-# failed, and then publishes nothing.
+# keeps its last notices, marked stale; the run fails when every source
+# failed, and still publishes, so when the failures began carries from hour
+# to hour (`failing_since`) and nothing is lost. A page that answers but is not a
+# service-updates page (maintenance, a redesign) counts as unread, and after
+# three hours unread an issue is opened (scripts/notify_warnings.py).
 
 on:
   schedule:
@@ -17,6 +20,11 @@ on:
 
 permissions:
   contents: write
+  # To tell the maintainer when a source stays unreadable (scripts/notify_warnings.py).
+  issues: write
+
+env:
+  NOTICES: ${{ github.workspace }}/notices.tsv
 
 concurrency:
   group: collect-notices
@@ -46,10 +54,11 @@ jobs:
 
       - name: Collect
         run: |
-          python -u scripts/collect_notices.py --out notices.json \
+          python -u scripts/collect_notices.py --out notices.json --warnings "$NOTICES" \
             $( [ -f previous-notices.json ] && echo --previous previous-notices.json )
 
       - name: Publish
+        if: ${{ !cancelled() && hashFiles('notices.json') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -60,3 +69,12 @@ jobs:
               --title "Operator notices (hourly)" \
               --notes "Facts and links from the operators' service-updates pages, rewritten hourly by .github/workflows/collect-notices.yml. Not a release of the site."
           fi
+
+      - name: Tell the maintainer about an unreadable source
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f "$NOTICES" ] || exit 0
+          python scripts/notify_warnings.py --notices "$NOTICES" --day "$(date -u +%Y-%m-%d)" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

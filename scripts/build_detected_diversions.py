@@ -41,11 +41,15 @@ USUAL_JOURNEYS = 20
 RECENT_SHARE = 0.15
 RECENT_JOURNEYS = 6
 RECENT_DAYS = 2
+# Days a detection is held open with no evidence either way (its operator's
+# buses not recorded at its stops), before it is let go.
+HOLD_DAYS = 7
 METHOD = ("For each operator, route, direction and stop, the share of the day's journeys seen at the stop in their "
           f"recorded positions. A stop where at least {round(USUAL_SHARE * 100)}% of {USUAL_JOURNEYS} or more journeys "
           f"were seen on the window's days before the low run began, and at most {round(RECENT_SHARE * 100)}% of "
           f"{RECENT_JOURNEYS} or more on each of the last {RECENT_DAYS} days, is a candidate; neighbouring candidates "
-          "make one stretch.")
+          "make one stretch. A detection not found again is carried while its stops are still missed, held while "
+          "there is no evidence either way (up to a week), and ended only once buses are seen passing again.")
 CAVEATS = [
     "Detected from the buses' own positions, not confirmed by the operator.",
     "Positions are recorded once a minute, so a stop passed quickly can be missed on an ordinary day; each stop is "
@@ -84,10 +88,15 @@ def detect(rows):
             shares.append((seen, total))
         else:
             # When it began: walking back, the first day that was already low.
+            # A day with too few journeys recorded says nothing either way and
+            # is stepped over: stopping at it put the diverted days before it
+            # into the baseline (Codex review, 28 November 2026).
             first = recent[0]
             for day in reversed(earlier):
                 seen, total = d["days"].get(day, [0, 0])
-                if total >= RECENT_JOURNEYS and seen / total <= RECENT_SHARE:
+                if total < RECENT_JOURNEYS:
+                    continue
+                if seen / total <= RECENT_SHARE:
                     first = day
                 else:
                     break
@@ -142,15 +151,79 @@ def _stretch(route, keys, stats, flagged, last_day):
     }
 
 
-def notice_lines(found, previous_ids):
+def evidence(rows, det, day) -> str:
+    """What `day` says of an earlier detection: "recovered", "still" or
+    "unknown". Judged at the stretch's stops, on its own operator, route and
+    direction: at least half its stops with RECENT_JOURNEYS or more journeys,
+    and all of those seen on more than RECENT_SHARE of them (recovered) or on
+    no more (still). Anything less is unknown, and closes nothing: a night
+    with only another operator's buses closed a Stagecoach issue (Codex
+    review, 28 November 2026)."""
+    stops = {s["atco"] for s in det.get("stops") or []}
+    ident = (det.get("operator", ""), det.get("service", ""), det.get("direction") or "")
+    per = {}
+    for r in rows:
+        if r.get("day") != day or r.get("atco") not in stops:
+            continue
+        if (r.get("operator", ""), r.get("service", ""), r.get("direction") or "") != ident:
+            continue
+        x = per.setdefault(r["atco"], [0, 0])
+        x[0] += _seen(r)
+        x[1] += 1
+    judged = [seen / total for seen, total in per.values() if total >= RECENT_JOURNEYS]
+    if not stops or len(judged) * 2 < len(stops):
+        return "unknown"
+    if all(v > RECENT_SHARE for v in judged):
+        return "recovered"
+    if all(v <= RECENT_SHARE for v in judged):
+        return "still"
+    return "unknown"
+
+
+def reconcile(found, previous, rows):
+    """(Tonight's detections, the ids held open, whether to sweep.)
+
+    Each of the previous build's detections not found tonight is judged on
+    the window's newest day. Recovered, it goes, and its issue closes. Still
+    low, it is carried: a diversion longer than the window has no baseline
+    left in it, but the buses still miss the stops. Unknown, it is kept as it
+    was and its issue held open, for up to HOLD_DAYS past its last sighting.
+    The sweep of other open issues runs only on a night with nothing unknown.
+    """
+    days = sorted({r["day"] for r in rows if r.get("day")})
+    if not days:
+        return list(found), {d["id"] for d in previous}, False
+    newest = days[-1]
+    out = list(found)
+    current = {d["id"] for d in found}
+    held = set()
+    for det in previous:
+        if det.get("id") in current:
+            continue
+        state = evidence(rows, det, newest)
+        if state == "still":
+            out.append({**det, "last_seen": newest, "carried": True})
+        elif state == "unknown":
+            last = det.get("last_seen") or det.get("first_seen") or newest
+            if (datetime.fromisoformat(newest) - datetime.fromisoformat(last)).days <= HOLD_DAYS:
+                out.append({**det, "evidence": "none on the newest day"})
+                held.add(det["id"])
+    return out, held, not held
+
+
+def notice_lines(found, previous_ids, held=frozenset(), sweep=True):
     """Lines for notify_warnings.py: a warning per detection (the same key each
     night, so its issue is kept up to date, not opened again), and a clear for
-    each of last night's that has gone, so its issue closes itself. The sweep
-    line clears any other open one tonight did not find: "last night's" is
-    the previous published build, which after a catch-up is not last night."""
-    current = {d["id"] for d in found}
-    lines = [f"detected-diversion:{i}\tclear\n" for i in sorted(set(previous_ids) - current)]
-    lines.append("detected-diversion:*\tsweep\n")
+    each of last night's that has gone, so its issue closes itself. One held
+    for want of evidence is neither (`hold`). The sweep line clears any other
+    open one tonight did not find: "last night's" is the previous published
+    build, which after a catch-up is not last night."""
+    current = {d["id"] for d in found} - set(held)
+    lines = [f"detected-diversion:{i}\tclear\n" for i in sorted(set(previous_ids) - current - set(held))]
+    lines += [f"detected-diversion:{i}\thold\n" for i in sorted(held)]
+    if sweep:
+        lines.append("detected-diversion:*\tsweep\n")
+    found = [d for d in found if d["id"] not in held]
     for d in found:
         names = ", ".join(s["name"] for s in d["stops"][:4]) + ("…" if len(d["stops"]) > 4 else "")
         lines.append(f"detected-diversion:{d['id']}\twarn\tThe {d['service']} ({d['operator']}, "
@@ -160,19 +233,23 @@ def notice_lines(found, previous_ids):
     return lines
 
 
-def previous_ids(index_path: str, base: str) -> set:
+def previous_detections(index_path: str, base: str) -> list:
     """Last night's detections, from the published build the previous index
     names. Best effort: without them nothing is cleared tonight, only later."""
     try:
         index = json.loads(Path(index_path).read_text(encoding="utf-8"))
         art = (index.get("artifacts") or {}).get("detected-diversions.json")
         if not art:
-            return set()
+            return []
         from published_fetch import read_published
         doc = json.loads(read_published(f"{base}/{art['file']}").decode("utf-8"))
-        return {d["id"] for d in doc.get("detections", [])}
+        return [d for d in doc.get("detections", []) if d.get("id")]
     except Exception:                                   # noqa: BLE001
-        return set()
+        return []
+
+
+def previous_ids(index_path: str, base: str) -> set:
+    return {d["id"] for d in previous_detections(index_path, base)}
 
 
 def main() -> int:
@@ -186,14 +263,15 @@ def main() -> int:
     from query_reliability import load_observations
     rows, _meta = load_observations(args.observations)
     found, days = detect(rows)
+    before = previous_detections(args.previous_index, args.published) if args.previous_index else []
+    found, held, sweep = reconcile(found, before, rows)
     doc = {"as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "window": {"from": days[0] if days else None, "to": days[-1] if days else None, "days": len(days)},
            "method": METHOD, "caveats": CAVEATS, "detections": found}
     Path(args.out).write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     if args.notices:
-        before = previous_ids(args.previous_index, args.published) if args.previous_index else set()
         with open(args.notices, "a", encoding="utf-8") as fh:
-            fh.writelines(notice_lines(found, before))
+            fh.writelines(notice_lines(found, {d["id"] for d in before}, held, sweep))
     print(f"Wrote {args.out}: {len(found)} detected stretch{'es' if len(found) != 1 else ''} over {len(days)} days")
     return 0
 

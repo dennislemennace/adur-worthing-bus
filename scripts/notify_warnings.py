@@ -65,9 +65,17 @@ TITLES = {
     "coach-names": "A coach destination has no passenger name yet",
     "timetable-cover": "No timetable could measure a day",
     "detected-diversion": "Buses have stopped passing some stops ({arg})",
+    "notices-collect": "{arg}'s service updates could not be read",
 }
 
 ADVICE = {
+    "notices-collect": (
+        "The hourly collector (`scripts/collect_notices.py`, `.github/workflows/collect-notices.yml`) got "
+        "the operator's service-updates page but could not read it as one: no notices in the layout it "
+        "knows, and no \"no service updates\" either, for three hours or more. The last notices stay on the "
+        "site, marked stale. Open the page: if it is down for maintenance, nothing needs doing and this "
+        "closes once it is read again. If its layout has changed, update `_GoAheadPage` and the fixture "
+        "in tests/fixtures/notices/, or add its own empty-page wording to `EMPTY_STATE`."),
     "timetable-cover": (
         "No timetable build describes every local route on the day, so the night stopped rather than publish "
         "a day of false zeroes. The run log's \"Fetch a timetable that covers the day\" step names the routes "
@@ -125,6 +133,10 @@ ADVICE = {
 }
 
 
+# A key mentioned with no evidence either way: nothing is done to its issue.
+HOLD = object()
+
+
 def read_notices(text):
     """`{key: message or None}`: None means checked and clear. A key that both
     warned and cleared in one run warned."""
@@ -141,6 +153,10 @@ def read_notices(text):
             out[key] = (parts[2] if len(parts) > 2 else "").strip() or key
         elif status == "clear":
             out.setdefault(key, None)
+        elif status == "hold":
+            # Checked, but no evidence either way tonight: leave its issue as
+            # it is, and out of any sweep.
+            out.setdefault(key, HOLD)
     return out
 
 
@@ -190,6 +206,7 @@ def plan(notices, issues, day, run_url="", owner=""):
             if key.startswith(prefix) and key not in notices:
                 notices[key] = None
     actions = []
+    notices = {k: v for k, v in notices.items() if v is not HOLD}
     for key, message in sorted(notices.items()):
         issue, seen = latest.get(key, (None, None))
         is_open = issue is not None and issue.get("state") == "open"

@@ -126,3 +126,60 @@ def test_a_long_diversion_is_still_found_after_three_weeks():
     assert len(found) == 1, "a 20-day diversion was forgotten"
     assert found[0]["first_seen"] == days[-20]
     assert found[0]["usual_share"] >= 0.85, "the baseline still holds the diverted days"
+
+
+# ── Codex review, 28 November 2026 ─────────────────────────────────────────
+
+def _issue_run(found_now, previous, rows_now, day, issues):
+    import notify_warnings as nw
+    out, held, sweep = bdd.reconcile(found_now, previous, rows_now)
+    notices = nw.read_notices("".join(bdd.notice_lines(out, {d["id"] for d in previous}, held, sweep)))
+    return nw.plan(notices, issues, day), out
+
+
+def test_a_night_with_no_evidence_for_the_operator_does_not_close_its_issue():
+    import notify_warnings as nw
+    found, _ = bdd.detect(rows({"2026-11-02": 0.0, "2026-11-03": 0.0}))
+    key = f"detected-diversion:{found[0]['id']}"
+    issues = [{"number": 31, "state": "open", "state_reason": None,
+               "body": nw.body_for(key, "m", "2026-11-03", "", "")}]
+    # The next night's newest day has only another operator's buses.
+    other = [{**r, "day": "2026-11-04", "operator": "BHBC", "service": "1"} for r in rows({}, days=["2026-11-04"])]
+    window = rows({"2026-11-02": 0.0, "2026-11-03": 0.0}) + other
+    actions, out = _issue_run(bdd.detect(window)[0], found, window, "2026-11-04", issues)
+    assert actions == [], f"no evidence closed the issue: {actions}"
+    assert [d["id"] for d in out] == [found[0]["id"]], "the site forgot the detection overnight"
+
+
+def test_buses_seen_passing_again_close_it():
+    import notify_warnings as nw
+    found, _ = bdd.detect(rows({"2026-11-02": 0.0, "2026-11-03": 0.0}))
+    key = f"detected-diversion:{found[0]['id']}"
+    issues = [{"number": 31, "state": "open", "state_reason": None,
+               "body": nw.body_for(key, "m", "2026-11-03", "", "")}]
+    days = DAYS + ["2026-11-04"]
+    window = rows({"2026-11-02": 0.0, "2026-11-03": 0.0}, days=days)      # the 4th back to 90%
+    actions, out = _issue_run(bdd.detect(window)[0], found, window, "2026-11-04", issues)
+    assert [a[:2] for a in actions] == [("close", 31)] and out == []
+
+
+def test_a_long_diversion_outliving_the_window_is_carried_while_buses_still_miss_the_stops():
+    found, _ = bdd.detect(rows({"2026-11-02": 0.0, "2026-11-03": 0.0}))
+    later = [(date_(2026, 11, 4) + td(days=i)).isoformat() for i in range(5)]
+    window = rows({d: 0.0 for d in later}, days=later)                    # no day before the run left
+    assert bdd.detect(window)[0] == [], "the window no longer holds a baseline"
+    out, held, _sweep = bdd.reconcile([], found, window)
+    assert [d["id"] for d in out] == [found[0]["id"]] and out[0]["last_seen"] == later[-1]
+    assert not held
+
+
+def test_a_missing_day_inside_a_long_diversion_keeps_its_start_and_baseline():
+    days = [(date_(2026, 10, 1) + td(days=i)).isoformat() for i in range(35)]
+    window = [r for r in rows({d: 0.0 for d in days[-20:]}, days=days)
+              if not (r["day"] == days[-10] and r["atco"] in ("S1", "S2"))]
+    found, _ = bdd.detect(window)
+    assert len(found) == 1, "one day with no rows at the stops undid a 20-day detection"
+    assert found[0]["first_seen"] == days[-20] and found[0]["usual_share"] >= 0.85
+
+
+from datetime import date as date_, timedelta as td  # noqa: E402

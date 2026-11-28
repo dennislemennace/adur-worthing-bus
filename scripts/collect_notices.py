@@ -38,6 +38,20 @@ SOURCES = [
      "url": "https://www.metrobus.co.uk/service-updates", "layout": "go-ahead"},
 ]
 
+# A page counts as read only if it is recognisably a service-updates page:
+# notices in the layout, or the page saying it has none. Anything else (a
+# maintenance page, a challenge, a redesign) returned with HTTP 200 parsed as
+# no notices and deleted them (Codex review, 28 November 2026).
+EMPTY_STATE = re.compile(r"\bno (?:current |active |planned )?(?:service updates|disruptions|travel updates)\b", re.I)
+# Hours a source may go unread before an issue is opened: one bad hour is
+# not worth a notification.
+WARN_AFTER = timedelta(hours=3)
+
+
+class PageNotRecognised(ValueError):
+    """The page came back, but not as a service-updates page."""
+
+
 MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
@@ -114,6 +128,8 @@ class _GoAheadPage(HTMLParser):
 def parse_go_ahead(html: str) -> list:
     page = _GoAheadPage()
     page.feed(html)
+    if not page.items and not EMPTY_STATE.search(re.sub(r"<[^>]+>", " ", html)):
+        raise PageNotRecognised("no notices in the expected layout, and no 'no service updates' either")
     return page.items
 
 
@@ -129,11 +145,14 @@ def _day(token: str, today: date):
     year = int(m.group(3)) if m.group(3) else today.year
     try:
         d = date(year, MONTHS[m.group(2)], int(m.group(1)))
+        # "5th Jan" written in December is next year's; "28th Dec" written on
+        # 2 January is last year's.
+        if not m.group(3) and d < today - timedelta(days=180):
+            d = date(year + 1, d.month, d.day)
+        elif not m.group(3) and d > today + timedelta(days=180):
+            d = date(year - 1, d.month, d.day)
     except ValueError:
         return None
-    # "5th Jan" written in December is next year's.
-    if not m.group(3) and d < today - timedelta(days=180):
-        d = date(year + 1, d.month, d.day)
     return d
 
 
@@ -160,6 +179,18 @@ def window(when_text: str, today: date) -> dict:
         m = re.fullmatch(r"\s*(\d{1,2}):(\d{2})\s*", parts[1])
         if end is None and m and start:
             end = datetime.fromisoformat(start).replace(hour=int(m.group(1)), minute=int(m.group(2))).isoformat()
+    if start and end and datetime.fromisoformat(end) < datetime.fromisoformat(start):
+        # Read as a range: an end with no year written runs into the next
+        # year ("28th Dec - 5th Jan"). Still backwards, it is misread: neither
+        # end is believed, and the notice keeps its own words in `when_text`.
+        e = datetime.fromisoformat(end)
+        if not re.search(r"\d{4}", parts[1]):
+            try:
+                end = e.replace(year=e.year + 1).isoformat()
+            except ValueError:
+                end = None
+        if end is None or datetime.fromisoformat(end) < datetime.fromisoformat(start):
+            return {"from": None, "to": None}
     return {"from": start, "to": end}
 
 
@@ -189,17 +220,46 @@ def merge(previous: dict, collected: list, now: datetime, failed: set) -> dict:
     out = []
     for n in collected:
         old = before.get(n["id"], {})
+        # The same words as last time keep the dates first read from them:
+        # "Today 18:00" read again tomorrow would move the start a day.
+        if old and old.get("when_text") == n["when_text"]:
+            n = {**n, "from": old.get("from"), "to": old.get("to")}
         out.append({**n, "first_seen": old.get("first_seen", stamp), "last_seen": stamp})
     for n in previous.get("notices") or []:
         if n.get("source") in failed:
             out.append({**n, "stale": True})
+    was = {s.get("id"): s for s in previous.get("sources") or []}
+
+    def since(sid):
+        # When this run of failures began, carried from hour to hour.
+        return (was.get(sid) or {}).get("failing_since") or stamp
     return {"schema_version": SCHEMA_VERSION, "as_of": stamp,
-            "sources": [{"id": s["id"], "publisher": s["publisher"], "url": s["url"],
-                         "read": s["id"] not in failed} for s in SOURCES],
+            "sources": [{"id": s["id"], "noc": s["noc"], "publisher": s["publisher"], "url": s["url"],
+                         "read": s["id"] not in failed,
+                         **({"failing_since": since(s["id"])} if s["id"] in failed else {})}
+                        for s in SOURCES],
             "method": ("Each operator's service-updates page, read hourly. Kept: each notice's title, the "
                        "routes and stops it names, the window it states and a link to it. The notice's own "
                        "words stay on the operator's page, whose terms do not allow copying them."),
             "notices": out}
+
+
+def warning_lines(doc: dict, now: datetime, why: dict) -> str:
+    """notify_warnings.py lines: `notices-collect:<noc>` warns once a source
+    has gone WARN_AFTER unread, and clears when it is read again."""
+    out = []
+    for s in doc.get("sources") or []:
+        key = f"notices-collect:{s['noc'].lower()}"
+        if s.get("read"):
+            out.append(f"{key}\tclear\n")
+            continue
+        began = datetime.fromisoformat(s["failing_since"])
+        if now - began >= WARN_AFTER:
+            hours = int((now - began).total_seconds() // 3600)
+            out.append(f"{key}\twarn\t{s['publisher']}'s service-updates page has not been readable for "
+                       f"{hours} hours ({why.get(s['id'], 'unknown error')}). Its last notices are still "
+                       "shown, marked stale.\n")
+    return "".join(out)
 
 
 def fetch(url: str, opener=urllib.request.urlopen) -> str:
@@ -212,21 +272,26 @@ def main(argv=None, opener=urllib.request.urlopen, now=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--previous", help="the last published notices.json, to keep first-seen times")
+    ap.add_argument("--warnings", help="append notify_warnings.py lines here: a source unread for three hours")
     args = ap.parse_args(argv)
     now = now or datetime.now(timezone.utc)
     try:
         previous = json.loads(Path(args.previous).read_text(encoding="utf-8")) if args.previous else {}
     except (OSError, ValueError):
         previous = {}
-    collected, failed = [], set()
+    collected, failed, why = [], set(), {}
     for source in SOURCES:
         try:
             collected += notices_from(source, fetch(source["url"], opener), now)
         except Exception as exc:                          # noqa: BLE001 — one source down is not all
             print(f"::warning::{source['publisher']} notices unavailable: {exc!r}")
             failed.add(source["id"])
+            why[source["id"]] = repr(exc)[:200]
     doc = merge(previous, collected, now, failed)
     Path(args.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    if args.warnings:
+        with open(args.warnings, "a", encoding="utf-8") as fh:
+            fh.write(warning_lines(doc, now, why))
     print(f"{len(doc['notices'])} notices from {len(SOURCES) - len(failed)} of {len(SOURCES)} sources")
     return 0 if len(failed) < len(SOURCES) else 1
 
