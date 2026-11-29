@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a4b82" />
+  <title>Accessibility | Worthing Brighton Bus</title>
+  <meta name="description" content="How accessible Worthing Brighton Bus is: what has been checked, what is known not to work yet, and how to report a problem." />
+  <link rel="canonical" href="https://worthingbrightonbus.co.uk/accessibility.html" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <style>
+    /* Self-contained like about.html and terms.html. */
+    :root { color-scheme: light dark; --ink: #12202f; --muted: #3d4a57; --bg: #fbfaf7; --rule: #d8d3c8; --link: #1a4b82; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #e8eef5; --muted: #b9c4d0; --bg: #090e1a; --rule: #263349; --link: #7fb3e8; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+           font: 16px/1.65 Outfit, system-ui, -apple-system, sans-serif; }
+    .wrap { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1, h2 { font-family: Fraunces, Georgia, serif; line-height: 1.2; }
+    h1 { font-size: 1.9rem; margin: 0 0 .25rem; }
+    h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem; }
+    .lede { font-size: 1.05rem; margin-top: 0; }
+    .updated { color: var(--muted); font-size: .9rem; }
+    a { color: var(--link); }
+    a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+    .back { display: inline-block; margin-bottom: 1.5rem; font-weight: 600; min-height: 44px; padding: .6rem 0; }
+    li { margin: .35rem 0; }
+    footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .9rem; }
+    footer a { display: inline-block; min-height: 44px; padding: .6rem 0; }
+  </style>
+  <script src="analytics-page.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← Back to the map</a>
+
+  <h1>Accessibility</h1>
+  <p class="lede">
+    Worthing Brighton Bus should work for everyone who uses the buses. This page says
+    what has been checked, what is known not to work yet, and how to tell us when
+    something gets in your way.
+  </p>
+  <p class="updated">Updated 29 November 2026.</p>
+
+  <h2>What the site aims for</h2>
+  <p>
+    The aim is WCAG 2.2 at level AA, with larger targets and stronger contrast where
+    the design allows. In the site's <a href="./#accessibility">accessibility settings</a>
+    you can make text larger, up to 140%, turn on a colour-blind-safe palette, and
+    switch dark mode on or off. The site also follows your device's own settings for
+    dark mode and for reducing motion.
+  </p>
+
+  <h2>How it is checked</h2>
+  <p>
+    Before each change to how the site looks, an automated check opens it in a real
+    browser at five screen sizes, from a small phone 320 pixels wide to a desktop, in
+    light and dark mode. It checks that:
+  </p>
+  <ul>
+    <li>text has enough contrast for WCAG 2.2 AA (4.5 to 1, or 3 to 1 for large text),
+      in both themes and with the colour-blind-safe palette;</li>
+    <li>buttons, fields and tabs are at least 44 pixels, and rows of short route
+      buttons at least 24;</li>
+    <li>tabs and dialogs can be used from the keyboard;</li>
+    <li>every page still fits, and every control can still be reached, at the largest
+      text setting;</li>
+    <li>nothing runs off the side of the screen.</li>
+  </ul>
+  <p>
+    These checks find a lot, but they are not the same as a person using the site
+    with a screen reader or a switch. That has not been done yet.
+  </p>
+
+  <h2>What is known not to work yet</h2>
+  <ul>
+    <li>The map needs a pointer. You cannot move around it, or pick a bus or a stop on
+      it, from the keyboard alone. Search for a stop or a station instead: it does the
+      same job.</li>
+    <li>Some of what the map draws has no text version yet: route lines, the delay map
+      and the shading of council wards.</li>
+    <li>The site has not been tested with VoiceOver or TalkBack, or by disabled people
+      using it for real journeys. Both are planned for early 2027.</li>
+    <li>Browser zoom to 200% and 400% has not been checked. Only the site's own text
+      setting, up to 140%, has.</li>
+    <li>Forms that send something to us use a Cloudflare check against spam
+      (Turnstile). It usually asks nothing of you. If it gives you a challenge you
+      cannot complete, email us instead.</li>
+  </ul>
+
+  <h2>Tell us about a problem</h2>
+  <p>
+    If something is hard or impossible to use, that is a fault in the site, not in
+    you. Email <a href="mailto:privacy@worthingbrightonbus.co.uk">privacy@worthingbrightonbus.co.uk</a>
+    and say what you were trying to do and on which page. If you are happy to, say
+    which device, browser or assistive technology you use: it helps find the fault.
+    Every message is read by a person, and you should get a reply within a few days.
+    How corrections are made is on the <a href="about.html">About and corrections</a>
+    page.
+  </p>
+
+  <footer>
+    <a href="contact.html">Contact</a> ·
+    <a href="about.html">About and corrections</a> ·
+    <a href="privacy.html">Privacy</a> ·
+    <a href="terms.html">Terms</a> ·
+    <a href="./">Back to the map</a>
+  </footer>
+</div>
+</body>
+</html>

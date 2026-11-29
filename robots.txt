@@ -1,0 +1,5 @@
+# Worthing Brighton Bus. Every page may be indexed.
+User-agent: *
+Allow: /
+
+Sitemap: https://worthingbrightonbus.co.uk/sitemap.xml

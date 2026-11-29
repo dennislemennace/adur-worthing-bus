@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages a visitor can land on. Views inside the map page (#view=...) are
+     one address to a search engine, so they are not listed separately. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://worthingbrightonbus.co.uk/</loc></url>
+  <url><loc>https://worthingbrightonbus.co.uk/about.html</loc></url>
+  <url><loc>https://worthingbrightonbus.co.uk/accessibility.html</loc></url>
+  <url><loc>https://worthingbrightonbus.co.uk/contact.html</loc></url>
+  <url><loc>https://worthingbrightonbus.co.uk/figures.html</loc></url>
+  <url><loc>https://worthingbrightonbus.co.uk/health.html</loc></url>
+  <url><loc>https://worthingbrightonbus.co.uk/privacy.html</loc></url>
+  <url><loc>https://worthingbrightonbus.co.uk/terms.html</loc></url>
+  <url><loc>https://worthingbrightonbus.co.uk/tour.html</loc></url>
+</urlset>
