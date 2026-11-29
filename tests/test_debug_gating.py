@@ -31,9 +31,21 @@ SITE_ORIGIN = "https://worthingbrightonbus.co.uk"
 LEGACY_ORIGIN = "https://dennislemennace.github.io"
 
 
+def all_routes(routes):
+    """Every route, including an included router's. FastAPI up to 0.11x copies
+    them onto the app; newer versions keep an included router as one entry
+    (`original_router`), so a flat walk found no debug routes at all."""
+    for route in routes:
+        inner = getattr(route, "original_router", None)
+        if inner is not None:
+            yield from all_routes(inner.routes)
+        else:
+            yield route
+
+
 def debug_paths(app):
     return sorted(
-        r.path for r in app.routes if getattr(r, "path", "").startswith("/api/debug")
+        r.path for r in all_routes(app.routes) if getattr(r, "path", "").startswith("/api/debug")
     )
 
 
@@ -55,7 +67,7 @@ def test_every_debug_route_is_gated():
     assert paths, "expected /api/debug routes to exist"
 
     ungated = []
-    for route in main.app.routes:
+    for route in all_routes(main.app.routes):
         if not getattr(route, "path", "").startswith("/api/debug"):
             continue
         calls = [d.call for d in route.dependant.dependencies]
