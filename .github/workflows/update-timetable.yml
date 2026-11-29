@@ -261,6 +261,13 @@ jobs:
             printf 'coach-names\twarn\tA coach destination in the %s timetable has no name in data/place_names.json; see the log of this run.\n' "$(date -u +%Y-%m-%d)" >> "$NOTICES"
           fi
 
+      # Fares, zones and councillors change without telling us: one issue per
+      # kind of hand-kept data past its check limit, closed once it is
+      # re-checked (scripts/check_freshness.py). Never fails the run.
+      - name: Check how long the hand-kept data has gone unchecked
+        if: always()
+        run: python scripts/check_freshness.py --notices "$NOTICES" || true
+
       # Dated releases are evidence inputs. Do not prune a timetable that an
       # immutable observation build may reference. Each reliability archive
       # also retains its exact input timetable and full hash.

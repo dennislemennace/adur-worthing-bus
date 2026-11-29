@@ -66,9 +66,16 @@ TITLES = {
     "timetable-cover": "No timetable could measure a day",
     "detected-diversion": "Buses have stopped passing some stops ({arg})",
     "notices-collect": "{arg}'s service updates could not be read",
+    "stale-data": "Hand-kept data is due a check ({arg})",
 }
 
 ADVICE = {
+    "stale-data": (
+        "A curated file has gone longer than its limit since someone checked it against its source "
+        "(`scripts/check_freshness.py` lists the limits: a month for fares and zones, three for "
+        "councillors, a week for a disruption in force). Open each entry's `source_url`, correct what has "
+        "changed and set its `checked_on` to the day you checked. This closes after the next weekly run "
+        "finds it within its limit. Run `python scripts/check_freshness.py` to see every file's age."),
     "notices-collect": (
         "The hourly collector (`scripts/collect_notices.py`, `.github/workflows/collect-notices.yml`) got "
         "the operator's service-updates page but could not read it as one: no notices in the layout it "
