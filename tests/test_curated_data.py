@@ -632,13 +632,21 @@ def test_journey_presets_schema():
             f"journey_presets.json: '{pid}' starts and ends at the same stop")
 
 
-@pytest.mark.skipif(not (ROOT / "data" / "timetable.sqlite").exists(),
-                    reason="data/timetable.sqlite is a build artefact and isn't present")
+def _known_stop_ids():
+    """The stops the timetable knows: from the database when it is here, else
+    from data/stops.json, which the weekly rebuild writes from that database.
+    So the check runs in CI too, instead of skipping there (audit problem 8)."""
+    db = ROOT / "data" / "timetable.sqlite"
+    if db.exists():
+        import sqlite3
+        con = sqlite3.connect(db)
+        return {row[0] for row in con.execute("SELECT stop_id FROM stops")}
+    return {s["atco_code"] for s in _load("stops.json")["stops"]}
+
+
 def test_journey_preset_stops_exist():
     """Every preset points at a stop the timetable actually knows about."""
-    import sqlite3
-    con = sqlite3.connect(ROOT / "data" / "timetable.sqlite")
-    known = {row[0] for row in con.execute("SELECT stop_id FROM stops")}
+    known = _known_stop_ids()
     for p in _load("journey_presets.json")["presets"]:
         for end in ("from", "to"):
             assert p[end] in known, (
@@ -684,13 +692,9 @@ def test_journey_time_presets_schema():
         assert 1 <= n <= 8, f"journey_time_presets.json: area '{a}' has {n} presets"
 
 
-@pytest.mark.skipif(not (ROOT / "data" / "timetable.sqlite").exists(),
-                    reason="data/timetable.sqlite is a build artefact and isn't present")
 def test_journey_time_preset_stops_exist():
     """Every journey-time preset points at a stop the timetable knows about."""
-    import sqlite3
-    con = sqlite3.connect(ROOT / "data" / "timetable.sqlite")
-    known = {row[0] for row in con.execute("SELECT stop_id FROM stops")}
+    known = _known_stop_ids()
     for p in _load("journey_time_presets.json")["presets"]:
         for end in ("from", "to"):
             assert p[end] in known, (
