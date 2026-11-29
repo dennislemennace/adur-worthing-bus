@@ -183,3 +183,58 @@ def test_the_first_bus_of_the_next_morning_is_not_the_last_bus_of_the_night(tt):
     nobody's way home from an evening out: the night ends at NIGHT_ENDS_SECS."""
     mon = last(tt)["days"]["monday"]["day_bus"]
     assert mon["depart"] == "23:50", f"the next morning's first bus was offered as the last one home: {mon}"
+
+
+# ── From a place the reader chooses (29 November 2026 feedback) ────────────
+# "The last bus home to (this stop) from (changeable location). I like the
+# presets + near me idea but make it compact and sleek." Presets for the
+# coast's centres, and "Near me", sent as the nearest stop, never a position.
+
+def test_a_preset_place_is_where_the_journey_home_starts(tt):
+    r = tt.last_bus_from_hub("4400LA01", from_day=WEEK_OF, hub="shoreham")
+    mon = r["days"]["monday"]["day_bus"]
+    assert r["inside_hub"] is False
+    assert mon["depart"] == "00:25" and mon["after_midnight"] and mon["from"] == "Shoreham High Street", mon
+
+
+def test_a_stop_in_the_chosen_place_is_not_asked(tt):
+    assert tt.last_bus_from_hub("4400SH01", from_day=WEEK_OF, hub="shoreham")["inside_hub"] is True
+
+
+def test_near_me_is_the_stops_around_the_nearest_one(tt):
+    near = tt.last_bus_from_hub("4400LA01", from_day=WEEK_OF, hub="stop:4400SH01")
+    assert near["days"] == tt.last_bus_from_hub("4400LA01", from_day=WEEK_OF, hub="shoreham")["days"]
+
+
+def test_only_known_places_are_asked(tt):
+    assert tt.hub_known("hove") and tt.hub_known("brighton") and tt.hub_known("stop:4400SH01")
+    assert not tt.hub_known("atlantis") and not tt.hub_known("stop:NOSUCH") and not tt.hub_known("")
+
+
+def test_the_client_offers_exactly_the_places_the_api_knows():
+    import re
+    app = (ROOT / "app.js").read_text(encoding="utf-8")
+    block = re.search(r"const LAST_BUS_PLACES = \[(.*?)\];", app, re.S)
+    assert block, "app.js has no LAST_BUS_PLACES"
+    keys = re.findall(r'\["([a-z]+)", "[^"]+"\]', block.group(1))
+    assert keys and set(keys) == set(Timetable.HUB_LABELS), (keys, sorted(Timetable.HUB_LABELS))
+
+
+def test_the_endpoint_names_the_place_and_refuses_an_unknown_one(tt, monkeypatch):
+    import asyncio
+    import api.main as main
+    from fastapi import HTTPException
+
+    async def get():
+        return tt
+    monkeypatch.setattr(main, "_get_timetable", get)
+    monkeypatch.setattr(main, "cache_get", lambda k: None)
+    monkeypatch.setattr(main, "cache_set", lambda *_a: None)
+    out = asyncio.run(main.get_last_bus_home(stopId="4400LA01", from_="shoreham"))
+    assert out["from"] == {"key": "shoreham", "label": "Shoreham"} and "Shoreham" in out["method"]
+    assert out["days"]["monday"]["day_bus"]["depart"] == "00:25"
+    near = asyncio.run(main.get_last_bus_home(stopId="4400LA01", from_="stop:4400SH01"))
+    assert near["from"]["label"] == "Shoreham High Street" and "300 m" in near["method"]
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(main.get_last_bus_home(stopId="4400LA01", from_="atlantis"))
+    assert e.value.status_code == 400

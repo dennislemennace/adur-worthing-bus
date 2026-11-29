@@ -76,6 +76,9 @@
       email app. This site never sees it.</li>
     <li>"Stops near me" asks your browser for your location once, finds the
       nearest stops on your device, and never sends your location anywhere.</li>
+    <li>"Near me" in a stop's "Last bus home from" asks your browser for your location once, finds the
+      nearest stop on your device, and sends only that stop's code to look up the last buses from around
+      it. Your position itself is never sent.</li>
     <li>Discover's "From where I am" asks your browser for your location once, finds the nearest stops on
       your device, and sends only those stops' codes to work out where a bus goes from them. Your position
       itself is never sent.</li>
@@ -210,6 +213,7 @@
         <tr><td><code>favourite-stop</code></td><td>The one stop an earlier version let you star; it moves into your saved stops the next time you visit</td></tr>
         <tr><td><code>stop-access-layer</code></td><td>That you left the map's Stop access colours on</td></tr>
         <tr><td><code>walk-limit</code></td><td>How far you would walk for a faster bus (preview only): this stop, about 200 m or about 5 minutes on foot</td></tr>
+        <tr><td><code>last-bus-from</code></td><td>The town you last chose for "Last bus home from" on a stop, such as Brighton or Shoreham. Never "Near me", and never your position.</td></tr>
         <tr><td><code>show-my-location</code></td><td>That you left "Show my location" on, so the dot comes back when your browser already allows it. Never your position.</td></tr>
       </tbody>
     </table>

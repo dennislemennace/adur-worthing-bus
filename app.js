@@ -597,6 +597,11 @@ document.addEventListener("DOMContentLoaded", init);
 
 async function init() {
   loadAnalytics();
+  // "Last bus home from [place]", wherever it is drawn (lastBusesHomeHtml).
+  document.addEventListener("change", (e) => {
+    const select = e.target.closest && e.target.closest("[data-lastbus-from]");
+    if (select) onLastBusFrom(select);
+  });
   // A view can be built and reachable without being offered to everyone.
   if (!CONFIG.JOURNEY_TIMES_PUBLIC && !previewEnabled()) {
     document.querySelector('[data-mode="journeytimes"]')?.remove();
@@ -8527,7 +8532,7 @@ async function renderHomeSheet() {
       const span = await apiFetchMemo(`/api/stop-span?stopId=${encodeURIComponent(saved[0].atco)}${
         pos ? `&lat=${pos.lat}&lon=${pos.lon}` : ""}`);
       const box = document.getElementById("home-lastbus");
-      if (seq === state._homeSeq && box) box.innerHTML = lastBusesHomeHtml(span);
+      if (seq === state._homeSeq && box) { box.innerHTML = lastBusesHomeHtml(span); hydrateLastBus(box); }
     } catch { /* the stops stand without it */ }
   }
 }
@@ -8770,9 +8775,9 @@ function lastBusHomeHtml(info, place = "Brighton") {
       </tr>`;
   }).join("");
   return `
-    <div class="stop-lastbus" title="${escapeAttr(info.method || "")}">
+    <div class="lastbus-table" title="${escapeAttr(info.method || "")}">
       <table class="stop-lastbus-table">
-        <caption class="stop-lastbus-title">Last bus home from ${escapeHtml(place)}</caption>
+        <caption class="visually-hidden">Last bus home from ${escapeHtml(place)}</caption>
         <thead><tr><th scope="col">Days</th><th scope="col">${night ? "Day bus" : "Last bus"}</th>${
           night ? `<th scope="col">Night bus</th>` : ""}</tr></thead>
         <tbody>${rows}</tbody>
@@ -8786,25 +8791,152 @@ function lastBusServes(info) {
     && Object.values(info.days).some(Boolean));
 }
 
-/** Brighton, Worthing, or both: whichever has a direct bus to this stop, with
- *  one note beneath. A stop neither serves says so once; a stop in one of the
- *  two towns shows only the other. */
-function lastBusesHomeHtml(data) {
-  const homes = [["Brighton", data && data.last_from_brighton], ["Worthing", data && data.last_from_worthing]];
-  const served = homes.filter(([, info]) => lastBusServes(info));
-  const week = (served[0] && served[0][1].week_of) || "";
-  if (!served.length) {
-    const asked = homes.filter(([, info]) => info && !info.inside_hub && info.days);
-    if (!asked.length) return "";
-    return `
-      <div class="stop-lastbus">
-        <p class="stop-lastbus-title">Last bus home</p>
-        <p class="stop-lastbus-note">No direct bus from ${asked.map(([place]) => place).join(" or ")} calls here on any day.</p>
-      </div>`;
+// ── The last bus home, from a place the reader chooses ──────
+// 29 November 2026 feedback: "the last bus home to (this stop) from
+// (changeable location). I like the presets + near me idea but make it
+// compact and sleek." One table, with where from chosen in its title: the
+// coast's centres (api/timetable_db.py HUB_LABELS, held equal by
+// tests/test_last_bus.py) and "Near me", which finds the nearest stop on
+// this device and sends only that stop's code. The town chosen is remembered
+// here (privacy.html, `last-bus-from`); "Near me" never is.
+const LAST_BUS_PLACES = [["brighton", "Brighton"], ["hove", "Hove"], ["portslade", "Portslade"],
+  ["shoreham", "Shoreham"], ["lancing", "Lancing"], ["worthing", "Worthing"]];
+const LAST_BUS_KEY = "last-bus-from";
+let lastBusIds = 0;
+
+function lastBusPlaceLabel(key) {
+  return (LAST_BUS_PLACES.find(([k]) => k === key) || [])[1] || "";
+}
+
+function rememberedLastBusFrom() {
+  try {
+    const v = localStorage.getItem(LAST_BUS_KEY);
+    return LAST_BUS_PLACES.some(([k]) => k === v) ? v : "";
+  } catch { return ""; }
+}
+
+function rememberLastBusFrom(v) {
+  try { localStorage.setItem(LAST_BUS_KEY, v); } catch { /* the choice lasts this visit */ }
+}
+
+/** Under the title: the table for one place, or why there is none. */
+function lastBusBodyHtml(info, place) {
+  if (!info || !info.days) {
+    return `<p class="stop-lastbus-note">The last buses from ${escapeHtml(place)} are not available just now.</p>`;
   }
-  return `${served.map(([place, info]) => lastBusHomeHtml(info, place)).join("")}
-    <p class="stop-lastbus-note">Scheduled departure times, week of ${escapeHtml(osmDateText(week) || week)}.
+  if (info.inside_hub) {
+    return `<p class="stop-lastbus-note">This stop is in ${escapeHtml(place)}. Choose where you're coming home from.</p>`;
+  }
+  if (!lastBusServes(info)) {
+    return `<p class="stop-lastbus-note">No direct bus from ${escapeHtml(place)} calls here on any day.</p>`;
+  }
+  const week = info.week_of || "";
+  return `${lastBusHomeHtml(info, place)}
+    <p class="stop-lastbus-note">Scheduled departure times${week ? `, week of ${escapeHtml(osmDateText(week) || week)}` : ""}.
       A journey home needing a change, or a coach, isn't counted.</p>`;
+}
+
+/** "Last bus home from [Brighton ▾]" for this stop. Brighton and Worthing
+ *  come with the stop's span; any other place is asked for once it shows
+ *  (hydrateLastBus). The first choice is the one remembered, else Brighton,
+ *  else Worthing for a stop in Brighton or one Brighton's buses miss. */
+function lastBusesHomeHtml(data, { from = "" } = {}) {
+  const known = { brighton: data && data.last_from_brighton, worthing: data && data.last_from_worthing };
+  if (!known.brighton && !known.worthing) return "";      // an older API sends neither
+  const usable = (k) => known[k] && !known[k].inside_hub && lastBusServes(known[k]);
+  let choice = from || rememberedLastBusFrom();
+  if (!choice || (known[choice] && known[choice].inside_hub)) {
+    const brightonFirst = usable("brighton") || (!usable("worthing") && !(known.brighton || {}).inside_hub);
+    choice = brightonFirst ? "brighton" : "worthing";
+  }
+  const label = lastBusPlaceLabel(choice);
+  const id = `lastbus-from-${++lastBusIds}`;
+  const near = typeof navigator !== "undefined" && "geolocation" in navigator
+    ? `<option value="near">Near me</option>` : "";
+  const options = LAST_BUS_PLACES.map(([k, l]) =>
+    `<option value="${k}"${k === choice ? " selected" : ""}>${escapeHtml(l)}</option>`).join("") + near;
+  const body = known[choice] ? lastBusBodyHtml(known[choice], label)
+    : `<p class="stop-lastbus-note">Finding the last buses from ${escapeHtml(label)}…</p>`;
+  return `
+    <div class="stop-lastbus" data-lastbus="${escapeAttr((data && data.atco) || "")}"
+      data-lastbus-want="${escapeAttr(choice)}"${known[choice] ? "" : ` data-lastbus-pending="${escapeAttr(choice)}"`}>
+      <div class="lastbus-head">
+        <label class="stop-lastbus-title" for="${id}">Last bus home from</label>
+        <span class="lastbus-pick"><select class="lastbus-from" id="${id}" data-lastbus-from>${options}</select><svg
+          class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+      </div>
+      <div class="lastbus-body" aria-live="polite">${body}</div>
+    </div>`;
+}
+
+/** Ask the API for one place's last buses and show them, unless the reader
+ *  has chosen another place meanwhile. */
+async function loadLastBus(box, from, label) {
+  const body = box.querySelector(".lastbus-body");
+  if (!body || !box.dataset.lastbus) return null;
+  box.dataset.lastbusWant = from;
+  body.innerHTML = `<p class="stop-lastbus-note">Finding the last buses from ${escapeHtml(label)}…</p>`;
+  try {
+    const info = await apiFetchMemo(`/api/last-bus-home?stopId=${encodeURIComponent(box.dataset.lastbus)}`
+      + `&from=${encodeURIComponent(from)}`);
+    if (box.dataset.lastbusWant !== from) return null;
+    body.innerHTML = lastBusBodyHtml(info, (info && info.from && info.from.label) || label);
+    return info;
+  } catch {
+    if (box.dataset.lastbusWant === from) body.innerHTML = lastBusBodyHtml(null, label);
+    return null;
+  }
+}
+
+/** Fill any last-bus box under `root` whose place came without its answer. */
+function hydrateLastBus(root) {
+  root?.querySelectorAll?.("[data-lastbus-pending]").forEach(box => {
+    const from = box.dataset.lastbusPending;
+    delete box.dataset.lastbusPending;
+    loadLastBus(box, from, lastBusPlaceLabel(from));
+  });
+}
+
+/** The stop nearest a point, among the stops this page has loaded. */
+function nearestStopAtco(lat, lon) {
+  let best = null;
+  for (const [atco, s] of Object.entries(state.stopData || {})) {
+    if (s.lat == null || s.lon == null) continue;
+    const d = metresBetween(lat, lon, s.lat, s.lon);
+    if (!best || d < best.d) best = { atco, d };
+  }
+  return best && best.d <= NEAR_ME_MAX_METRES ? best.atco : null;
+}
+
+/** A new place chosen: a town is remembered and shown; "Near me" asks the
+ *  browser once, finds the nearest stop here and sends only its code. */
+function onLastBusFrom(select) {
+  const box = select.closest("[data-lastbus]");
+  if (!box) return;
+  const from = select.value;
+  if (from !== "near") {
+    rememberLastBusFrom(from);
+    loadLastBus(box, from, lastBusPlaceLabel(from));
+    return;
+  }
+  const body = box.querySelector(".lastbus-body");
+  box.dataset.lastbusWant = "near";
+  if (body) body.innerHTML = `<p class="stop-lastbus-note">Finding the stop nearest you…</p>`;
+  const nearOption = select.querySelector('option[value="near"]');
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    if (box.dataset.lastbusWant !== "near") return;
+    const atco = nearestStopAtco(pos.coords.latitude, pos.coords.longitude);
+    if (!atco) {
+      if (body) body.innerHTML = `<p class="stop-lastbus-note">No stop the site covers is near you. Choose a town instead.</p>`;
+      return;
+    }
+    box.dataset.lastbusWant = "near";
+    const info = await loadLastBus(box, `stop:${atco}`, "near you");
+    if (info && info.from && nearOption) nearOption.textContent = `Near me: ${prettifyName(info.from.label)}`;
+  }, () => {
+    if (box.dataset.lastbusWant !== "near") return;
+    if (body) body.innerHTML = `<p class="stop-lastbus-note">Your location was not available. Choose a town instead.</p>`;
+  }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
 }
 
 // ============================================================
@@ -8960,6 +9092,7 @@ async function openRouteStop(atcoCode, stopName) {
       state.stopDetails ? null : loadStopDetails().catch(() => null)]);
     if (!mine()) return;
     host.innerHTML = routeStopHtml(atcoCode, stopName, span);
+    hydrateLastBus(host);
     host.querySelector("#route-stop-name")?.focus({ preventScroll: true });
   } catch (err) {
     console.warn("Route view stop unavailable:", err);
@@ -9035,6 +9168,7 @@ function renderStopSpan(data) {
         <tbody>${rows}</tbody>
       </table>
     </details>`;
+  hydrateLastBus(dom.stopSpan);
   dom.stopSpan.classList.remove("hidden");
 }
 
@@ -9295,14 +9429,23 @@ function renderDepartures(data) {
   }
   const noticesHost = document.getElementById("board-disruptions");
   if (noticesHost) {
-    const html = boardNoticesHtml(data);
+    const html = boardNoticesHtml(data, { expanded: !!state.selectedStop
+      && state.boardNoticesOpen === state.selectedStop.atcoCode });
     // Redrawn only when the notices change, so a board refreshing under a
     // rider keeps the notice they opened.
     patchHtml(noticesHost, html);
     noticesHost.hidden = !html;
+    if (state.boardFilter) applyNoticeFilter(state.boardFilter);
     if (!noticesHost.dataset.bound) {
       noticesHost.dataset.bound = "1";
       noticesHost.addEventListener("click", (e) => {
+        const all = e.target.closest("[data-notices-all]");
+        if (all) {
+          const open = all.getAttribute("aria-expanded") !== "true";
+          state.boardNoticesOpen = open ? state.selectedStop?.atcoCode : null;
+          setNoticesExpanded(noticesHost, open);
+          return;
+        }
         // A link, which can open in a new tab; here it opens that board.
         const alt = e.target.closest(".stop-closure-alt");
         if (alt && alt.dataset.atco && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
@@ -9425,11 +9568,7 @@ function applyBoardFilter() {
   });
   updateDepartureCount(Math.min(matching.length, CONFIG.DEPARTURES_COUNT),
                        matching.length, want);
-  // The chips filter the notices too: a notice for none of the chosen
-  // route goes.
-  document.querySelectorAll("#board-disruptions details[data-services]").forEach(card => {
-    card.hidden = !!want && !card.dataset.services.split(" ").includes(want);
-  });
+  applyNoticeFilter(want);
   showBoardNearby();
   if (matching.length) hideBoardNext();
   else showBoardNext(want);
@@ -9741,7 +9880,7 @@ function disruptionTouches(d, { service, operator }) {
 }
 
 /** Everything above the board: the closure, then one notice per works. */
-function boardNoticesHtml(data) {
+function boardNoticesHtml(data, opts = {}) {
   // The closure first: at a stop no bus calls at, where to go instead is
   // the only thing on the board that matters. The notice the closure came
   // from is already said in full there.
@@ -9763,8 +9902,55 @@ function boardNoticesHtml(data) {
       operators: [], lines: closed_here.lines.map(line => ({ line, operator: "" })), closed_here });
   }
   // One notice per works, and no box to find your bus: the route chips
-  // under the notices filter them too (applyBoardFilter).
-  return buildStopClosureHtml(data?.stop_closure) + compactDisruptionsHtml(list, data?.services_here);
+  // under the notices filter them too (applyBoardFilter). Past two, the
+  // rest wait behind "View all", so the buses stay in sight.
+  return buildStopClosureHtml(data?.stop_closure) + compactDisruptionsHtml(list, data?.services_here,
+    { limit: BOARD_NOTICES_SHOWN, expanded: !!opts.expanded, moreId: "board-disruptions-more" });
+}
+
+// 29 November 2026 feedback: "When there is more than 2 notices on a stop,
+// only show 2 notices plus a view all button. Major notices like strike or
+// major disruption (not one route or one stop etc) should be shown."
+const BOARD_NOTICES_SHOWN = 2;
+const MAJOR_WORDS = /\b(strikes?|industrial action|severe weather|snow|flooding|all (bus )?services)\b/i;
+
+/** A notice for a whole network, not a route or a stop: a strike, severe
+ *  weather, all of an operator's services. It names no route, stop or
+ *  journey, or its publisher calls it severe, or its title says so. */
+function isMajorNotice(d) {
+  if (!d) return false;
+  if (/^(severe|verySevere|very severe)$/i.test(d.severity || "")) return true;
+  if (MAJOR_WORDS.test(d.summary || "")) return true;
+  const named = (d.lines || []).length + (d.stops || []).length + (d.stops_named || []).length
+    + (d.journeys || []).length;
+  return named === 0 && ((d.operators || []).length > 0 || d.source === "collected");
+}
+
+/** Open or close the notices past the first two. */
+function setNoticesExpanded(host, open) {
+  const more = host.querySelector(".disruptions-more");
+  const all = host.querySelector("[data-notices-all]");
+  if (!more || !all) return;
+  more.hidden = !open;
+  all.setAttribute("aria-expanded", String(open));
+  all.textContent = open ? "Show fewer notices"
+    : `View all ${host.querySelectorAll(".disruptions details.disruption").length} notices`;
+}
+
+/** The route chips filter the notices too: a notice for none of the chosen
+ *  route goes. With a route chosen, every notice for it shows, those past
+ *  the first two included, and "View all" steps aside until All. */
+function applyNoticeFilter(want) {
+  const host = document.getElementById("board-disruptions");
+  if (!host) return;
+  host.querySelectorAll("details[data-services]").forEach(card => {
+    card.hidden = !!want && !card.dataset.services.split(" ").includes(want);
+  });
+  const more = host.querySelector(".disruptions-more");
+  const all = host.querySelector("[data-notices-all]");
+  if (!more || !all) return;
+  all.hidden = !!want;
+  more.hidden = !want && all.getAttribute("aria-expanded") !== "true";
 }
 
 /** "Old Steine roadworks: after Churchill Square, …" as its name and the rest. */
@@ -9788,12 +9974,25 @@ function splitDisruptionSummary(summary) {
  * what changes at this stop; the rest is a tap away. Each names the routes
  * here it touches, for the route chips under it to filter by. A notice for
  * no route listed here names none, and always shows.
+ *
+ * With `limit` (the stop's board), past that many the rest go behind a
+ * "View all" button: every major notice first (isMajorNotice), then those
+ * that keep a route off this stop, then the others in order.
  */
-function compactDisruptionsHtml(list, services) {
+function compactDisruptionsHtml(list, services, { limit = 0, expanded = false, moreId = "disruptions-more" } = {}) {
   if (!list || !list.length) return "";
   const routes = (Array.isArray(services) ? services : [])
     .map(s => typeof s === "string" ? { service: s, operator: "" } : s);
-  const cards = groupDisruptions(list).map(group => {
+  let groups = groupDisruptions(list);
+  let rest = [];
+  if (limit && groups.length > limit) {
+    const rank = (g) => g.some(isMajorNotice) ? 0 : g.some(d => d.closed_here) ? 1 : 2;
+    const order = groups.map((g, i) => [rank(g), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const keep = Math.max(limit, order.filter(([r]) => r === 0).length);
+    rest = order.slice(keep).map(([, i]) => groups[i]);
+    groups = order.slice(0, keep).map(([, i]) => groups[i]);
+  }
+  const card = (group) => {
     const [d] = group;
     const [title, detail] = splitDisruptionSummary(d.summary || "Disruption");
     // A notice about a route or two says what it does to them in its
@@ -9817,8 +10016,13 @@ function compactDisruptionsHtml(list, services) {
           ${disruptionGroupBodyHtml(group)}
         </div>
       </details>`;
-  }).join("");
-  return `<div class="disruptions" role="region" aria-label="Disruptions">${cards}</div>`;
+  };
+  const cards = groups.map(card).join("");
+  if (!rest.length) return `<div class="disruptions" role="region" aria-label="Disruptions">${cards}</div>`;
+  const total = groups.length + rest.length;
+  return `<div class="disruptions" role="region" aria-label="Disruptions">${cards}<div class="disruptions-more" id="${
+      escapeAttr(moreId)}"${expanded ? "" : " hidden"}>${rest.map(card).join("")}</div><button type="button" class="disruptions-all" data-notices-all data-focus-key="notices-all" aria-controls="${
+      escapeAttr(moreId)}" aria-expanded="${expanded}">${expanded ? "Show fewer notices" : `View all ${total} notices`}</button></div>`;
 }
 
 /** "25, 25X and 78 not stopping here until 18:00": one line under a

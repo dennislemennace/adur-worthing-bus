@@ -2102,17 +2102,53 @@ class Timetable:
     # data/stops.json on 16 October 2026: nothing else falls inside.
     WORTHING_MARINE_PARADE = (50.8088, 50.8106, -0.3712, -0.3668)
     HUBS = {"brighton": CENTRAL_BRIGHTON, "worthing": WORTHING_MARINE_PARADE}
+    # The other centres a reader can choose to come home from, on a stop's
+    # "Last bus home from" (29 November 2026): a circle on each, (lat, lon,
+    # metres). Checked that day against the timetable's stops: Hove's holds
+    # George Street, the Town Hall and Sackville Road; Portslade's the
+    # station, Boundary Road and Station Road; Shoreham's the High Street,
+    # Ropetackle and the station; Lancing's the station and North Road.
+    HUB_CIRCLES = {"hove": (50.8300, -0.1725, 450), "portslade": (50.8330, -0.2070, 400),
+                   "shoreham": (50.8330, -0.2745, 400), "lancing": (50.8285, -0.3235, 400)}
+    HUB_LABELS = {"brighton": "Brighton", "hove": "Hove", "portslade": "Portslade",
+                  "shoreham": "Shoreham", "lancing": "Lancing", "worthing": "Worthing"}
+    HUB_WHERE = {"brighton": "Brighton (Old Steine, Churchill Square or North Street)",
+                 "hove": "Hove (George Street, the Town Hall or Sackville Road)",
+                 "portslade": "Portslade (the station, Boundary Road or Station Road)",
+                 "shoreham": "Shoreham (the High Street, Ropetackle or the station)",
+                 "lancing": "Lancing (the station or North Road)",
+                 "worthing": "Worthing by the pier"}
+    # "Near me": the stops within this distance of the one nearest the
+    # reader. The page finds that stop itself and sends only its id, as
+    # "stop:<atco>", so no position leaves the device.
+    NEAR_STOP_M = 300
+
+    def hub_known(self, hub: str) -> bool:
+        """Whether `hub` is a place last_bus_from_hub can start from."""
+        if hub in self.HUBS or hub in self.HUB_CIRCLES:
+            return True
+        return bool(hub and hub.startswith("stop:") and hub[5:] in self.stops)
 
     def _hub_sids(self, hub: str = "brighton") -> frozenset:
         cache = getattr(self, "_hub_sids_cache", None)
         if not isinstance(cache, dict):
             cache = self._hub_sids_cache = {}
         if hub not in cache:
-            lo_lat, hi_lat, lo_lon, hi_lon = self.HUBS[hub]
-            cache[hub] = frozenset(
-                s["_sid"] for s in self.stops.values()
-                if s.get("lat") is not None and s.get("lon") is not None
-                and lo_lat <= s["lat"] <= hi_lat and lo_lon <= s["lon"] <= hi_lon)
+            placed = [s for s in self.stops.values() if s.get("lat") is not None and s.get("lon") is not None]
+            if hub in self.HUBS:
+                lo_lat, hi_lat, lo_lon, hi_lon = self.HUBS[hub]
+                cache[hub] = frozenset(s["_sid"] for s in placed
+                                       if lo_lat <= s["lat"] <= hi_lat and lo_lon <= s["lon"] <= hi_lon)
+            else:
+                if hub in self.HUB_CIRCLES:
+                    lat, lon, metres = self.HUB_CIRCLES[hub]
+                else:
+                    here = self.stops.get(hub[5:]) if hub.startswith("stop:") else None
+                    if not here or here.get("lat") is None:
+                        return frozenset()
+                    lat, lon, metres = here["lat"], here["lon"], self.NEAR_STOP_M
+                cache[hub] = frozenset(s["_sid"] for s in placed
+                                       if _haversine_km((lat, lon), (s["lat"], s["lon"])) * 1000 <= metres)
         return cache[hub]
 
     def last_bus_from_hub(self, stop_id: str, from_day=None, hub: str = "brighton") -> dict:

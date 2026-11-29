@@ -3164,18 +3164,42 @@ async function checkLastBusHome(page, where) {
   }
   check(`the stop panel shows the last bus home from Brighton — ${where}`,
     r.headers.includes("Day bus") && r.headers.includes("Night bus"), JSON.stringify(r));
-  // Both towns where both serve the stop, named as towns: never "central
-  // Brighton" or "Marine Parade" (asked for 16 October 2026).
+  // One place at a time, chosen in the title, named as a town: never
+  // "central Brighton" or "Marine Parade" (16 October 2026). Choosing another
+  // asks the API (29 November 2026); this stop is in Shoreham, so Shoreham
+  // says so. Put back to Brighton for the checks after.
+  const pick = (value) => page.evaluate(`(() => {
+    const s = document.querySelector("#stop-span [data-lastbus-from]");
+    if (!s) return "";
+    s.value = ${JSON.stringify(value)};
+    s.dispatchEvent(new Event("change", { bubbles: true }));
+    return "";
+  })()`);
+  const lastText = `(document.querySelector("#stop-span .lastbus-body") || {}).textContent || ""`;
   const towns = JSON.parse(await page.evaluate(`(() => {
     const host = document.getElementById("stop-span");
+    const s = host.querySelector("[data-lastbus-from]");
+    const label = s && s.labels && s.labels[0];
     return JSON.stringify({
-      captions: [...host.querySelectorAll(".stop-lastbus-title")].map(c => c.textContent.trim()),
+      places: s ? [...s.options].map(o => o.value) : [], chosen: s ? s.value : "",
+      label: label ? label.textContent.trim() : "", height: s ? s.getBoundingClientRect().height : 0,
       text: host.textContent.replace(/\\s+/g, " ") });
   })()`));
-  check(`the last bus home names Brighton and Worthing, and no stop — ${where}`,
-    towns.captions.includes("Last bus home from Brighton") && towns.captions.includes("Last bus home from Worthing")
+  check(`the last bus home chooses its place in the title, and names no stop — ${where}`,
+    towns.label === "Last bus home from" && towns.chosen === "brighton" && towns.height >= 44
+      && ["brighton", "hove", "portslade", "shoreham", "lancing", "worthing"].every(p => towns.places.includes(p))
       && !/central|Marine Parade/i.test(towns.text.replace(/When buses run here[\s\S]*$/, "")),
-    JSON.stringify(towns.captions));
+    JSON.stringify({ ...towns, text: undefined }));
+  await pick("worthing");
+  await waitFor(page, `/Last bus/.test(${lastText}) && !/Finding/.test(${lastText})`, 20000).catch(() => {});
+  const worthing = await page.evaluate(lastText);
+  await pick("shoreham");
+  await waitFor(page, `/This stop is in|No direct bus|Last bus|not available/.test(${lastText}) && !/Finding/.test(${lastText})`, 20000).catch(() => {});
+  const shoreham = await page.evaluate(lastText);
+  check(`another place's last buses come when it is chosen — ${where}`,
+    /\d\d:\d\d/.test(worthing) && /This stop is in Shoreham/.test(shoreham),
+    JSON.stringify({ worthing: worthing.replace(/\s+/g, " ").slice(0, 90), shoreham: shoreham.replace(/\s+/g, " ").slice(0, 90) }));
+  await pick("brighton");
   await page.evaluate(`(() => { closePanel(); return ""; })()`);
   await sleep(400);
 }

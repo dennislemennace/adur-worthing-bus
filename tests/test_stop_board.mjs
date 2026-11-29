@@ -356,6 +356,43 @@ test("a stop reads as the flag and the street say it", () => {
 
 // ── Published disruptions ───────────────────────────────────
 
+// 29 November 2026 feedback: "When there is more than 2 notices on a stop,
+// only show 2 notices plus a view all button. Major notices like strike or
+// major disruption (not one route or one stop etc) should be shown."
+const routeNotice = (id, line) => ({ id, summary: `${id} Road`, source: "collected",
+  publisher: "Brighton & Hove Buses", lines: [{ operator: "BHBC", line }], stops: [], operators: [] });
+const strikeNotice = { id: "STRIKE", summary: "Travel Advice for Strike Days", source: "collected",
+  publisher: "Brighton & Hove Buses", lines: [], stops: [], operators: [{ operator: "BHBC" }] };
+const hereBH = ["2", "5", "46"].map(service => ({ service, operator: "BHBC" }));
+const cardIds = (html) => [...html.matchAll(/class="disruption-summary">([^<]+)</g)].map(m => m[1]);
+
+test("a whole network's notice is major; one for a route or a stop is not", () => {
+  assert.equal(app.isMajorNotice(strikeNotice), true);
+  assert.equal(app.isMajorNotice(routeNotice("A", "2")), false);
+  assert.equal(app.isMajorNotice({ ...routeNotice("A", "2"), severity: "severe" }), true);
+  assert.equal(app.isMajorNotice({ id: "X", summary: "Stop moved", lines: [], stops: [{ atco: "1" }], operators: [] }), false);
+});
+
+test("over two notices, a stop shows two, a major one first, and a button for the rest", () => {
+  const data = { disruptions: [routeNotice("Alpha", "2"), routeNotice("Beta", "5"), routeNotice("Gamma", "46"), strikeNotice],
+                 services_here: hereBH };
+  const html = app.boardNoticesHtml(data);
+  const [shown, more] = html.split('<div class="disruptions-more"');
+  assert.deepEqual(cardIds(shown), ["Travel Advice for Strike Days", "Alpha Road"], "the strike first, then the first other");
+  assert.deepEqual(cardIds(more), ["Beta Road", "Gamma Road"]);
+  assert.match(more, /^[^>]*\shidden/, "the rest start hidden");
+  assert.match(html, /<button type="button" class="disruptions-all" data-notices-all[^>]*aria-expanded="false"[^>]*>View all 4 notices</);
+  const open = app.boardNoticesHtml(data, { expanded: true });
+  assert.doesNotMatch(open.split('<div class="disruptions-more"')[1], /^[^>]*\shidden/);
+  assert.match(open, /aria-expanded="true"[^>]*>Show fewer notices</);
+  const two = app.boardNoticesHtml({ disruptions: [routeNotice("Alpha", "2"), routeNotice("Beta", "5")], services_here: hereBH });
+  assert.doesNotMatch(two, /data-notices-all|disruptions-more/, "two notices need no button");
+  const majors = [1, 2, 3].map(i => ({ ...strikeNotice, id: `S${i}`, summary: `Strike ${i}` }));
+  assert.deepEqual(cardIds(app.boardNoticesHtml({ disruptions: [routeNotice("Alpha", "2"), ...majors],
+    services_here: hereBH }).split('<div class="disruptions-more"')[0]), ["Strike 1", "Strike 2", "Strike 3"],
+  "every major notice stays in view, even past two");
+});
+
 test("a disruption shows its own words, dates and author", () => {
   const html = app.compactDisruptionsHtml([{
     id: "D1", summary: "700 diverted via Church Road", description: "Eastbound only.",
@@ -769,33 +806,48 @@ const lastDays = (dayBus, nightBus = null) => Object.fromEntries(
   ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
     .map(d => [d, { day_bus: dayBus, night_bus: nightBus }]));
 
-test("the last bus home names Brighton and Worthing, never the stops", () => {
+// 29 November 2026 feedback: "the last bus home to (this stop) from
+// (changeable location). I like the presets + near me idea but make it
+// compact and sleek." One table, and the place chosen in its title.
+const bothTowns = () => {
   const bus = (depart, service) => ({ depart, service, after_midnight: false });
-  const html = app.lastBusesHomeHtml({
+  return { atco: "4400AD0204",
     last_from_brighton: { inside_hub: false, week_of: "2026-10-19", days: lastDays(bus("23:58", "700"), bus("03:36", "N700")) },
-    last_from_worthing: { inside_hub: false, week_of: "2026-10-19", days: lastDays(bus("23:45", "700")) },
-  });
+    last_from_worthing: { inside_hub: false, week_of: "2026-10-19", days: lastDays(bus("23:45", "700")) } };
+};
+const chosen = (html) => (html.match(/<option value="([a-z]+)" selected>/) || [])[1];
+
+test("the last bus home shows one place at a time, chosen in its title, and names no stop", () => {
+  const html = app.lastBusesHomeHtml(bothTowns());
   const text = plainText(html);
-  assert.match(text, /Last bus home from Brighton/);
-  assert.match(text, /Last bus home from Worthing/);
-  assert.doesNotMatch(text, /central|Marine Parade/i);
+  assert.equal(chosen(html), "brighton");
+  assert.match(html, /<label class="stop-lastbus-title" for="(lastbus-from-\d+)">Last bus home from<\/label>[\s\S]*<select class="lastbus-from" id="\1" data-lastbus-from>/,
+    "the choice is labelled by the title");
+  assert.deepEqual([...html.matchAll(/<option value="([a-z]+)"/g)].map(m => m[1]).filter(k => k !== "near"),
+    ["brighton", "hove", "portslade", "shoreham", "lancing", "worthing"]);
   assert.match(text, /Mon–Sun 23:58 700 03:36 N700/);
-  // Worthing has no night bus here, so no column of "None".
-  assert.match(text, /Last bus home from Worthing Days Last bus Mon–Sun 23:45 700/);
+  assert.doesNotMatch(text, /23:45/, "one place's table, not both");
+  assert.doesNotMatch(text, /central|Marine Parade/i);
   assert.match(text, /or a coach, isn't counted/);
+  // Worthing has no night bus here, so no column of "None".
+  const worthing = plainText(app.lastBusesHomeHtml(bothTowns(), { from: "worthing" }));
+  assert.match(worthing, /Days Last bus Mon–Sun 23:45 700/);
+  const hove = app.lastBusesHomeHtml(bothTowns(), { from: "hove" });
+  assert.match(hove, /data-lastbus-pending="hove"/, "a place the span did not carry is asked for");
+  assert.match(plainText(hove), /Finding the last buses from Hove/);
 });
 
-test("a stop in one town shows only the other; a stop neither serves says so once", () => {
-  const bus = { depart: "23:45", service: "700" };
-  const inBrighton = plainText(app.lastBusesHomeHtml({
-    last_from_brighton: { inside_hub: true, days: {} },
-    last_from_worthing: { inside_hub: false, week_of: "2026-10-19", days: lastDays(bus) } }));
-  assert.match(inBrighton, /Last bus home from Worthing/);
-  assert.doesNotMatch(inBrighton, /from Brighton/);
+test("a stop in Brighton starts from Worthing; a place with no bus here says so", () => {
+  const towns = bothTowns();
+  towns.last_from_brighton = { inside_hub: true, days: {} };
+  assert.equal(chosen(app.lastBusesHomeHtml(towns)), "worthing");
+  assert.match(plainText(app.lastBusesHomeHtml(towns, { from: "brighton" })), /Last bus home from[\s\S]*Worthing/,
+    "a remembered town the stop is in gives way");
   const none = Object.fromEntries(["monday"].map(d => [d, null]));
   const neither = plainText(app.lastBusesHomeHtml({
     last_from_brighton: { inside_hub: false, days: none }, last_from_worthing: { inside_hub: false, days: none } }));
-  assert.equal(neither, "Last bus home No direct bus from Brighton or Worthing calls here on any day.");
+  assert.match(neither, /No direct bus from Brighton calls here on any day\./);
+  assert.match(plainText(app.lastBusBodyHtml({ inside_hub: true, days: {} }, "Shoreham")), /This stop is in Shoreham/);
   assert.equal(app.lastBusesHomeHtml({}), "", "an older API sends neither");
 });
 

@@ -2206,6 +2206,49 @@ async def get_stop_span(
     return result
 
 
+# ── /api/last-bus-home ────────────────────────────────────────
+@app.get("/api/last-bus-home")
+async def get_last_bus_home(stopId: str = Query(..., min_length=1, max_length=40),
+                            from_: str = Query("brighton", alias="from", max_length=48)):
+    """
+    The last direct bus to this stop from a place the reader chooses: one of
+    the coast's centres (Timetable.HUB_LABELS), or "stop:<atco>" for the
+    stops around the one nearest them. The page works out that nearest stop
+    itself, so no position is sent (29 November 2026 feedback: "last bus home
+    to (this stop) from (changeable location)").
+
+    /api/stop-span already carries Brighton and Worthing; this answers the
+    rest. A local SQLite read, no upstream call and no metered cost, cached
+    for an hour like the span.
+    """
+    tt = await _get_timetable()
+    resolved = _resolve_stop_id(tt, stopId, None, None)
+    if resolved not in tt.stops:
+        raise HTTPException(status_code=404, detail=f"Unknown stop id: {stopId}")
+    if not tt.hub_known(from_):
+        raise HTTPException(status_code=400, detail="Unknown place to come home from")
+    cache_key = f"lastbus:{resolved}:{from_}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        return cached
+    info = await off_loop(tt.last_bus_from_hub, resolved, None, from_)
+    if from_.startswith("stop:"):
+        label = (tt.stops.get(from_[5:]) or {}).get("name") or from_[5:]
+        where = f"a stop within {tt.NEAR_STOP_M} m of {label}"
+    else:
+        label, where = tt.HUB_LABELS[from_], tt.HUB_WHERE[from_]
+    result = {
+        **info,
+        "atco": resolved,
+        "from": {"key": from_, "label": label},
+        "method": (f"Scheduled times, direct buses only: the last trip each day, before the night's "
+                   f"break in service, that leaves {where} and later calls here. Coaches, and a "
+                   f"journey home needing a change, are not counted."),
+    }
+    cache_set(cache_key, result, 3600)
+    return result
+
+
 # ── /api/next-departures ──────────────────────────────────────
 NEXT_DEPARTURES_LIMIT = 8
 NEXT_DEPARTURES_DAYS = 8
