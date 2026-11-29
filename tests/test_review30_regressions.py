@@ -1,7 +1,6 @@
 """Failure cases from the September 30 review; all upstreams are local fakes."""
 import asyncio
 from datetime import date, datetime
-import json
 from pathlib import Path
 import subprocess
 import sys

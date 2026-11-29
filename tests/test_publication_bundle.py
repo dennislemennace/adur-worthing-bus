@@ -99,7 +99,6 @@ def test_missing_known_day_cannot_shrink_the_published_window(tmp_path, monkeypa
 
 def test_reprocessing_old_month_restores_the_month_without_widening_current_window(tmp_path, monkeypatch):
     from prepare_reliability_inputs import prepare
-    from observation_contract import digest_file
     import io
     import urllib.request
     older = gzip.compress(json.dumps({"day": "2026-07-01", "method_version": 4}).encode())

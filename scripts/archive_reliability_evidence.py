@@ -1,7 +1,6 @@
 """Create a bounded, replayable archive from exactly the processor's inputs."""
 import argparse
 import gzip
-import hashlib
 import io
 import json
 from pathlib import Path, PurePosixPath

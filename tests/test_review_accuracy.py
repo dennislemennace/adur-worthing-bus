@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import process_snapshots as ps
 from query_reliability import load_observations
 from test_timetable_semantics import _windowed
-from test_process_snapshots import tt, monkeypatch_module, DAY, west_xy
+from test_process_snapshots import tt, monkeypatch_module, DAY, west_xy  # noqa: F401 (pytest fixtures, used by name)
 from test_gtfs_rt import a_feed, a_vehicle
 
 
@@ -173,7 +173,6 @@ import pytest
 
 @pytest.mark.parametrize("service_day", [date(2026,9,17), date(2026,3,28), date(2026,10,24)])
 def test_rt_trip_across_recording_folders_keeps_one_time_origin(service_day, tmp_path):
-    from datetime import timedelta
     from types import SimpleNamespace
     from observation_contract import service_origin, TIME_BASIS, LONDON
     from recorded_inputs import recorded_stream

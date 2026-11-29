@@ -316,7 +316,6 @@ EVERY_DAY = {"SVC1": {
 
 def _board_at(monkeypatch, when):
     """The departure board for Stop B, with the clock frozen at `when`."""
-    from datetime import datetime
     import api.main as main
 
     class FrozenDatetime(main.datetime):

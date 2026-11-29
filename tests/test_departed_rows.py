@@ -7,7 +7,7 @@ seen past the stop, "14:30 · no live position" otherwise.
 """
 
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

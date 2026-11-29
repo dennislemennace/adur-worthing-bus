@@ -45,7 +45,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import reliability_stats as rs                                   # noqa: E402
-from process_snapshots import CAVEATS, METHOD, METHOD_VERSION    # noqa: E402
+from process_snapshots import CAVEATS    # noqa: E402
 from observation_contract import canonical_row, digest_file
 
 

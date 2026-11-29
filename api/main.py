@@ -32,8 +32,8 @@ import logging
 import xml.etree.ElementTree as ET
 # `time` is aliased: this module also imports the stdlib `time` module, and
 # an unqualified `datetime.time` would shadow it — as it briefly did.
+from contextlib import asynccontextmanager
 from datetime import datetime, date, timedelta, timezone
-from datetime import time as clock_time
 from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
@@ -372,9 +372,17 @@ DEFAULT_ALLOWED_ORIGINS = (
     "https://dennislemennace.github.io",
 )
 
+@asynccontextmanager
+async def _lifespan(_app):
+    """Start-up work, in place of the deprecated `@app.on_event("startup")`."""
+    await _warm_timetable()
+    yield
+
+
 app = FastAPI(
     title="Adur & Worthing Bus API",
     version="2.0.0",
+    lifespan=_lifespan,
     # The OpenAPI schema enumerates every route with its parameters, which
     # is a map of the diagnostics surface. Gate it with the same flag.
     docs_url="/docs" if DEBUG_ENABLED else None,
@@ -1426,12 +1434,12 @@ async def _rail_replacement_for(vehicle: dict):
         except HTTPException:
             continue
     services = []
-    for uid, date in rrb.candidates(boards, now):
-        plan_key = f"rail:plan:{uid}:{date}"
+    for uid, run_date in rrb.candidates(boards, now):
+        plan_key = f"rail:plan:{uid}:{run_date}"
         plan = cache_get(plan_key)
         if plan is None:
             try:
-                plan = await get_rail_service(uid=uid, date=date)
+                plan = await get_rail_service(uid=uid, date=run_date)
             except HTTPException:
                 continue
             cache_set(plan_key, plan, RAIL_PLAN_TTL)
@@ -4096,7 +4104,6 @@ def _enrich_vehicles_with_trip_match(vehicles: list, tt: Timetable) -> None:
     calendar       = tt.calendar
     calendar_dates = tt.calendar_dates
     trips          = tt.trips
-    routes         = tt.routes
     stops          = tt.stops
 
     matched_n = 0
@@ -4444,7 +4451,6 @@ def _check_timetable(current: Timetable) -> None:
             _timetable_checking = False
 
 
-@app.on_event("startup")
 async def _warm_timetable() -> None:
     """Open the timetable as the service wakes, not on the first visitor.
 

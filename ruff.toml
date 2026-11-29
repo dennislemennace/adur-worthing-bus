@@ -1,0 +1,13 @@
+# A minimal Python linter (audit plan, 28 Nov 2026): only pyflakes, the rules
+# that find real faults — an undefined name, an import nothing uses, a
+# variable assigned and never read. No style rules and no formatter: the code
+# keeps its hand-aligned layout.
+line-length = 120
+
+[lint]
+select = ["F"]
+
+[lint.per-file-ignores]
+# pytest fixtures arrive as arguments named like the fixture function, which
+# pyflakes reads as a redefinition.
+"tests/**" = ["F811"]

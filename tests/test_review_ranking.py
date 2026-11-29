@@ -1,5 +1,4 @@
-import os,sys,csv,io,zipfile,tempfile
-from pathlib import Path
+import sys,csv,io,zipfile
 from datetime import date
 sys.path[:0]=['.','scripts']
 import build_timetable as bt,json_to_sqlite as j2s
@@ -30,7 +29,6 @@ def test_fastest_candidate_survives_presentation_limit(tmp_path, monkeypatch):
 
 def test_departure_identity_keeps_companies_with_the_same_service_number(monkeypatch):
     from types import SimpleNamespace
-    from api import main
     from test_coach_services import _board
     from datetime import datetime
     from zoneinfo import ZoneInfo

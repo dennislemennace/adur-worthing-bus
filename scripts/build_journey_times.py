@@ -27,7 +27,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from process_snapshots import CAVEATS, METHOD, METHOD_VERSION    # noqa: E402
 from query_reliability import load_observations                  # noqa: E402
 from observation_contract import TIME_BASIS, row_identity
 import analysis_exclusions as ax                                  # noqa: E402

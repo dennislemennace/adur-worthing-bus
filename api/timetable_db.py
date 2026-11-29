@@ -775,7 +775,6 @@ class Timetable:
         than the usual gap after it ends and within the hour. The same shape
         as `next_in_block`. A guess about one bus, not a promise.
         """
-        from api import turnarounds
 
         trip = self.trips.get(trip_id)
         if not trip or not (doc or {}).get("cells"):

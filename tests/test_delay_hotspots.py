@@ -210,7 +210,6 @@ def test_hour_cells_are_published_alongside_the_periods():
 # ── The map a phone downloads ────────────────────────────────
 
 import json as _json
-import pytest
 
 
 class _Stub:

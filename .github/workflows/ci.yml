@@ -32,6 +32,9 @@ jobs:
           python-version-file: ".python-version"
           cache: pip
       - run: pip install -r requirements-dev.txt
+      # Undefined names and unused imports only (ruff.toml). Seconds, and it
+      # catches the NameError a test never reached.
+      - run: ruff check --output-format github .
       - run: python -m pytest -q ${{ inputs.deselect && format('--deselect {0}', inputs.deselect) || '' }}
 
   javascript:
