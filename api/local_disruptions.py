@@ -160,7 +160,9 @@ def as_situations(entries: list) -> list:
             # affected all count. A sub-entry is about its own routes, so it
             # reaches a board through their rows, not through the stop.
             "stops": [] if sub else closed + affected + list(e.get("diversion_stops", [])),
-            "operators": [],
+            # A whole network (a strike): every board of these operators, as
+            # a collected network notice reaches them (api/operator_notices.py).
+            "operators": [] if sub else [{"operator": op} for op in e.get("operators", [])],
             # Carried through to the published notice.
             "extra": {
                 "source": "curated",

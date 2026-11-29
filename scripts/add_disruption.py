@@ -103,8 +103,14 @@ def validate(entry: dict, stops: dict, ids: Optional[set] = None) -> list:
     for d in entry.get("diversions", []):
         if not d.get("via"):
             problems.append(f"diversion {d!r} needs 'via', the streets it takes")
-    if not (entry.get("lines") or entry.get("stops_not_served")):
-        problems.append("name the lines affected, the stops not served, or both")
+    # A whole network (a strike): `operators`, a list of NOC codes, reaches
+    # every board of those operators and closes no stop.
+    for op in entry.get("operators", []):
+        if not (isinstance(op, str) and re.fullmatch(r"[A-Z]{2,6}", op)):
+            problems.append(f"operator {op!r} should be an operator code such as BHBC")
+    if not (entry.get("lines") or entry.get("stops_not_served") or entry.get("operators")):
+        problems.append("name the lines affected, the stops not served, or both "
+                        "(or, for a whole network, its operators)")
     for s in entry.get("stops_affected", []):
         if s.get("atco") not in stops:
             problems.append(f"affected stop {s.get('atco')!r} is not in data/stops.json")

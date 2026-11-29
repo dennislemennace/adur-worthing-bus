@@ -127,6 +127,24 @@ def test_our_notices_ride_the_same_path_as_the_feeds(tmp_path, monkeypatch):
         "the affected line's row at an open stop lost the notice"
 
 
+def test_a_whole_network_notice_reaches_every_board_of_its_operator_and_closes_nothing(tmp_path, monkeypatch):
+    """A strike is about an operator, not a line or a stop (1, 10 and 19
+    December 2026): recorded by hand when the operator's page cannot be
+    collected, it must reach all that operator's boards, and only theirs."""
+    strike = an_entry(id="test-strike", summary="Strike: significant disruption", lines=[],
+                      stops_not_served=[], diversions=[], operators=["BHBC"])
+    assert add_disruption.validate(strike, {}) == [], "an operator-wide entry was refused"
+    monkeypatch.setattr(ld, "PATH", a_file(tmp_path, strike))
+    assert ld.closures_now(NOW) == {}, "a strike notice closed a stop"
+    now = sx.current(ld.as_situations(ld.load()), NOW)
+    board = {"departures": [{"service": "1", "operator": "BHBC"}, {"service": "700", "operator": "SCSO"}]}
+    attached = main._attach_disruptions(board, "Z", now)
+    rows = {r["operator"]: r.get("disruption_ids", []) for r in attached["departures"]}
+    assert rows == {"BHBC": ["test-strike"], "SCSO": []}, rows
+    assert add_disruption.validate(an_entry(lines=[], stops_not_served=[], operators=[""]), {}), \
+        "an empty operator code was accepted"
+
+
 def test_the_recorded_file_is_sound():
     """The real data/disruptions.json, through the checks add_disruption.py
     applies before it writes."""

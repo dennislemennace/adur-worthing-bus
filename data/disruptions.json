@@ -264,6 +264,47 @@
       ],
       "notes": "Brighton & Hove Buses' notice 'Roadworks - Diversion - Queen Victoria Avenue', 7 to 12 November 2026, read on 10 November; it names the stops Bottom of Victoria Avenue, Edward Avenue and Elizabeth Avenue. The site's own detector (issues 15 and 16) had already seen the buses miss these stops, and Sandringham Drive, from 8 November; Sandringham Drive is not in the notice and is not marked here.",
       "record_for_analysis": true
+    },
+    {
+      "id": "bhbc-strike-days-2026-12",
+      "summary": "Strikes on 1, 10 and 19 December: significant disruption to services",
+      "description": "Brighton & Hove Buses says industrial action on Tuesday 1, Thursday 10 and Saturday 19 December will cause significant disruption across its network. It posts what will run on its website and app before and during each strike day.",
+      "advice": "Check the strike page before travelling on those days, and travel another way where you can.",
+      "reason": "industrial action",
+      "severity": "severe",
+      "starts": "2026-11-27T00:00+00:00",
+      "ends": "2026-12-20T23:59+00:00",
+      "publisher": "Brighton & Hove Buses",
+      "source_url": "https://www.buses.co.uk/strike",
+      "checked_on": "2026-11-29",
+      "notes": "Recorded by hand as facts and a link, in our own words: the hourly collector's requests from GitHub Actions are refused (HTTP 403), so the operator's own notice cannot be collected. Window as the operator's notice gives it (27 Nov to 20 Dec).",
+      "lines": [],
+      "stops_not_served": [],
+      "diversions": [],
+      "operators": [
+        "BHBC"
+      ]
+    },
+    {
+      "id": "metr-strike-days-2026-12",
+      "summary": "Strikes on 1, 10 and 19 December: significant disruption to services",
+      "description": "Metrobus says industrial action on Tuesday 1, Thursday 10 and Saturday 19 December will cause significant disruption across its network. It posts what will run on its website and app before and during each strike day.",
+      "advice": "Check the strike page before travelling on those days, and travel another way where you can.",
+      "reason": "industrial action",
+      "severity": "severe",
+      "starts": "2026-11-27T00:00+00:00",
+      "ends": "2026-12-20T23:59+00:00",
+      "publisher": "Metrobus",
+      "source_url": "https://www.metrobus.co.uk/strike",
+      "checked_on": "2026-11-29",
+      "notes": "Recorded by hand as facts and a link, in our own words: the hourly collector's requests from GitHub Actions are refused (HTTP 403), so the operator's own notice cannot be collected. Window as the operator's notice gives it (27 Nov to 20 Dec).",
+      "lines": [],
+      "stops_not_served": [],
+      "diversions": [],
+      "operators": [
+        "METR"
+      ],
+      "same_event_as": "bhbc-strike-days-2026-12"
     }
   ]
 }
