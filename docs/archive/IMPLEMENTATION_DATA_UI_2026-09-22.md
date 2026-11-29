@@ -2,7 +2,7 @@
 
 Updated 23 September 2026 against application baseline `ec9f12c7940ca0ba4bd452cb33ebf67ba8e0c28a`. This is the implementation and validation record for the [Claude Code handoff](CLAUDE_HANDOFF_DATA_UI_2026-09-22.md). The original reviews remain historical records.
 
-**Implemented and verified locally; not committed, deployed or verified in production.** The journey-time tool remains behind `?preview=1`. Historical derivative repair is not raw-feed rematching. The machine-readable [validation record](reliability/implementation-validation-2026-09-23.json) preserves the input hashes, counts and tested code hashes.
+**Implemented and verified locally; not committed, deployed or verified in production.** The journey-time tool remains behind `?preview=1`. Historical derivative repair is not raw-feed rematching. The machine-readable [validation record](../reliability/implementation-validation-2026-09-23.json) preserves the input hashes, counts and tested code hashes.
 
 ## Findings 1–14
 
@@ -69,7 +69,7 @@ Validation completed locally:
 - Both workflow YAML files parsed; all 23 shell blocks passed `bash -n` after the final workflow edits. This checks syntax, not remote execution.
 - The compact-input rebuild matches the previous validated rebuild except `as_of`. Five-day rebuild: 6.96 seconds, 851,768 KiB peak RSS (about 832 MiB). Full 35-day method-4 resource use is **not benchmarked**.
 
-See [runbook](RUNBOOK.md) for release/replay steps and [limits](../LIMITS.md) for storage safeguards. Temporary logs/screenshots and derivative outputs are not durable release artifacts; the small saved validation record is the handoff evidence.
+See [runbook](../RUNBOOK.md) for release/replay steps and [limits](../../LIMITS.md) for storage safeguards. Temporary logs/screenshots and derivative outputs are not durable release artifacts; the small saved validation record is the handoff evidence.
 
 ## Lessons from the Open Innovations reference
 

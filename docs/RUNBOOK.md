@@ -1,7 +1,7 @@
 # Runbook
 
 The short, current, authoritative description of how this thing runs.
-`docs/ROADMAP.md` is kept as historical planning — it records what was
+`docs/archive/ROADMAP.md` is kept as historical planning — it records what was
 intended at various points and is not a description of what exists.
 
 ## What runs where
@@ -273,7 +273,7 @@ On 8 September 2026, workflow run `34241330364` published
 database passes checksum and semantic validation: 14,098 stop times retain
 their service-day offset past midnight, with no decreasing trip sequences.
 The live API reports the new 5,374 stops, 188 routes and 35,433 trips; the
-public evidence hash matches the release. See `docs/REVIEW_FOLLOWUP.md` for
+public evidence hash matches the release. See `docs/archive/REVIEW_FOLLOWUP.md` for
 the verification record and scoped commits.
 
 ## Known open items
@@ -574,11 +574,11 @@ Before release, deploy the site/API/Worker/workflow changes together as needed,
 rebuild fare tables to record validity end dates, and rebuild affected evidence.
 Keep the production rollback drill, independent timing sample and measured
 35-day capacity run as separate unchecked prerequisites. See
-[the complete change summary](FIX_SUMMARY_2026-09-30.md) for local validation and
+[the complete change summary](archive/FIX_SUMMARY_2026-09-30.md) for local validation and
 remaining review scope.
 
 This workflow is implemented locally; deployment is not established by this
-runbook. See [implementation status](IMPLEMENTATION_DATA_UI_2026-09-22.md) for
+runbook. See [implementation status](archive/IMPLEMENTATION_DATA_UI_2026-09-22.md) for
 validation and the current timetable cohort blocker.
 
 Deploy the compatible Worker routes/recorder, API and frontend before enabling

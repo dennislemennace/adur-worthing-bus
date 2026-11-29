@@ -6,7 +6,7 @@ Reviewed all **56 commits from `fb33311` to `ec9f12c`**, following the [19 Septe
 
 This is a review, with proposed corrections for each issue. Application code, published data and deployment have not been changed.
 
-Follow-up saved: [Claude Code implementation handoff](CLAUDE_HANDOFF_DATA_UI_2026-09-22.md), covering all findings and reference lessons, and [recurring-delay hotspot feasibility](reliability/DELAY_HOTSPOT_FEASIBILITY_2026-09-22.md), with a reproducible local diagnostic. The handoff also records the persistent local cache of the exact reviewed public inputs.
+Follow-up saved: [Claude Code implementation handoff](CLAUDE_HANDOFF_DATA_UI_2026-09-22.md), covering all findings and reference lessons, and [recurring-delay hotspot feasibility](../reliability/DELAY_HOTSPOT_FEASIBILITY_2026-09-22.md), with a reproducible local diagnostic. The handoff also records the persistent local cache of the exact reviewed public inputs.
 
 ## Findings and proposed corrections
 
@@ -179,7 +179,7 @@ Inspected the live tool, rendered its X70 Harrogate–Wetherby example, and read
 
 | Area | Reference approach and implication for this project |
 |---|---|
-| Trip/stop matching | Its current pipeline uses GTFS-RT stop sequence/status; its older approach used distance/bearing. Your [local feed probe](reliability/gtfs-rt-probe.md) found those stop fields absent in all 259 sampled vehicles. Prefer declared trip identity plus validated route progression; do not assume sequence-based matching can be adopted unchanged. |
+| Trip/stop matching | Its current pipeline uses GTFS-RT stop sequence/status; its older approach used distance/bearing. Your [local feed probe](../reliability/gtfs-rt-probe.md) found those stop fields absent in all 259 sampled vehicles. Prefer declared trip identity plus validated route progression; do not assume sequence-based matching can be adopted unchanged. |
 | Time representation | Its web schema uses Unix timestamps. Adopt unambiguous instants/service days here to prevent finding 1, while retaining explicit London display semantics. |
 | Interpolation | Both approaches estimate missing stops using timetable proportions between observations. Useful for exploration; estimates are not independent measurements of congestion at the missing stop. Preserve endpoint flags and allow measured-only exploration. |
 | Chart explanation | Paired actual/scheduled points make changing schedule allowances visible. Detailed point information separates start/end times, duration and arrival lateness. Your default duration difference is valid, but needs an explicit explanation that it is not arrival punctuality. |
@@ -215,6 +215,6 @@ Existing cross-feed joins still discard RT timestamp/start-date information; a s
 - Synthetic reproductions exercised visit selection, the calendar guard, alternative fare context, itinerary ranking, failed map lookup and departure deduplication. They establish concrete failure conditions, not production incidence rates.
 - Current fare prices, every fare-polygon vertex, actual bus ground truth and the reference's full research pipeline were not independently revalidated. The fare regression uses the project's existing configured prices. No full timetable rebuild, commit, push, deployment or public submission was performed.
 
-Public inputs: [observation release](https://github.com/dennislemennace/adur-worthing-bus/releases/tag/reliability-2026-09), [journey-time index](https://adur-worthing-submissions.dennislemennace.workers.dev/journey-times/index.json), [service 1/BHBC](https://adur-worthing-submissions.dennislemennace.workers.dev/journey-times/1-BHBC.json), [service 700/SCSO](https://adur-worthing-submissions.dennislemennace.workers.dev/journey-times/700-SCSO.json). These URLs are mutable; the [SHA-256 manifest](reliability/review-2026-09-22-manifest.sha256) identifies all 44 downloaded files used in this review.
+Public inputs: [observation release](https://github.com/dennislemennace/adur-worthing-bus/releases/tag/reliability-2026-09), [journey-time index](https://adur-worthing-submissions.dennislemennace.workers.dev/journey-times/index.json), [service 1/BHBC](https://adur-worthing-submissions.dennislemennace.workers.dev/journey-times/1-BHBC.json), [service 700/SCSO](https://adur-worthing-submissions.dennislemennace.workers.dev/journey-times/700-SCSO.json). These URLs are mutable; the [SHA-256 manifest](../reliability/review-2026-09-22-manifest.sha256) identifies all 44 downloaded files used in this review.
 
 Temporary evidence is under `/tmp/adur-review22-*`: suite logs, downloaded files, diagnostic/reproduction scripts, browser captures and reference inspection. The report and checksum manifest are the durable review artifacts. The earlier review remains untouched.

@@ -1,6 +1,6 @@
 # Feasibility: recurring delay locations and peak-time patterns
 
-Assessed 22 September 2026 against application `ec9f12c7940ca0ba4bd452cb33ebf67ba8e0c28a`, using the five reviewed observation assets for **16–20 September 2026**. This is a local diagnostic and feature proposal, not a published finding about road congestion. See the [Claude Code handoff](../CLAUDE_HANDOFF_DATA_UI_2026-09-22.md) for implementation priorities and the [full review](../REVIEW_DATA_UI_2026-09-22.md) for unresolved measurement defects.
+Assessed 22 September 2026 against application `ec9f12c7940ca0ba4bd452cb33ebf67ba8e0c28a`, using the five reviewed observation assets for **16–20 September 2026**. This is a local diagnostic and feature proposal, not a published finding about road congestion. See the [Claude Code handoff](../archive/CLAUDE_HANDOFF_DATA_UI_2026-09-22.md) for implementation priorities and the [full review](../archive/REVIEW_DATA_UI_2026-09-22.md) for unresolved measurement defects.
 
 **Feasible:** identify directional sections between stops where a particular service repeatedly gains delay, then compare times of day and similar operating days. Much of the required data and the core calculation already exist. **Not established from the present evidence:** which precise road/junction caused a recurring ten-minute delay, whether traffic rather than dwell/holding/matching error caused it, or how representative five days are.
 

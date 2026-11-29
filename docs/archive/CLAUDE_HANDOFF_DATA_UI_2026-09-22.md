@@ -10,9 +10,9 @@ Implementation update: [23 September local changes, validation and release prere
 
 - [Full review, findings 1–14 and reproductions](REVIEW_DATA_UI_2026-09-22.md).
 - [Earlier review](REVIEW_DATA_UI_2026-09-19.md), for the original concerns and context. The latest review records which were resolved or remain open.
-- [Delay-hotspot feasibility, evidence and implementation proposal](reliability/DELAY_HOTSPOT_FEASIBILITY_2026-09-22.md).
-- [Exact reviewed input hashes](reliability/review-2026-09-22-manifest.sha256), [offline diagnostic](reliability/delay_hotspot_feasibility.py) and [saved diagnostic result](reliability/delay-hotspot-feasibility-2026-09-22.json).
-- [Working instructions](../CLAUDE.md), [operations](RUNBOOK.md), [resource limits](../LIMITS.md), [evidence provenance](../.claude/skills/evidence-provenance/SKILL.md), and [site conventions](../.claude/skills/bus-site-conventions/SKILL.md).
+- [Delay-hotspot feasibility, evidence and implementation proposal](../reliability/DELAY_HOTSPOT_FEASIBILITY_2026-09-22.md).
+- [Exact reviewed input hashes](../reliability/review-2026-09-22-manifest.sha256), [offline diagnostic](../reliability/delay_hotspot_feasibility.py) and [saved diagnostic result](../reliability/delay-hotspot-feasibility-2026-09-22.json).
+- [Working instructions](../../CLAUDE.md), [operations](../RUNBOOK.md), [resource limits](../../LIMITS.md), [evidence provenance](../../.claude/skills/evidence-provenance/SKILL.md), and [site conventions](../../.claude/skills/bus-site-conventions/SKILL.md).
 
 **Completed:** review, proposed resolutions, reference comparison, local feasibility diagnostic and this handoff. **Open:** all 14 findings below at the reviewed HEAD; production implementation of the additional recommendations and hotspot feature. Nothing in this handoff marks a defect fixed or a dataset corrected. Keep the journey-time evidence in preview while its release prerequisites remain unresolved.
 

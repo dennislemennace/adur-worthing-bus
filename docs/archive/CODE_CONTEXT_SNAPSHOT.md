@@ -1,5 +1,9 @@
 # Code context snapshot — briefing for an adversarial review
 
+> **Superseded.** Written on 8 September 2026 at 214 commits; the code has moved
+> a long way since. Kept as a record. For how the site works now, read the code,
+> [the runbook](../RUNBOOK.md) and [the limits](../../LIMITS.md).
+
 Written 2026-09-08 against `89c4497`. This is not documentation for
 contributors; `README.md` and `docs/` do that. It exists to give an external
 reviewer the things that are *not* recoverable by reading the code: why the odd

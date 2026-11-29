@@ -1,7 +1,7 @@
 /* Departure timing log: timing.html
  *
  * A phone page for timing buses by hand at a stop, to check the site's own
- * stop times against times someone saw (docs/ROADMAP.md, "Check our stop
+ * stop times against times someone saw (docs/archive/ROADMAP.md, "Check our stop
  * times against an independent record"). Tap when the doors open and when the
  * bus leaves, and note its route: scripts/validate_hand_timings.py matches each
  * to the bus of that route we recorded at the same pole. A registration plate

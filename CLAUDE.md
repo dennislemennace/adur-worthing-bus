@@ -27,5 +27,5 @@
 ## Project conventions
 
 - Read `.claude/skills/bus-site-conventions/SKILL.md` when working in its scope, and `.claude/skills/evidence-provenance/SKILL.md` for published evidence. The verification guidance above clarifies cadence, not weaker acceptance criteria.
-- Consult `docs/RUNBOOK.md` for current operations. Treat `CODE_CONTEXT_SNAPSHOT.md` and historical plans as context to verify against current code, not authoritative current state.
+- Consult `docs/RUNBOOK.md` for current operations. Treat `docs/archive/` (including `CODE_CONTEXT_SNAPSHOT.md`) and historical plans as context to verify against current code, not authoritative current state.
 - Preserve unrelated edits. Do not commit, push, deploy or perform a full timetable rebuild unless requested.

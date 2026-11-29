@@ -628,5 +628,5 @@ Not part of the three phases, but still open:
 - [WCAG 2.5.8 Target Size (Minimum), Level AA](https://silktide.com/accessibility-guide/the-wcag-standard/2-5/input-modalities/2-5-8-target-size-minimum/)
 - [WCAG 2.5.5 Target Size (Enhanced), Level AAA](https://silktide.com/accessibility-guide/the-wcag-standard/2-5/input-modalities/2-5-5-target-size-enhanced/)
 
-See also [`LIMITS.md`](../LIMITS.md) for the free-tier envelope every change here
+See also [`LIMITS.md`](../../LIMITS.md) for the free-tier envelope every change here
 has to fit inside.

@@ -18,9 +18,9 @@ they establish failure conditions, not how often real visitors encounter them.
 
 1. **P1 — Cleanup can delete files still referenced by the live catalogue.**
 
-   Locations: [prune_published.py](../scripts/prune_published.py#L43),
-   [publication_bundle.py](../scripts/publication_bundle.py#L116), and
-   [the upload workflow](../.github/workflows/process-snapshots.yml#L291).
+   Locations: [prune_published.py](../../scripts/prune_published.py#L43),
+   [publication_bundle.py](../../scripts/publication_bundle.py#L116), and
+   [the upload workflow](../../.github/workflows/process-snapshots.yml#L291).
 
    The pruner protects the newest seven generations, the live generation and
    its predecessor. But each new index inherits older `artifacts` entries.
@@ -46,10 +46,10 @@ they establish failure conditions, not how often real visitors encounter them.
 
 2. **P1 — The new builders cannot run from the promised replay archive.**
 
-   Locations: [provenance manifest](../scripts/process_snapshots.py#L1098),
-   [archive assembly](../scripts/archive_reliability_evidence.py#L26),
-   [journey builder import](../scripts/build_journey_times.py#L33), and
-   [delay builder import](../scripts/build_delay_hotspots.py#L20).
+   Locations: [provenance manifest](../../scripts/process_snapshots.py#L1098),
+   [archive assembly](../../scripts/archive_reliability_evidence.py#L26),
+   [journey builder import](../../scripts/build_journey_times.py#L33), and
+   [delay builder import](../../scripts/build_delay_hotspots.py#L20).
 
    Both builders now import `analysis_exclusions`, but that module is absent
    from `code_sha256`, which controls archive contents. Its inputs,
@@ -74,10 +74,10 @@ they establish failure conditions, not how often real visitors encounter them.
 
 3. **P1 — Diversion markings are invisible in the public performance answers.**
 
-   Locations: [journey marking](../scripts/build_journey_times.py#L262),
-   [delay marking](../scripts/build_delay_hotspots.py#L124),
-   [browser timings](../app.js#L1861), and
-   [delay explanation](../app.js#L4911).
+   Locations: [journey marking](../../scripts/build_journey_times.py#L262),
+   [delay marking](../../scripts/build_delay_hotspots.py#L124),
+   [browser timings](../../app.js#L1861), and
+   [delay explanation](../../app.js#L4911).
 
    The builders retain affected observations by default and attach journey
    `exclusions` / cell `excluded_by` metadata. That is a reasonable way to
@@ -102,8 +102,8 @@ they establish failure conditions, not how often real visitors encounter them.
 
 4. **P2 — Live estimates use wall-clock arithmetic across the clock change.**
 
-   Location: [live_eta.py](../api/live_eta.py#L122); also audit the related
-   clock-based lateness calculation in [main.py](../api/main.py#L2827).
+   Location: [live_eta.py](../../api/live_eta.py#L122); also audit the related
+   clock-based lateness calculation in [main.py](../../api/main.py#L2827).
 
    `scheduled` is a London `ZoneInfo` datetime. Adding a `timedelta` to it
    performs local-clock arithmetic, which does not reliably represent elapsed
@@ -123,7 +123,7 @@ they establish failure conditions, not how often real visitors encounter them.
 
 5. **P2 — A slow planner response can overwrite the newer journey search.**
 
-   Location: [planner submission handler](../app.js#L11824).
+   Location: [planner submission handler](../../app.js#L11824).
 
    Each submit writes its eventual response directly into `plan-results`.
    There is no request generation/ownership check, including in the error path.
@@ -140,7 +140,7 @@ they establish failure conditions, not how often real visitors encounter them.
 
 6. **P2 — Planning “now” asks for journeys up to five minutes in the past.**
 
-   Location: [planner cache/time selection](../api/main.py#L1676).
+   Location: [planner cache/time selection](../../api/main.py#L1676).
 
    The backend floors the current time to a five-minute boundary, then sends
    that floored value to the routing provider. Neither backend nor frontend
@@ -159,8 +159,8 @@ they establish failure conditions, not how often real visitors encounter them.
 
 7. **P2 — The planner's request cap and cache do not cover several real cases.**
 
-   Locations: [get_plan](../api/main.py#L1682) and
-   [DailyQuota](../api/journey_planner.py#L34).
+   Locations: [get_plan](../../api/main.py#L1682) and
+   [DailyQuota](../../api/journey_planner.py#L34).
 
    Concurrent cache misses all call the provider. All caught HTTP/parse errors
    except 429 refund the request counter, even after a response was received.
@@ -185,9 +185,9 @@ they establish failure conditions, not how often real visitors encounter them.
 
 8. **P2 — Fare ingestion accepts future and expired prices as current.**
 
-   Locations: [validity selection](../scripts/build_fares.py#L158),
-   [table retention](../scripts/build_fares.py#L188), and
-   [fare lookup](../app.js#L12406).
+   Locations: [validity selection](../../scripts/build_fares.py#L158),
+   [table retention](../../scripts/build_fares.py#L188), and
+   [fare lookup](../../app.js#L12406).
 
    `parse_table` searches globally for the latest `FromDate` not later than
    today. It does not enforce the applicable period's end date or reject a
@@ -211,9 +211,9 @@ they establish failure conditions, not how often real visitors encounter them.
 
 9. **P2 — The public planner adds an undocumented location-sharing path.**
 
-   Locations: [location capture and request](../app.js#L11810),
-   [upstream coordinates](../api/main.py#L1689), and
-   [privacy notice](../privacy.html#L77).
+   Locations: [location capture and request](../../app.js#L11810),
+   [upstream coordinates](../../api/main.py#L1689), and
+   [privacy notice](../../privacy.html#L77).
 
    The planner's “My location” captures device coordinates, sends them to
    `/api/plan` to five decimal places, and the backend forwards the coordinates
