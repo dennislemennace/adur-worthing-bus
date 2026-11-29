@@ -2,10 +2,13 @@
 where anyone can read it.
 
 Asked for on 28 November 2026: "every new update posts a changelist". Each
-push's commits become an entry: the subject and the first paragraph of each
-commit message, with its short hash and a link to the whole comparison. The
-bot's own data commits are left out. No author names or addresses are
-written, only what changed.
+push's commits become an entry: the subject, the opening paragraph and the
+bullet lists after it (up to the first later paragraph of plain prose), with
+its short hash and a link to the whole comparison. Bullets stay bullets, and
+a heading line over a list ("Board (batch 3):") stays its heading. The bot's
+own data commits are left out. No author names or addresses are written,
+only what changed: trailer lines and any line with an email address are
+dropped, and an @name is put in code so the post notifies no one.
 
 `.github/workflows/changelist.yml` runs this on every push to main and
 posts the result as the notes of one release, `changes-latest` ("Site
@@ -33,6 +36,51 @@ EARLIER = 9           # earlier pushes listed under the newest in the notes
 ZERO = re.compile(r"0{40}")
 BOTS = ("github-actions[bot]", "dependabot[bot]")
 FIELD, RECORD = "\x1f", "\x1e"
+BULLET = re.compile(r"^[-*] +")
+# Lines never posted: an email address anywhere, or a trailer such as
+# Co-authored-by or Signed-off-by.
+PRIVATE = re.compile(r"\S+@\S+\.\w|^[A-Za-z][\w-]*-by:|^Claude-Session:", re.IGNORECASE)
+MENTION = re.compile(r"(?<![\w`])@([A-Za-z0-9][\w-]*)")
+
+
+def _defuse(text: str) -> str:
+    """An @name in code, so posting it notifies no one."""
+    return MENTION.sub(r"`@\1`", text)
+
+
+def _paragraph(text: str) -> tuple:
+    """One paragraph as (its prose, its bullets). A bullet's wrapped lines are
+    joined to it; prose before the first bullet is the prose."""
+    prose, points = [], []
+    for line in text.split("\n"):
+        s = line.strip()
+        if not s or PRIVATE.search(s):
+            continue
+        if BULLET.match(s):
+            points.append(BULLET.sub("", s))
+        elif points:
+            points[-1] += " " + s
+        else:
+            prose.append(s)
+    return " ".join(prose), points
+
+
+def summarise(body: str) -> tuple:
+    """(summary, sections) from a commit body. The summary is the opening
+    paragraph's prose. A section is a bullet list, titled by the line over it
+    ("Board (batch 3):") if any. Lists are taken until the first later
+    paragraph with no bullets, usually notes on tests or method."""
+    summary, sections = "", []
+    paras = [p for p in re.split(r"\n\s*\n", body.strip()) if p.strip()]
+    for i, para in enumerate(paras):
+        prose, points = _paragraph(para)
+        if not points:
+            if i == 0:
+                summary = _defuse(prose)
+                continue
+            break
+        sections.append({"title": _defuse(prose.rstrip(":").strip()), "points": [_defuse(p) for p in points]})
+    return summary, sections
 
 
 def _git(*args, cwd=None) -> str:
@@ -59,9 +107,9 @@ def commits(before: str, after: str, cwd=None) -> list:
         sha, author, when, subject, body = parts[:5]
         if author in BOTS:
             continue
-        first = body.strip().split("\n\n")[0] if body.strip() else ""
-        out.append({"sha": sha[:7], "subject": subject.strip(), "summary": " ".join(first.split()),
-                    "date": when})
+        summary, sections = summarise(body)
+        out.append({"sha": sha[:7], "subject": _defuse(subject.strip()), "summary": summary,
+                    "sections": sections, "date": when})
     return out
 
 
@@ -85,6 +133,12 @@ def notes(history: list) -> str:
         lines.append(f"- **{c['subject']}** (`{c['sha']}`)")
         if c["summary"]:
             lines.append(f"  {c['summary']}")
+        for s in c.get("sections") or []:
+            if s["title"]:
+                lines.append(f"  - {s['title']}:")
+                lines += [f"    - {p}" for p in s["points"]]
+            else:
+                lines += [f"  - {p}" for p in s["points"]]
     lines += ["", f"[Every change in this update]({newest['compare_url']})", ""]
     if len(history) > 1:
         lines += ["## Earlier updates", ""]

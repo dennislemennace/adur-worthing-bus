@@ -52,6 +52,32 @@ def test_a_push_lists_its_own_commits_without_the_bots_or_any_address(tmp_path):
         "an author's name or address was posted"
 
 
+def test_bullet_lists_stay_lists_and_nothing_private_is_posted(tmp_path):
+    # Found previewing the first post on 29 November: a body written as a list
+    # came out as one run-on line with dashes in it, and a one-line lead-in
+    # ("From Codex's review of 28 November.") was all a commit said.
+    git, commit = _repo(tmp_path)
+    before = commit("one")
+    commit("Board fixes\n\nFrom a review.\n\n- Departed needs the bus\n  well past the stop.\n"
+           "- Thanks to @someone for it.\n\nBoard (batch 3):\n- A route chip asks for that route.\n\n"
+           "Tests: prose about tests, not posted.\n\nCo-authored-by: A Person <a@example.org>")
+    after = commit("Only a trailer\n\nSigned-off-by: A Person <a@example.org>")
+    found = bc.commits(before, after, cwd=tmp_path)
+    assert found[0]["summary"] == "From a review."
+    assert found[0]["sections"] == [
+        {"title": "", "points": ["Departed needs the bus well past the stop.", "Thanks to `@someone` for it."]},
+        {"title": "Board (batch 3)", "points": ["A route chip asks for that route."]}]
+    assert found[1]["summary"] == "" and found[1]["sections"] == []
+    notes = tmp_path / "notes.md"
+    bc.main(["--before", before, "--after", after, "--repo", "o/s", "--json", str(tmp_path / "c.json"),
+             "--notes", str(notes)], now=NOW, cwd=tmp_path)
+    text = notes.read_text()
+    assert ("- **Board fixes** (`" in text and "  From a review.\n  - Departed needs the bus well past the stop.\n"
+            in text), text
+    assert "  - Board (batch 3):\n    - A route chip asks for that route.\n" in text, text
+    assert "prose about tests" not in text and "example.org" not in text and "A Person" not in text
+
+
 def test_the_history_keeps_the_newest_first_and_only_so_many(tmp_path):
     git, commit = _repo(tmp_path)
     before = commit("one")
