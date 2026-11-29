@@ -30,8 +30,11 @@ jobs:
       - name: Re-enable every scheduled workflow
         env:
           GH_TOKEN: ${{ github.token }}
+        # collect-notices.yml is left out while it is paused: both operators'
+        # sites refuse requests from GitHub's runners (HTTP 403, 29 Nov 2026),
+        # so it failed every hour. Add it back when it has a source it can read.
         run: |
-          for wf in process-snapshots.yml update-timetable.yml keep-warm.yml collect-notices.yml keepalive.yml; do
+          for wf in process-snapshots.yml update-timetable.yml keep-warm.yml keepalive.yml; do
             gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" \
               && echo "enabled $wf" || echo "::warning::could not enable $wf"
           done
