@@ -22,6 +22,10 @@ def on(monkeypatch):
     monkeypatch.setattr(pl, "PREDICTION_LOG_TOKEN", "t")
     monkeypatch.setattr(pl, "_buffer", [])
     monkeypatch.setattr(pl, "stats", {"recorded": 0, "sent": 0, "dropped": 0})
+    # A whole number of seconds. Left at the import's time.monotonic(),
+    # (t + 300) - t came out a hair under 300 for about 1 start time in 8,000,
+    # and the batch was not yet due: CI failed that way on 29 November 2026.
+    monkeypatch.setattr(pl, "_last_flush", 1000.0)
 
 
 def a_row(i=0):
