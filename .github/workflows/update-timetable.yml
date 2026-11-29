@@ -268,6 +268,22 @@ jobs:
         if: always()
         run: python scripts/check_freshness.py --notices "$NOTICES" || true
 
+      # Known vulnerabilities in the API's pinned packages (audit problem 13).
+      # A warning and an issue, not a failed check: CI gates deploys, and an
+      # advisory published overnight must not hold up an urgent fix.
+      # Dependabot's weekly pull request is what fixes it.
+      - name: Check the API's dependencies for known vulnerabilities
+        if: always()
+        run: |
+          pip install --quiet pip-audit==2.9.0
+          if pip-audit --requirement requirements.txt --progress-spinner off > audit.txt 2>&1; then
+            printf 'dependency-audit\tclear\n' >> "$NOTICES"
+          else
+            cat audit.txt
+            echo "::warning::pip-audit found known vulnerabilities in requirements.txt"
+            printf 'dependency-audit\twarn\tpip-audit found known vulnerabilities in requirements.txt on %s; see the log of this run.\n' "$(date -u +%Y-%m-%d)" >> "$NOTICES"
+          fi
+
       # Dated releases are evidence inputs. Do not prune a timetable that an
       # immutable observation build may reference. Each reliability archive
       # also retains its exact input timetable and full hash.

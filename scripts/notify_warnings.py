@@ -67,9 +67,15 @@ TITLES = {
     "detected-diversion": "Buses have stopped passing some stops ({arg})",
     "notices-collect": "{arg}'s service updates could not be read",
     "stale-data": "Hand-kept data is due a check ({arg})",
+    "dependency-audit": "A package the API uses has a known vulnerability",
 }
 
 ADVICE = {
+    "dependency-audit": (
+        "`pip-audit` found a published vulnerability in a package pinned in requirements.txt; the run log "
+        "names the package, the advisory and the fixed version. Dependabot's weekly pull request usually "
+        "carries the fix: merge it once its tests pass. If no fixed version exists yet, read the advisory "
+        "to see whether this site uses the affected part, and note it here."),
     "stale-data": (
         "A curated file has gone longer than its limit since someone checked it against its source "
         "(`scripts/check_freshness.py` lists the limits: a month for fares and zones, three for "
