@@ -7144,6 +7144,7 @@ async function fetchVehicles() {
     // rather than at the next refresh, and so the filter can list operators
     // with the counts actually in the feed.
     state.lastVehicles = data.vehicles;
+    state.quietOperators = data.quiet_operators || [];
     if (state.busFilterOpen) renderBusFilter();
 
     // A request in flight when the user switched to a non-live view (Route or
@@ -7311,11 +7312,27 @@ function liveStatsHtml(c, at = new Date()) {
     </details>`;
 }
 
+/** "No live positions from Brighton & Hove Buses since 23:00": an operator
+ *  whose buses have all stopped reporting while its timetable has them out
+ *  (api/main.py quiet_operators). On 29 November 2026 B&H's feed stopped at
+ *  23:00 and the map simply had none of its buses, with nothing to say why.
+ *  An operator the reader has hidden is not named. Pure. */
+function quietOperatorsHtml(list, shown = operatorShown) {
+  return (list || []).filter(q => q && q.operator && shown(q.operator)).map(q => {
+    const at = q.last_report ? new Date(q.last_report) : null;
+    const since = at && !isNaN(at) ? ` since ${escapeHtml(londonClock(at))}` : "";
+    return `<p class="live-quiet" role="status"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+      <span>No live positions from ${escapeHtml(getOperatorName(q.operator))}${since}. Its buses should be
+        running, but their positions have stopped reaching the national bus data feed, so they are missing
+        from the map and its stops may show timetable times.</span></p>`;
+  }).join("");
+}
+
 function renderLiveStats() {
   const host = document.getElementById("live-stats");
   if (!host) return;
   const html = state.viewMode === "live" && state.busesVisible !== false
-    ? liveStatsHtml(liveStatsCounts(state.lastVehicles), new Date()) : "";
+    ? quietOperatorsHtml(state.quietOperators) + liveStatsHtml(liveStatsCounts(state.lastVehicles), new Date()) : "";
   const open = host.querySelector("details")?.open;
   host.innerHTML = html;
   if (open) host.querySelector("details")?.setAttribute("open", "");

@@ -1392,6 +1392,34 @@ class Timetable:
         return service_runs_on(self.calendar, self.calendar_dates,
                                service_id, day)
 
+    def trips_started(self, noc: str, when, window_secs: int) -> int:
+        """How many of operator `noc`'s journeys left their first stop in the
+        `window_secs` up to `when`, each on its own service day: so at 00:20
+        yesterday's 23:50 counts, as GTFS writes it 24:xx on yesterday's day.
+
+        Says whether an operator should have buses on the road, for telling a
+        feed that has stopped from a day that is over (api/main.py
+        `quiet_operators`). Its first departure only: a journey that started
+        within the window is very likely still running.
+        """
+        con = self._conn()
+        if con is None or not noc:
+            return 0
+        from datetime import timedelta
+        from zoneinfo import ZoneInfo
+        local = when.astimezone(ZoneInfo("Europe/London"))
+        secs = local.hour * 3600 + local.minute * 60 + local.second
+        total = 0
+        for back, now_secs in ((0, secs), (1, secs + 86400)):
+            day = local.date() - timedelta(days=back)
+            rows = con.execute(
+                "SELECT t.service_id, COUNT(*) FROM trip_endpoints te "
+                "JOIN trips t ON t.tid = te.tid JOIN routes r ON r.rid = t.rid "
+                "WHERE r.noc = ? AND te.first_secs BETWEEN ? AND ? GROUP BY t.service_id",
+                (noc, now_secs - window_secs, now_secs))
+            total += sum(n for service_id, n in rows if self.runs_on(service_id, day))
+        return total
+
     def service_window(self) -> tuple:
         """The first and last dates this build describes any service on.
 

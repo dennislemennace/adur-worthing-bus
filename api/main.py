@@ -108,6 +108,15 @@ def _upstream_failure(exc: Exception) -> str:
 # Drop vehicles whose last RecordedAtTime is older than this. Clears out
 # depot-parked buses that stop reporting (and BODS "zombie" vehicles).
 VEHICLE_STALE_SECONDS = 300
+# An operator is called quiet (`quiet_operators`) when at least this many of
+# its buses reported in the last QUIET_RECENT_SECS, none is fresh, and its
+# timetable has at least this many journeys under way.
+QUIET_RECENT_SECS = 3600
+QUIET_MIN_BUSES = 2
+# Test data in the live feed, never a bus ("DummyOperator", 29 Nov 2026).
+TEST_OPERATOR = re.compile(r"^(dummy|test)", re.IGNORECASE)
+# Each operator's last-seen reports from the latest SIRI-VM fetch.
+_FEED_STATUS: dict = {"operators": {}}
 
 # ── Live predictions: TransportAPI (formerly Traveline NextBuses) ──
 # The variables keep their NEXTBUSES_ names so the Render settings need no
@@ -1097,7 +1106,8 @@ async def get_vehicles():
               "origin_aimed_departure"}
     public = [{k: val for k, val in v.items() if k not in hidden}
               for v in vehicles]
-    return {"vehicles": public, "count": len(public)}
+    return {"vehicles": public, "count": len(public),
+            "quiet_operators": _FEED_STATUS.get("quiet", [])}
 
 
 @debug_router.get("/siri-sample")
@@ -1467,7 +1477,12 @@ async def _fetch_siri_vm() -> list:
         except httpx.RequestError:
             raise HTTPException(status_code=502,
                 detail="Could not reach BODS API.")
-    return _parse_siri_vm(resp.text)
+    status = {}
+    vehicles = _parse_siri_vm(resp.text, status=status)
+    # Read once by the vehicle fetch that asked for this (one at a time:
+    # cache_single_flight_async), to name operators whose feed has stopped.
+    _FEED_STATUS["operators"] = status
+    return vehicles
 
 
 async def _fetch_declared_journeys() -> dict:
@@ -1497,9 +1512,15 @@ async def _fetch_declared_journeys() -> dict:
             for v in vehicles if v.get("vehicle_id") and v.get("trip_id")}
 
 
-def _parse_siri_vm(xml_text: str, now: Optional[datetime] = None) -> list:
+def _parse_siri_vm(xml_text: str, now: Optional[datetime] = None,
+                   status: Optional[dict] = None) -> list:
     """Vehicles from a SIRI-VM delivery. `now` is for replaying a recorded
-    minute (scripts/score_served_estimates.py); live, it is the clock."""
+    minute (scripts/score_served_estimates.py); live, it is the clock.
+
+    `status`, if given, is filled with each operator's newest report and how
+    many reports came in the last hour and the last five minutes, stale ones
+    included: what `quiet_operators` needs to see a feed that has stopped.
+    """
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError:
@@ -1518,6 +1539,11 @@ def _parse_siri_vm(xml_text: str, now: Optional[datetime] = None) -> list:
         def jtext(tag):
             el = journey.find(f"s:{tag}", ns)
             return el.text.strip() if el is not None and el.text else ""
+
+        # Somebody's test data, published to the live feed: on 29 November
+        # 2026 a "DummyOperator" bus 123456 sat on the map in Brighton.
+        if TEST_OPERATOR.match(jtext("OperatorRef")):
+            continue
 
         loc = journey.find("s:VehicleLocation", ns)
         if loc is None:
@@ -1538,6 +1564,14 @@ def _parse_siri_vm(xml_text: str, now: Optional[datetime] = None) -> list:
         recorded_dt = _parse_iso_datetime(recorded_at)
         if recorded_dt is not None:
             age = (now_utc - recorded_dt).total_seconds()
+            if status is not None and jtext("OperatorRef"):
+                seen = status.setdefault(jtext("OperatorRef"), {"newest": None, "recent": 0, "fresh": 0})
+                if seen["newest"] is None or recorded_dt > seen["newest"]:
+                    seen["newest"] = recorded_dt
+                if age <= QUIET_RECENT_SECS:
+                    seen["recent"] += 1
+                if age <= VEHICLE_STALE_SECONDS:
+                    seen["fresh"] += 1
             if age > VEHICLE_STALE_SECONDS:
                 dropped_stale += 1
                 continue
@@ -1578,6 +1612,32 @@ def _parse_siri_vm(xml_text: str, now: Optional[datetime] = None) -> list:
     log.info("SIRI-VM parsed: %d vehicles (%d with onward calls)",
              len(vehicles), with_calls)
     return vehicles
+
+
+def quiet_operators(status: dict, scheduled, now: datetime) -> list:
+    """Operators whose positions have stopped while their buses should be out.
+
+    `status` is what `_parse_siri_vm` recorded; `scheduled(noc)` is how many
+    of that operator's journeys started in the last hour by the timetable.
+    Quiet means: at least two of its buses reported in the last hour, none in
+    the last five minutes, and the timetable has at least two journeys under
+    way. Every report going stale at once is a feed that has stopped (B&H and
+    Compass at 23:00 on 29 November 2026); buses finishing for the night are
+    not, which the timetable tells apart. A failing timetable names nobody.
+    """
+    out = []
+    for operator, seen in sorted(status.items()):
+        if seen["fresh"] or seen["recent"] < QUIET_MIN_BUSES or seen["newest"] is None:
+            continue
+        try:
+            due = scheduled(operator)
+        except Exception as exc:                # noqa: BLE001 — a hint, never a failure
+            log.info("Could not tell whether %s should be running: %s", operator, exc)
+            continue
+        if due >= QUIET_MIN_BUSES:
+            out.append({"operator": operator, "last_report": seen["newest"].isoformat(),
+                        "buses_last_hour": seen["recent"]})
+    return out
 
 
 def _extract_calls(journey, ns) -> list:
@@ -2837,7 +2897,17 @@ async def _fetch_and_match_vehicles() -> dict:
     # measured at its own report time, so a copy a minute or two old still
     # says how late each bus was, and the estimate handles the staleness.
     cache_set(RECENT_VEHICLES_KEY, {"vehicles": vehicles}, RECENT_VEHICLES_TTL)
-    _record_trails(vehicles, datetime.now(timezone.utc))
+    now = datetime.now(timezone.utc)
+    _record_trails(vehicles, now)
+    # An operator whose buses have all gone quiet while its timetable has them
+    # out: its feed has stopped, and the map says so rather than show nothing.
+    quiet = []
+    if tt is not None and _FEED_STATUS["operators"]:
+        quiet = await off_loop(quiet_operators, _FEED_STATUS["operators"],
+                               lambda noc: tt.trips_started(noc, now, QUIET_RECENT_SECS), now)
+    # Beside the positions it describes: /api/vehicles reads both from the
+    # same fetch, whichever cached copy it is served.
+    _FEED_STATUS["quiet"] = quiet
     return {"vehicles": vehicles, "count": len(vehicles)}
 
 

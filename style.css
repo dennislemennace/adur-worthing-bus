@@ -3442,6 +3442,11 @@ html.dark-mode .stop-cluster-icon {
 .live-stats { width: 100%; max-width: 34rem; margin: 0 0 var(--space-xs); text-align: left;
   font-size: var(--font-size-sm); color: var(--color-text); }
 .live-stats-line { margin: 0; line-height: 1.45; font-variant-numeric: tabular-nums; }
+/* An operator whose feed has stopped (quietOperatorsHtml): above the counts,
+   because it is why the counts are short. */
+.live-quiet { display: flex; gap: var(--space-xs); align-items: flex-start; margin: 0 0 var(--space-xs);
+  line-height: 1.45; color: var(--color-text); }
+.live-quiet .icon { flex: none; margin-top: 2px; color: var(--color-late); }
 .live-stats-when { font-weight: 700; }
 .live-stats-how summary { display: inline-flex; align-items: center; min-height: var(--target-min);
   cursor: pointer; color: var(--color-link); text-decoration: underline; text-underline-offset: 2px; }

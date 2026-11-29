@@ -1126,6 +1126,21 @@ test("the buses on the map are counted as the strip says, and the share is of th
   assert.doesNotMatch(html, /punctuality(?! over)/i, "called punctuality");
 });
 
+test("an operator whose feed has stopped is named over the map, not left out in silence", () => {
+  // 29 November 2026: B&H's positions stopped reaching BODS at 23:00 and the
+  // map showed no B&H buses with nothing to say why.
+  const app = loadApp();
+  const html = vm.runInContext("quietOperatorsHtml", app)(
+    [{ operator: "BHBC", last_report: "2026-11-29T23:00:26+00:00", buses_last_hour: 46 },
+     { operator: "SCSO", last_report: "2026-11-29T23:01:00+00:00", buses_last_hour: 3 }],
+    op => op !== "SCSO");
+  assert.match(html, /No live positions from Brighton &amp; Hove Buses since 23:00\./);
+  assert.match(html, /role="status"/);
+  assert.doesNotMatch(html, /Stagecoach/, "an operator the reader has hidden was still named");
+  assert.equal(vm.runInContext("quietOperatorsHtml", app)([]), "");
+  assert.equal(vm.runInContext("quietOperatorsHtml", app)(undefined), "");
+});
+
 test("a bus slides to its new place on a refresh, and jumps when the move cannot be one", () => {
   const app = loadApp();
   const st = vm.runInContext("state", app);
