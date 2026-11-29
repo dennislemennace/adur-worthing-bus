@@ -45,6 +45,14 @@ services:
     # deployment with nothing recording which was intended.
     runtimeVersion: "3.12"
     plan: free
+    # Deploy a push only once its GitHub Actions checks have passed (audit
+    # problem 10): a push that breaks the tests no longer reaches production.
+    # Render waits for every check on the commit and deploys nothing if one
+    # fails or none ran. The weekly timetable run deploys through its deploy
+    # hook (RENDER_DEPLOY_HOOK), which this does not affect. The dashboard's
+    # Settings > Auto-Deploy is what Render obeys for an existing service, so
+    # set "After CI Checks Pass" there too.
+    autoDeployTrigger: checksPass
     buildCommand: pip install -r requirements.txt
     # Planner query strings contain locations; avoid application access logs.
     startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT --no-access-log

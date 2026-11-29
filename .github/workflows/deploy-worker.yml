@@ -1,0 +1,63 @@
+name: Deploy the Worker
+
+# The Worker is the recorder, the evidence server and the submission relay,
+# and until now it was deployed by hand from a laptop (audit problem 10):
+# production could differ from the tested repository, and nobody could tell.
+# This deploys it from `main` once the Worker's own tests pass.
+#
+# Dormant until the repository has two secrets: CLOUDFLARE_API_TOKEN (a token
+# with the "Edit Cloudflare Workers" permission for this account only) and
+# CLOUDFLARE_ACCOUNT_ID. Without them every run says so and deploys nothing,
+# and deploying by hand (`cd worker && npx wrangler deploy`) still works.
+# Secrets the Worker itself uses stay where they are: `wrangler deploy` does
+# not touch them.
+
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/deploy-worker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer push waits rather than racing an older one.
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+
+      # The same tests CI runs. A recorder that fails them is not deployed.
+      - name: Test the Worker
+        run: node --test worker/test/*.js
+
+      - name: Check the deploy credentials are set
+        id: creds
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not both set, so nothing was deployed. Deploy by hand from worker/ with npx wrangler deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy
+        if: steps.creds.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
