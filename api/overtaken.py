@@ -7,10 +7,13 @@ and Portslade station, and the 2 overtakes 15 of the 46 46s between the Old
 Steine and the Holmbush Centre (docs/reliability/express-shortcuts-2026-11.md).
 
 For one departure, this finds the bus leaving after it, from the same stop
-or one within the walk the reader allows, that reaches the furthest stop the
-two share sooner. It is the timetable's answer, said as such: it changes no
-bus, so no second fare and no connection to miss, and a late express can
-still lose the race.
+or one within the walk the reader allows, that is still two minutes or more
+ahead furthest along the way: the place named is the furthest it reaches
+that much sooner. A place is a stop, or another pole of its name within
+PLACE_M, because operators sharing a road often use different poles of one
+stop (29 November 2026). It is the timetable's answer, said as such: it
+changes no bus, so no second fare and no connection to miss, and a late
+express can still lose the race.
 """
 
 import math
@@ -32,6 +35,11 @@ WALKS = {"0": 0, "200": 200, "5min": 5 * WALK_M_PER_MIN}
 # 2026: a straight 150 m can be far longer across a railway or a main road.
 # The hint says "about", and the reader can always choose "at this stop".
 WALK_DETOUR = 1.3
+# One place, several poles: stops of one name within this distance, such as
+# Churchill Square's stands. 29 November 2026 feedback: the 700 and the 2
+# stop at Churchill Square poles 150 m apart, so a 700 a few minutes ahead
+# of the 2 was never compared there.
+PLACE_M = 250
 
 
 def _metres(a: dict, b: dict) -> float:
@@ -80,18 +88,53 @@ def service_day_for(tt, trip_id: str, stop_id: str, now: datetime,
     return best[1]
 
 
-def _reaches(tt, other: str, board: str, dep0: int, shift: int, ahead: dict, order: dict):
-    """(when, where) the later bus reaches the furthest stop it shares with
-    the slower one, on the slower one's clock: where the two part, or the end.
-    None when they share no stop ahead."""
+def _place(tt, atco: str) -> frozenset:
+    """The poles that are one place to a passenger: `atco` and every other of
+    its name within PLACE_M. Cached on the timetable."""
+    cache = getattr(tt, "_overtaken_places", None)
+    if cache is None:
+        by_name: dict = {}
+        for a, s in tt.stops.items():
+            by_name.setdefault(s.get("name") or "", []).append(a)
+        cache = {"": by_name}
+        try:
+            tt._overtaken_places = cache
+        except AttributeError:
+            pass
+    if atco not in cache:
+        here = tt.stops.get(atco) or {}
+        out = {atco}
+        if here.get("lat") is not None and here.get("name"):
+            for a in cache[""].get(here["name"], ()):
+                s = tt.stops.get(a) or {}
+                if a != atco and s.get("lat") is not None and _metres(here, s) <= PLACE_M:
+                    out.add(a)
+        cache[atco] = frozenset(out)
+    return cache[atco]
+
+
+def _furthest_lead(tt, other: str, board: str, dep0: int, shift: int, ahead: list):
+    """(index, when, where, gain): the furthest place ahead of the slower bus
+    that the later one reaches MIN_GAIN_SECS or more sooner, on the slower
+    one's clock. `ahead` is the slower bus's [(when, atco, place)] after the
+    boarding stop. None when it is never that far ahead.
+
+    The furthest such place, not where the two part: on 29 November 2026 the
+    2 reached Olive Road minutes before the 46 it followed out of Holmbush,
+    and the 46 had caught up by the time the routes parted."""
     ocalls = [(s, a) for s, a in (tt.trip_stops_for(other) or []) if s is not None]
     j = next((k for k, (s, a) in enumerate(ocalls) if a == board and s == dep0), None)
     if j is None:
         return None
-    shared = [(s + shift, a) for s, a in ocalls[j + 1:] if a in ahead]
-    if not shared:
-        return None
-    return max(shared, key=lambda x: order[x[1]])
+    first: dict = {}
+    for s, a in ocalls[j + 1:]:
+        first.setdefault(a, s + shift)
+    found = None
+    for i, (slow_s, at, place) in enumerate(ahead):
+        times = [first[p] for p in place if p in first]
+        if times and slow_s - min(times) >= MIN_GAIN_SECS:
+            found = (i, min(times), at, slow_s - min(times))
+    return found
 
 
 def overtaken_by(tt, trip_id: str, stop_id: str, day, walk: str = "0") -> Optional[dict]:
@@ -108,8 +151,7 @@ def overtaken_by(tt, trip_id: str, stop_id: str, day, walk: str = "0") -> Option
     if idx is None or idx == len(calls) - 1:
         return None
     slow_dep = calls[idx][0]
-    ahead = {a: s for s, a in calls[idx + 1:]}
-    order = {a: i for i, (_s, a) in enumerate(calls)}
+    ahead = [(s, a, _place(tt, a)) for s, a in calls[idx + 1:]]
     trip = tt.trips.get(trip_id) or {}
     base = _service_origin(day)
     # Yesterday's, today's and tomorrow's service days on today's clock: not
@@ -130,25 +172,26 @@ def overtaken_by(tt, trip_id: str, stop_id: str, day, walk: str = "0") -> Option
                     runs[key] = tt.runs_on(*key)
                 if not runs[key]:
                     continue
-                reached = _reaches(tt, other, board, dep0, shift, ahead, order)
-                if reached is None:
+                lead = _furthest_lead(tt, other, board, dep0, shift, ahead)
+                if lead is None:
                     continue
-                at_s, at = reached
-                gain = ahead[at] - at_s
-                if gain < MIN_GAIN_SECS:
-                    continue
-                if best is None or gain > best["gain_secs"] or (gain == best["gain_secs"] and dep < best["_dep"]):
+                far, at_s, at, gain = lead
+                # The bus that stays ahead furthest, then the biggest lead
+                # there, then the sooner one to catch.
+                rank = (far, gain, -dep)
+                if best is None or rank > best["_rank"]:
                     route = tt.routes.get(o.get("route_id", "")) or {}
-                    best = {"_dep": dep, "trip_id": other, "service": route.get("short_name", ""),
+                    best = {"_rank": rank, "trip_id": other, "service": route.get("short_name", ""),
                             "operator": tt.noc_for_route(o.get("route_id", "")) if hasattr(tt, "noc_for_route") else "",
                             "departs_secs": dep, "board_atco": board,
                             "board_name": (tt.stops.get(board) or {}).get("name", board),
                             "walk_metres": round(metres / 10) * 10,
                             "at_atco": at, "at_name": (tt.stops.get(at) or {}).get("name", at),
-                            "slow_arrives_secs": ahead[at], "fast_arrives_secs": at_s, "gain_secs": int(gain)}
+                            "slow_arrives_secs": ahead[far][0], "fast_arrives_secs": at_s,
+                            "gain_secs": int(gain)}
     if best is None:
         return None
-    best.pop("_dep")
+    best.pop("_rank")
     slow_route = tt.routes.get(trip.get("route_id", "")) or {}
     best["slow_service"] = slow_route.get("short_name", "")
     best["slow_operator"] = tt.noc_for_route(trip.get("route_id", "")) if hasattr(tt, "noc_for_route") else ""

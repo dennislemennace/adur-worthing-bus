@@ -71,6 +71,35 @@ def test_a_slower_later_bus_and_a_small_gain_are_not_offered():
     assert overtaken.overtaken_by(tt, "SIX", "A", DAY) is None
 
 
+# ── Places, not poles (29 November 2026 feedback) ─────────────────────────
+# "2/700 from Shoreham High St to Brighton and 2/46 from Holmbush to Hove:
+# later buses that arrive earlier are not mentioned." Two causes in the real
+# timetable: the 700 and the 2 stop at different Churchill Square poles 150 m
+# apart, and the 2 is ahead of the 46 at Olive Road but not where they part.
+
+def test_a_later_bus_at_another_pole_of_the_same_stop_still_counts():
+    tt = Corridor()
+    tt.stops["C2"] = {"name": "Portslade Station", "lat": 50.8230, "lon": -0.1630}    # 140 m from C
+    tt._calls["ONEX"] = [(36180, "A"), (36720, "C2")]
+    r = overtaken.overtaken_by(tt, "SIX", "A", DAY)
+    assert r and r["service"] == "1X" and r["at_name"] == "Portslade Station" and r["gain_secs"] == 480, r
+    tt = Corridor()
+    tt.stops["C2"] = {"name": "Somewhere else", "lat": 50.8230, "lon": -0.1630}
+    tt._calls["ONEX"] = [(36180, "A"), (36720, "C2")]
+    assert overtaken.overtaken_by(tt, "SIX", "A", DAY) is None, "a different stop 140 m away is not the same place"
+
+
+def test_a_lead_part_of_the_way_is_said_where_it_still_holds():
+    tt = Corridor()
+    tt._calls["ONEX"] = [(36180, "A"), (36420, "B"), (37500, "C")]   # 3 min ahead at B, 5 behind at C
+    r = overtaken.overtaken_by(tt, "SIX", "A", DAY)
+    assert r and r["at_name"] == "Middle" and r["gain_secs"] == 180, r
+    tt._calls["TWOFIVE"] = [(36240, "A"), (36480, "B"), (37080, "C")]  # 2 min ahead at B, still 2 at C
+    r = overtaken.overtaken_by(tt, "SIX", "A", DAY)
+    assert r["service"] == "25" and r["at_name"] == "Portslade Station", \
+        "the bus that stays ahead further is the one to name"
+
+
 # ── Around midnight (Codex review, 28 November 2026) ──────────────────────
 
 class Overnight(Corridor):
