@@ -3,7 +3,7 @@
 Compared the previous review's commit `3c71322d1f3f154603f6d18ecc3501507116026f`
 with `61b5fdf` (31 commits; 77 changed files). This review concerns repository
 behaviour, not a verified inventory of what is currently deployed. The previous
-review is [here](REVIEW_DATA_METHODS_2026-09-25.md).
+review (25 September) is kept privately and is not part of this repository.
 
 The work improves timetable coverage, lossless delivery, recovery of missed
 recording days, stop information and disruption notices. However, the cleanup
