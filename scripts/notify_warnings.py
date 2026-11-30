@@ -68,9 +68,18 @@ TITLES = {
     "notices-collect": "{arg}'s service updates could not be read",
     "stale-data": "Hand-kept data is due a check ({arg})",
     "dependency-audit": "A package the API uses has a known vulnerability",
+    "matching-flagged": "Most of {arg}'s timings were flagged",
 }
 
 ADVICE = {
+    "matching-flagged": (
+        "Far more of this operator's measured timings carried a quality flag last night than in the fortnight "
+        "before (`scripts/check_matching_shares.py`), and flagged timings are kept off the delay map and the "
+        "journey times. It usually means the operator's feed has changed: on 2 November 2026 Stagecoach's "
+        "GTFS-RT began sending every bus twice and 97% of its timings were flagged for three weeks. Look at the "
+        "night's observations for the flags (`conflicting_declared_vehicles`, `ambiguous_visit` and so on) "
+        "and at the raw feed for that operator, fix the processor, then re-run the affected days from their "
+        "replay archives (docs/RUNBOOK.md)."),
     "dependency-audit": (
         "`pip-audit` found a published vulnerability in a package pinned in requirements.txt; the run log "
         "names the package, the advisory and the fixed version. Dependabot's weekly pull request usually "

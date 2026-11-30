@@ -765,6 +765,11 @@ def observe_day(tt, day, snapshots, atcos=None):
         "declared_by_start": len(declared_by_start),
         "measured_observations": sum(not r.get("estimated") for r in observations),
         "quality_flagged_observations": sum(bool(r.get("quality_flags")) for r in observations),
+        # The same, per operator: one operator's timings all flagged hid for
+        # three weeks inside the night's total (Stagecoach, November 2026;
+        # docs/LESSONS_2026-11.md, lesson 2). scripts/check_matching_shares.py
+        # compares each night with the fortnight before.
+        "by_operator": _by_operator(observations),
         # Minutes captured in each hour. "snapshots: 900" hides a three-hour
         # hole; twenty-four counts cannot. An hour that is *partly* recorded is
         # the interesting case — recording stopped and started again — so it is
@@ -795,6 +800,20 @@ def observe_day(tt, day, snapshots, atcos=None):
 # than "any missing minute": the feed drops the odd minute under load, and a
 # flag that fires most days is one nobody reads.
 HOUR_COMPLETE_MINS = 40
+
+
+def _by_operator(observations):
+    """{operator: {measured, flagged, declared}} over measured timings only:
+    an estimated stop is not a reading, so it is neither flagged nor clean."""
+    out = {}
+    for r in observations:
+        if r.get("estimated"):
+            continue
+        cell = out.setdefault(r.get("operator") or "", {"measured": 0, "flagged": 0, "declared": 0})
+        cell["measured"] += 1
+        cell["flagged"] += bool(r.get("quality_flags"))
+        cell["declared"] += r.get("match") == "declared"
+    return dict(sorted(out.items()))
 
 
 def coverage_by_hour(snapshot_secs):

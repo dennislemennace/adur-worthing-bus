@@ -185,6 +185,22 @@ def test_coverage_counts_only_journeys_that_could_have_been_seen(tt):
     assert coverage["recorded_from"] == "10:00" and coverage["recorded_to"] == "10:39"
 
 
+def test_each_operators_measured_and_flagged_timings_are_counted(tt):
+    # Lesson 2 (docs/LESSONS_2026-11.md): 97% of Stagecoach's timings were
+    # flagged for three weeks and the night's single total hid it among
+    # everyone else's. The alarm needs each operator's own share.
+    obs, coverage = observations(tt, day_of(range(600, 640)))
+    by_op = coverage["by_operator"]
+    measured = [r for r in obs if not r.get("estimated")]
+    assert measured, "the fixture measured nothing"
+    for op in {r["operator"] for r in measured}:
+        mine = [r for r in measured if r["operator"] == op]
+        assert by_op[op]["measured"] == len(mine)
+        assert by_op[op]["flagged"] == sum(bool(r.get("quality_flags")) for r in mine)
+        assert by_op[op]["declared"] == sum(r.get("match") == "declared" for r in mine)
+    assert sum(c["measured"] for c in by_op.values()) == coverage["measured_observations"]
+
+
 def test_a_hole_in_the_recording_is_visible_hour_by_hour():
     # "900 snapshots" between 05:00 and 23:59 looks like a full day and can
     # hide three hours of nothing. The hour that went missing is the hour whose

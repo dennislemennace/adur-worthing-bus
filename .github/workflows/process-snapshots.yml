@@ -317,6 +317,18 @@ jobs:
               else:
                   out.write("recording-gaps\tclear\n")
           PYGAPS
+          # One operator's timings suddenly mostly flagged, against its own
+          # published fortnight (Stagecoach, November 2026: lesson 2 of
+          # docs/LESSONS_2026-11.md). A warning, never a failure.
+          if curl --fail --silent --show-error --retry 3 \
+              https://adur-worthing-submissions.dennislemennace.workers.dev/journey-times/index.json \
+              -o matching-index.json; then
+            python scripts/check_matching_shares.py --summary "data/reliability/${{ steps.day.outputs.day }}.json" \
+              --index matching-index.json --notices "$NOTICES" \
+              || echo "::warning::could not compare each operator's flagged share with the fortnight before"
+          else
+            echo "::warning::could not fetch the published index to compare flagged shares"
+          fi
 
       - name: Restore every known input and archive replay evidence
         env:
