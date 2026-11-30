@@ -134,6 +134,9 @@ test("saved stops sit above the search as small boards, escaped, and Recent leav
     [{ atco: "1490A", name: "High Street" }, { atco: "1490B", name: "Ham Road" }]);
   assert.doesNotMatch(under, /data-home-stop="1490A"/, "a saved stop is listed again under Recent");
   assert.match(under, /data-home-stop="1490B"/);
+  // The last bus home lives in each stop's own panel, not on the home sheet
+  // (removed 30 November 2026).
+  assert.doesNotMatch(under, /home-lastbus/, "the home sheet still has a last-bus box");
 });
 
 test("blocked storage: nothing throws, nothing is claimed, and the reader is told", () => {

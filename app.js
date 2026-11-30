@@ -8495,8 +8495,9 @@ function homeSavedHtml(saved, nexts = {}) {
     saved.map(s => homeCardHtml(s, nexts[s.atco])).join("")}</ul>`;
 }
 
-/** Under the search: recent stops and the last bus home from the first saved
- *  stop; with nothing saved or recent, how saving works. */
+/** Under the search: recent stops; with nothing saved or recent, how saving
+ *  works. The last bus home is in each stop's own panel, not here (taken off
+ *  the home sheet 30 November 2026). */
 function homeSheetHtml(saved, recent) {
   const fresh = recent.filter(r => !saved.some(s => s.atco === r.atco));
   if (!saved.length && !fresh.length) {
@@ -8505,8 +8506,7 @@ function homeSheetHtml(saved, recent) {
   }
   return `${fresh.length ? `<h3 class="home-title">Recent</h3><ul class="home-recent">${fresh.map(s =>
       `<li><button type="button" class="home-recent-btn target-dense" data-home-stop="${escapeAttr(s.atco)}"
-        data-name="${escapeAttr(s.name)}">${escapeHtml(s.name)}</button></li>`).join("")}</ul>` : ""}
-    <div class="home-lastbus" id="home-lastbus"></div>`;
+        data-name="${escapeAttr(s.name)}">${escapeHtml(s.name)}</button></li>`).join("")}</ul>` : ""}`;
 }
 
 // While the home sheet shows, its boards keep up: every 30 seconds, so a bus
@@ -8542,15 +8542,6 @@ async function renderHomeSheet() {
       if (seq === state._homeSeq && !state.selectedStop && state.viewMode === "live"
           && !document.hidden && top && !top.hidden) renderHomeSheet();
     }, HOME_REFRESH_MS);
-    // The last bus home, from the first saved stop: the timetable's answer to
-    // "can I still get back tonight?" (/api/stop-span).
-    try {
-      const pos = (state.stopData || {})[saved[0].atco];
-      const span = await apiFetchMemo(`/api/stop-span?stopId=${encodeURIComponent(saved[0].atco)}${
-        pos ? `&lat=${pos.lat}&lon=${pos.lon}` : ""}`);
-      const box = document.getElementById("home-lastbus");
-      if (seq === state._homeSeq && box) { box.innerHTML = lastBusesHomeHtml(span); hydrateLastBus(box); }
-    } catch { /* the stops stand without it */ }
   }
 }
 
