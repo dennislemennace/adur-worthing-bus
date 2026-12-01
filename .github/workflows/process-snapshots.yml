@@ -428,17 +428,32 @@ jobs:
           printf 'served-scores\twarn\t%s: the board was not scored; see the log of this run.\n' \
             "${{ steps.day.outputs.day }}" >> "$NOTICES"
 
+      # The candidate build loads the whole window of observations, and two
+      # re-runs of November days lost their runner in it (30 November and
+      # 1 December 2026): the sign of memory running out. Swap lets a peak run
+      # slower instead of killing the machine; the build step logs each
+      # builder's peak, which says where the memory goes.
+      - name: Give the runner more swap
+        run: |
+          sudo fallocate -l 10G /mnt/extra.swap && sudo chmod 600 /mnt/extra.swap \
+            && sudo mkswap /mnt/extra.swap >/dev/null && sudo swapon /mnt/extra.swap \
+            || echo "::warning::could not add swap"
+          free -h
+
       - name: Build and validate the whole candidate before publishing
         run: |
+          # Each builder's peak memory and time in the log (GNU time), to find the one
+          # that runs the runner out of memory (two lost runners, 30 Nov and 1 Dec 2026).
+          if [ -x /usr/bin/time ]; then peak() { /usr/bin/time -f "peak %M KB in %e s: %C" "$@"; }; else peak() { "$@"; }; fi
           DAY="${{ steps.day.outputs.day }}"
           MONTH="${DAY:0:7}"
-          python scripts/build_journey_times.py --observations inputs/window \
+          peak python scripts/build_journey_times.py --observations inputs/window \
             --out journey-times --timetable data/timetable.sqlite
-          python scripts/query_reliability.py --observations inputs/month \
+          peak python scripts/query_reliability.py --observations inputs/month \
             --rollup "rollup-$MONTH.json"
           # The delay map reads nine weeks, not five: its quieter hours need that
           # long to reach 30 journeys over 5 days (scripts/prepare_reliability_inputs.py).
-          python scripts/build_delay_hotspots.py --observations inputs/window-long --out hotspot-preview.json \
+          peak python scripts/build_delay_hotspots.py --observations inputs/window-long --out hotspot-preview.json \
             --map-out hotspot-map --timetable data/timetable.sqlite --map-day "$DAY"
           # The full delay-map evidence: every traversal, about 560 MB as JSON
           # by 5 October 2026 and 52 MB compressed. Stored compressed, or seven
@@ -446,39 +461,39 @@ jobs:
           gzip -9nf hotspot-preview.json
           # Waiting, bunching and punctuality at timing points: a preview, small
           # per-service files the Simple view reads behind ?preview=1.
-          python scripts/build_headways.py --observations inputs/window --out-dir headways
+          peak python scripts/build_headways.py --observations inputs/window --out-dir headways
           # Allowances for recorded diversions, which the API adds to live
           # estimates past them (api/diversions.py). Written every night, empty
           # when no event asks for one, so an old file is always replaced.
-          python scripts/build_diversion_adjustments.py --observations inputs/window \
+          peak python scripts/build_diversion_adjustments.py --observations inputs/window \
             --out diversion-adjustments.json --today "$DAY"
           # Stops the buses have stopped passing, found in their positions and
           # published as detected, not confirmed. Each is a notice for the
           # maintainer, cleared when it ends (scripts/build_detected_diversions.py).
-          python scripts/build_detected_diversions.py --observations inputs/window \
+          peak python scripts/build_detected_diversions.py --observations inputs/window \
             --out detected-diversions.json --notices "$NOTICES" --previous-index previous-index.json
           # How each operator's journeys were identified: by journey ID, by
           # start time or from position. Shown beside the journey times.
-          python scripts/build_identification.py --observations inputs/window --out identification.json
+          peak python scripts/build_identification.py --observations inputs/window --out identification.json
           # How lateness changes between timing points, which the API adds to
           # live estimates (api/recovery.py). The 30th percentile passed its
           # test on days it never saw (docs/reliability/running-recovery-2026-10-25.md).
-          python scripts/build_running_recovery.py --observations "inputs/window/*.json.gz" \
+          peak python scripts/build_running_recovery.py --observations "inputs/window/*.json.gz" \
             --percentile 30 --out running-recovery.json
           # Which journey each bus goes on to run, so the board can time a
           # journey before its bus sets off (api/turnarounds.py). Every operator:
           # learned, it named the right journey more often than Stagecoach's
           # and Compass's own blocks (docs/reliability/next-journey-2026-11-03.md).
-          python scripts/build_turnarounds.py --observations "inputs/window/*.json.gz" \
+          peak python scripts/build_turnarounds.py --observations "inputs/window/*.json.gz" \
             --timetable data/timetable.sqlite --out turnarounds.json
           # One report per route, drawing the figures above together with
           # their denominators, method and sources (report.html reads them).
-          python scripts/build_route_reports.py --observations inputs/window \
+          peak python scripts/build_route_reports.py --observations inputs/window \
             --identification identification.json --headways-dir headways \
             --map-dir hotspot-map --out-dir route-reports
           # Time lost on the road in each ward, for Route view's Areas card,
           # from the delay map above and the wards in data/localities.json.
-          python scripts/build_ward_delays.py --map-dir hotspot-map --localities data/localities.json \
+          peak python scripts/build_ward_delays.py --map-dir hotspot-map --localities data/localities.json \
             --out ward-delays.json
           # One artifact per service map and waiting file, validated with the rest of the candidate.
           MAP_ARTIFACTS=()
@@ -489,9 +504,9 @@ jobs:
             MAP_ARTIFACTS+=(--artifact "served-accuracy.json=served-accuracy.json")
             for f in served/served-*.json; do MAP_ARTIFACTS+=(--artifact "$(basename "$f")=$f"); done
           fi
-          python scripts/check_published.py --journey-times journey-times \
+          peak python scripts/check_published.py --journey-times journey-times \
             --summaries "data/reliability/$DAY.json" "rollup-$MONTH.json"
-          python scripts/publication_bundle.py --journey-times journey-times \
+          peak python scripts/publication_bundle.py --journey-times journey-times \
             --artifact "observations-$DAY.json.gz=observations-$DAY.json.gz" \
             --artifact "summary-$DAY.json=data/reliability/$DAY.json" \
             --artifact "rollup-$MONTH.json=rollup-$MONTH.json" \
