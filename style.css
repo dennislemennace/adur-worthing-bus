@@ -3112,6 +3112,20 @@ html.a11y-reduce-motion .a11y-switch::after { transition: none; }
 .a11y-choice--toggle { align-items: flex-start; padding-block: var(--space-xs); }
 .a11y-choice--toggle input { margin-top: 2px; }
 
+/* The live view's language (i18n.js). */
+.lang-english-note { margin: 0; padding: var(--space-xs) var(--space-md); font-size: var(--font-size-sm);
+  color: var(--color-text-muted); border-bottom: 1px solid var(--color-border); }
+.a11y-lang-label { display: block; margin-bottom: var(--space-xs); font-size: var(--font-size-md); color: var(--color-text); }
+.a11y-lang-label small { display: block; margin-top: 2px; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.a11y-lang-select {
+  width: 100%; min-height: var(--target-min); padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  background: var(--color-surface); color: var(--color-text); font: inherit;
+}
+.a11y-lang-select:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+.a11y-lang-note { margin: var(--space-xs) 0 0; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.a11y-lang-note a { color: var(--color-link); }
+
 .a11y-choice small {
   display: block;
   margin-top: 2px;

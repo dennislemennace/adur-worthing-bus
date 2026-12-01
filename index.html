@@ -454,6 +454,21 @@
             </label>
           </fieldset>
 
+          <!-- The live view's language (i18n.js, 30 November 2026). Offered to
+               everyone once the translations are checked; until then only with
+               ?preview=1 (CONFIG.LANGUAGES_PUBLIC). Options are built by app.js,
+               each written in its own language. -->
+          <fieldset class="a11y-group" id="a11y-lang-group" hidden>
+            <legend data-i18n="a11y.language.legend">Language</legend>
+            <label class="a11y-lang-label" for="a11y-lang">
+              <span data-i18n="a11y.language.label">Live bus tracking in</span>
+              <small data-i18n="a11y.language.scope">The map, stop boards and bus details. Other sections, stop
+                names and operators' notices stay in English.</small>
+            </label>
+            <select id="a11y-lang" class="a11y-lang-select"></select>
+            <p class="a11y-lang-note" id="a11y-lang-note" hidden></p>
+          </fieldset>
+
           <button type="button" class="btn-text a11y-reset" id="a11y-reset">Reset to defaults</button>
         </div>
       </dialog>
@@ -492,6 +507,11 @@
               aria-label="Resize panel" aria-expanded="true">
         <span class="sheet-handle-grip" aria-hidden="true"></span>
       </button>
+
+      <!-- Only live bus tracking is translated (i18n.js). Another section,
+           opened in another language, says it is in English, in that language. -->
+      <p class="lang-english-note" id="lang-english-note" role="note" hidden
+         data-i18n="lang.englishOnly">This section is in English.</p>
 
       <!-- === LIVE MODE PANELS (Stop / Bus) === -->
       <div class="panel-mode" data-mode="live">
@@ -1750,6 +1770,7 @@
   <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
 
   <!-- Main application script -->
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
   <script src="conference.js"></script>
   <script src="discover.js"></script>

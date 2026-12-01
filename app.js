@@ -37,6 +37,11 @@ const CONFIG = {
   // behind their own switches below.
   JOURNEY_TIMES_PUBLIC: true,
 
+  // The live view in seven more languages (i18n.js, 30 November 2026). The
+  // translations are machine-drafted until a fluent person has checked each;
+  // until then the picker shows only with ?preview=1.
+  LANGUAGES_PUBLIC: false,
+
   // The view has two halves with separate switches, because they make claims
   // of different strength. Simple answers a passenger in plain words from the
   // shared default filters. Detailed exposes every evidence control, and the
@@ -657,6 +662,9 @@ async function init() {
   // Before initMap, which reads motionReduced() to decide whether Leaflet
   // animates at all. The pre-paint script already applied the classes.
   state.a11y = readA11ySettings();
+  // The chosen language before anything is drawn, so the live view never
+  // shows in English first. English needs nothing fetched.
+  if (languagesAvailable() && state.a11y.lang !== "en") await i18nUse(state.a11y.lang);
 
   initMap();
   initLocateControl();
@@ -11809,7 +11817,35 @@ function normaliseA11y(raw) {
     reduceMotion: r.reduceMotion === true,
     cvd: r.cvd === true,
     stepFree: r.stepFree === true,
+    // The live view's language (i18n.js): one the site offers, or English.
+    lang: typeof r.lang === "string" && I18N_LANGUAGES.some(l => l.code === r.lang) ? r.lang : "en",
   };
+}
+
+/** Whether the language picker is offered: to everyone once the translations
+ *  have been checked (CONFIG.LANGUAGES_PUBLIC), until then with ?preview=1. */
+function languagesAvailable() {
+  return Boolean(CONFIG.LANGUAGES_PUBLIC) || previewEnabled();
+}
+
+/** Only live bus tracking is translated. In any other view, read in another
+ *  language, the panel says it is in English and is marked lang="en", so a
+ *  screen reader reads it with an English voice. */
+function syncEnglishOnlyNote() {
+  const note = document.getElementById("lang-english-note");
+  const panel = document.getElementById("departure-panel");
+  const english = i18n.lang === "en" || state.viewMode === "live";
+  if (note) { note.hidden = english; note.lang = i18n.lang; }
+  if (panel) {
+    if (english) panel.removeAttribute("lang");
+    else panel.setAttribute("lang", "en-GB");
+  }
+}
+
+/** The picker's options, each language in its own words. Pure. */
+function languageOptionsHtml(selected) {
+  return I18N_LANGUAGES.map(l => `<option value="${escapeAttr(l.code)}" lang="${escapeAttr(l.code)}"${
+    l.dir === "rtl" ? ' dir="rtl"' : ""}${l.code === selected ? " selected" : ""}>${escapeHtml(l.name)}</option>`).join("");
 }
 
 function readA11ySettings() {
@@ -11901,6 +11937,20 @@ function syncA11yControls() {
   if (cvd) cvd.checked = s.cvd;
   const stepFree = d.querySelector("#a11y-stepfree");
   if (stepFree) stepFree.checked = s.stepFree;
+  const langGroup = d.querySelector("#a11y-lang-group");
+  const lang = d.querySelector("#a11y-lang");
+  if (langGroup) langGroup.hidden = !languagesAvailable();
+  if (lang) lang.innerHTML = languageOptionsHtml(s.lang);
+  const note = d.querySelector("#a11y-lang-note");
+  if (note) {
+    // A drafted translation says so until a fluent person has checked it.
+    const draft = s.lang !== "en" && !(i18n.meta && i18n.meta.reviewed);
+    note.hidden = !draft;
+    if (draft) {
+      note.innerHTML = `${t("a11y.language.draft", "Machine-translated draft, not yet checked by a fluent speaker.")}
+        <a href="contact.html">${t("a11y.language.report", "Tell us about a mistake")}</a>`;
+    }
+  }
 }
 
 function openA11yDialog(returnFocusTo) {
@@ -12005,13 +12055,25 @@ function bindA11yControls() {
   if (cvd) cvd.addEventListener("change", () => update({ cvd: cvd.checked }));
   const stepFree = d.querySelector("#a11y-stepfree");
   if (stepFree) stepFree.addEventListener("change", () => update({ stepFree: stepFree.checked }));
+  // A new language is kept, then the page is loaded again in it: every view
+  // and every message is drawn afresh, and the address (with ?preview=1)
+  // stays as it was.
+  const lang = d.querySelector("#a11y-lang");
+  if (lang) lang.addEventListener("change", () => {
+    if (lang.value === state.a11y.lang) return;
+    update({ lang: lang.value });
+    track(`a11y-language-${state.a11y.lang}`);
+    location.reload();
+  });
   const reset = d.querySelector("#a11y-reset");
   if (reset) reset.addEventListener("click", () => {
+    const wasLang = state.a11y.lang;
     const defaults = normaliseA11y({});
     applyA11ySettings(defaults);
     saveA11ySettings(defaults);
     track("a11y-reset");
     syncA11yControls();
+    if (wasLang !== "en") location.reload();
   });
   d.querySelectorAll("[data-close-a11y]").forEach(b => b.addEventListener("click", () => d.close()));
   d.addEventListener("close", () => {
@@ -13437,6 +13499,7 @@ async function applyViewMode() {
   // it. Desktop has no sheet, so it always opens expanded.
   setSheetDetent(isSheetLayout() ? defaultDetentForViewport() : "half");
   syncStopAccessControl();
+  syncEnglishOnlyNote();
 
   // Journey-time stop highlights belong to one view. Cleared here rather than
   // in each of the six other branches, because the rule this repo learned the

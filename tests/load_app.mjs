@@ -62,6 +62,8 @@ export function loadApp() {
 
   const code = readFileSync(join(ROOT, "app.js"), "utf8");
   const ctx = vm.createContext(sandbox);
+  // As index.html loads them: the translations first, which app.js uses.
+  vm.runInContext(readFileSync(join(ROOT, "i18n.js"), "utf8"), ctx, { filename: "i18n.js" });
   vm.runInContext(code, ctx, { filename: "app.js" });
   return ctx;
 }

@@ -23,8 +23,26 @@ const norm = (raw) => plain(vm.runInContext(`normaliseA11y(${JSON.stringify(raw)
 const INDEX = readFileSync(join(ROOT, "index.html"), "utf8");
 
 test("nothing stored means every setting at its default", () => {
-  assert.deepEqual(norm({}), { textScale: 1, reduceMotion: false, cvd: false, stepFree: false });
-  assert.deepEqual(norm(null), { textScale: 1, reduceMotion: false, cvd: false, stepFree: false });
+  const defaults = { textScale: 1, reduceMotion: false, cvd: false, stepFree: false, lang: "en" };
+  assert.deepEqual(norm({}), defaults);
+  assert.deepEqual(norm(null), defaults);
+});
+
+test("the language is one the site offers, or English", () => {
+  assert.equal(norm({ lang: "pl" }).lang, "pl");
+  assert.equal(norm({ lang: "zh-Hans" }).lang, "zh-Hans");
+  assert.equal(norm({ lang: "xx" }).lang, "en", "an unknown language was kept");
+  assert.equal(norm({ lang: 7 }).lang, "en");
+  // The picker is offered only once the translations are public, or with
+  // ?preview=1 while they are drafts; it lists every language in its own words.
+  const group = INDEX.slice(INDEX.indexOf('id="a11y-lang-group"') - 60, INDEX.indexOf("</fieldset>", INDEX.indexOf('id="a11y-lang-group"')));
+  assert.match(group, /<fieldset class="a11y-group" id="a11y-lang-group" hidden>/);
+  assert.match(group, /<select id="a11y-lang"/);
+  const options = vm.runInContext("languageOptionsHtml('fr')", app);
+  assert.match(options, /<option value="pl" lang="pl">Polski<\/option>/);
+  assert.match(options, /<option value="ar" lang="ar" dir="rtl">العربية<\/option>/);
+  assert.match(options, /<option value="fr" lang="fr" selected>Français<\/option>/);
+  assert.equal((options.match(/<option /g) || []).length, 8);
 });
 
 test("a text size that is not one of the offered steps is ignored", () => {
