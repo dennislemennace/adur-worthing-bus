@@ -283,16 +283,21 @@ What happens on sending (a new `/survey` route on the existing Worker):
 | In-person sessions alongside January's fieldwork | You and volunteers | January, in term time |
 | `scripts/survey_export.py`, results page, Network Updates article | Claude | February, feeding Phase 4 (re-aiming the objectives at the combined authority) |
 
-## 10. Open questions
+## 10. Decisions (30 November 2026, by you)
 
-1. **Name.** For example "Your buses, your say: the Sussex coast bus survey".
-2. **Launch:** on the web in December after the pilot, or everything together
-   in January?
-3. **D3:** keep the disability question with its own consent, or drop it and
-   keep A1 and A2?
-4. **Council area:** add "Which council area do you live in?" next to the
-   postcode district, to settle the districts that straddle a boundary?
-5. **Retention:** two years after closing?
-6. **Prize draw:** recommended against. It brings in contact details and
-   motivated answering.
-7. **Languages:** English only, or translations later?
+The open questions, settled. Each overrides anything earlier in this design.
+
+1. **Name:** "Your buses, your say: the Sussex coast bus survey".
+2. **Launch:** everything together in January, web and in person, in term time
+   and after the December strikes and Christmas. The pilot runs in early January.
+3. **D3 is dropped.** No disability question and no health data held; A1 and
+   A2 (experience of step-free access and help boarding) stay. Section 7's
+   explicit-consent arrangements for D3 are no longer needed.
+4. **Council area only where the postcode straddles a boundary.** After D1, a
+   respondent whose district straddles the Brighton & Hove / Adur line (BN41,
+   BN42) is asked "Which council area do you live in?" (Brighton & Hove / Adur
+   / not sure). Everyone else is placed by district alone.
+5. **Retention:** two years after the survey closes, then deleted; only the
+   published totals are kept.
+6. **No prize draw.**
+7. **English only.** Volunteers help people through it in person on the iPad.
