@@ -1,6 +1,6 @@
 {
   "_comment": "Who to write to about an objective, keyed by ONS area code. postcodes.io returns codes.ced and codes.admin_ward for a postcode at runtime; these are the same codes. Built by scripts/build_representatives.py from each council's own published directory — no address here is derived from a name pattern, and a councillor whose official address is not published is absent rather than guessed. Re-run after an election.",
-  "generated_on": "2026-09-07",
+  "generated_on": "2026-12-01",
   "geography": {
     "source": "ONS Open Geography Portal",
     "datasets": [
@@ -30,7 +30,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007563": {
       "name": "Churchill",
@@ -51,7 +51,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007564": {
       "name": "Cokeham",
@@ -72,7 +72,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007565": {
       "name": "Eastbrook",
@@ -93,7 +93,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007566": {
       "name": "Hillside",
@@ -114,7 +114,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007567": {
       "name": "Manor",
@@ -135,7 +135,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007568": {
       "name": "Marine",
@@ -156,7 +156,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007569": {
       "name": "Mash Barn",
@@ -177,7 +177,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007570": {
       "name": "Peverel",
@@ -198,7 +198,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007571": {
       "name": "St Mary's",
@@ -219,7 +219,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007572": {
       "name": "St Nicolas",
@@ -240,7 +240,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007573": {
       "name": "Southlands",
@@ -261,7 +261,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007574": {
       "name": "Southwick Green",
@@ -282,7 +282,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007575": {
       "name": "Widewater",
@@ -309,7 +309,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007694": {
       "name": "Broadwater",
@@ -336,7 +336,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007695": {
       "name": "Castle",
@@ -363,7 +363,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007696": {
       "name": "Central",
@@ -390,7 +390,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007697": {
       "name": "Durrington",
@@ -411,7 +411,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007698": {
       "name": "Gaisford",
@@ -438,7 +438,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007699": {
       "name": "Goring",
@@ -465,7 +465,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007700": {
       "name": "Heene",
@@ -492,7 +492,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007701": {
       "name": "Marine",
@@ -519,7 +519,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007702": {
       "name": "Northbrook",
@@ -540,7 +540,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007703": {
       "name": "Offington",
@@ -567,7 +567,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007704": {
       "name": "Salvington",
@@ -594,7 +594,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007705": {
       "name": "Selden",
@@ -621,7 +621,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05007706": {
       "name": "Tarring",
@@ -648,7 +648,7 @@
         }
       ],
       "source_url": "https://democracy.adur-worthing.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015398": {
       "name": "Brunswick & Adelaide",
@@ -669,7 +669,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015399": {
       "name": "Central Hove",
@@ -690,7 +690,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015400": {
       "name": "Coldean & Stanmer",
@@ -711,7 +711,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015401": {
       "name": "Goldsmid",
@@ -738,7 +738,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015402": {
       "name": "Hangleton & Knoll",
@@ -765,7 +765,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015403": {
       "name": "Hanover & Elm Grove",
@@ -792,7 +792,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015404": {
       "name": "Hollingdean & Fiveways",
@@ -819,7 +819,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015405": {
       "name": "Kemptown",
@@ -840,7 +840,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015406": {
       "name": "Moulsecoomb & Bevendean",
@@ -867,7 +867,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015407": {
       "name": "North Portslade",
@@ -888,7 +888,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015408": {
       "name": "Patcham & Hollingbury",
@@ -915,7 +915,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015409": {
       "name": "Preston Park",
@@ -942,7 +942,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015410": {
       "name": "Queen's Park",
@@ -954,10 +954,16 @@
           "email": "marina.lademacher@brighton-hove.gov.uk",
           "party": "Green Party",
           "url": "https://democracy.brighton-hove.gov.uk/mgUserInfo.aspx?UID=240072"
+        },
+        {
+          "name": "Mark Strong",
+          "email": "mark.strong@brighton-hove.gov.uk",
+          "party": "Green Party",
+          "url": "https://democracy.brighton-hove.gov.uk/mgUserInfo.aspx?UID=243642"
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015411": {
       "name": "Regency",
@@ -978,7 +984,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015412": {
       "name": "Rottingdean & West Saltdean",
@@ -999,7 +1005,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015413": {
       "name": "Round Hill",
@@ -1020,7 +1026,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015414": {
       "name": "South Portslade",
@@ -1041,7 +1047,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015415": {
       "name": "West Hill & North Laine",
@@ -1062,7 +1068,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015416": {
       "name": "Westbourne & Poets' Corner",
@@ -1083,7 +1089,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015417": {
       "name": "Westdene & Hove Park",
@@ -1110,7 +1116,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015418": {
       "name": "Whitehawk & Marina",
@@ -1131,7 +1137,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015419": {
       "name": "Wish",
@@ -1152,7 +1158,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E05015420": {
       "name": "Woodingdean",
@@ -1173,7 +1179,7 @@
         }
       ],
       "source_url": "https://democracy.brighton-hove.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000352": {
       "name": "Arlington, East Hoathly & Hellingly ED",
@@ -1188,7 +1194,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000353": {
       "name": "Ashdown & Conquest ED",
@@ -1203,7 +1209,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000354": {
       "name": "Baird & Ore ED",
@@ -1218,7 +1224,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000355": {
       "name": "Battle & Crowhurst ED",
@@ -1233,7 +1239,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000356": {
       "name": "Bexhill East ED",
@@ -1248,7 +1254,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000357": {
       "name": "Bexhill North ED",
@@ -1258,12 +1264,12 @@
         {
           "name": "Donald Walmsley",
           "email": "cllr.donald.walmsley@eastsussex.gov.uk",
-          "party": "Reform UK",
+          "party": "Conservative",
           "url": "https://democracy.eastsussex.gov.uk/mgUserInfo.aspx?UID=5294"
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000358": {
       "name": "Bexhill South ED",
@@ -1278,7 +1284,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000359": {
       "name": "Bexhill West ED",
@@ -1293,7 +1299,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000360": {
       "name": "Braybrooke & Castle ED",
@@ -1308,7 +1314,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000361": {
       "name": "Brede Valley & Marsham ED",
@@ -1323,7 +1329,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000362": {
       "name": "Central St. Leonards & Gensing ED",
@@ -1338,7 +1344,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000363": {
       "name": "Chailey ED",
@@ -1353,7 +1359,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000364": {
       "name": "Crowborough North & Jarvis Brook ED",
@@ -1368,7 +1374,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000365": {
       "name": "Crowborough South & St. Johns ED",
@@ -1383,7 +1389,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000366": {
       "name": "Devonshire ED",
@@ -1398,7 +1404,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000367": {
       "name": "Forest Row & Groombridge ED",
@@ -1413,7 +1419,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000368": {
       "name": "Hailsham Market ED",
@@ -1428,7 +1434,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000369": {
       "name": "Hailsham New Town ED",
@@ -1443,7 +1449,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000370": {
       "name": "Hampden Park ED",
@@ -1458,7 +1464,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000371": {
       "name": "Heathfield & Mayfield ED",
@@ -1473,7 +1479,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000372": {
       "name": "Hollington & Wishing Tree ED",
@@ -1488,7 +1494,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000373": {
       "name": "Langney ED",
@@ -1503,7 +1509,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000374": {
       "name": "Lewes ED",
@@ -1518,7 +1524,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000375": {
       "name": "Maresfield & Buxted ED",
@@ -1528,12 +1534,12 @@
         {
           "name": "Christina Coleman",
           "email": "cllr.christina.coleman@eastsussex.gov.uk",
-          "party": "Green Party",
+          "party": "Liberal Democrats",
           "url": "https://democracy.eastsussex.gov.uk/mgUserInfo.aspx?UID=5306"
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000376": {
       "name": "Maze Hill & West St. Leonards ED",
@@ -1548,7 +1554,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000377": {
       "name": "Meads ED",
@@ -1563,7 +1569,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000378": {
       "name": "Newhaven & Bishopstone ED",
@@ -1578,7 +1584,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000379": {
       "name": "Northern Rother ED",
@@ -1593,7 +1599,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000380": {
       "name": "Old Hastings & Tressell ED",
@@ -1608,7 +1614,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000381": {
       "name": "Old Town ED",
@@ -1623,7 +1629,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000382": {
       "name": "Ouse Valley West & Downs ED",
@@ -1638,7 +1644,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000383": {
       "name": "Peacehaven ED",
@@ -1653,7 +1659,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000384": {
       "name": "Pevensey & Stone Cross ED",
@@ -1668,7 +1674,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000385": {
       "name": "Polegate & Watermill ED",
@@ -1683,7 +1689,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000386": {
       "name": "Ratton ED",
@@ -1698,7 +1704,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000387": {
       "name": "Ringmer & Lewes Bridge ED",
@@ -1713,7 +1719,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000388": {
       "name": "Rother North West ED",
@@ -1728,7 +1734,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000389": {
       "name": "Rye & Eastern Rother ED",
@@ -1738,12 +1744,12 @@
         {
           "name": "Daniel Bradley",
           "email": "cllr.daniel.bradley@eastsussex.gov.uk",
-          "party": "Reform UK",
+          "party": "Independent",
           "url": "https://democracy.eastsussex.gov.uk/mgUserInfo.aspx?UID=5308"
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000390": {
       "name": "Seaford North ED",
@@ -1758,7 +1764,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000391": {
       "name": "Seaford South ED",
@@ -1773,7 +1779,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000392": {
       "name": "Sovereign ED",
@@ -1788,7 +1794,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000393": {
       "name": "St. Anthony's ED",
@@ -1803,7 +1809,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000394": {
       "name": "St. Helens & Silverhill ED",
@@ -1818,7 +1824,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000395": {
       "name": "Telscombe ED",
@@ -1833,7 +1839,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000396": {
       "name": "Uckfield North ED",
@@ -1848,7 +1854,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000397": {
       "name": "Uckfield South with Framfield ED",
@@ -1863,7 +1869,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000398": {
       "name": "Upperton ED",
@@ -1878,7 +1884,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000399": {
       "name": "Wealden East ED",
@@ -1893,7 +1899,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000400": {
       "name": "Wealden North East ED",
@@ -1908,7 +1914,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58000401": {
       "name": "Willingdon & South Downs ED",
@@ -1923,7 +1929,7 @@
         }
       ],
       "source_url": "https://democracy.eastsussex.gov.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001599": {
       "name": "Angmering & Findon ED",
@@ -1938,7 +1944,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001600": {
       "name": "Arundel & Courtwick ED",
@@ -1953,7 +1959,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001601": {
       "name": "Bersted ED",
@@ -1968,7 +1974,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001602": {
       "name": "Bewbush & Ifield West ED",
@@ -1983,7 +1989,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001603": {
       "name": "Billingshurst ED",
@@ -1998,7 +2004,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001604": {
       "name": "Bognor Regis East ED",
@@ -2013,7 +2019,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001605": {
       "name": "Bognor Regis West & Aldwick ED",
@@ -2028,7 +2034,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001606": {
       "name": "Bourne ED",
@@ -2043,7 +2049,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001607": {
       "name": "Bramber Castle ED",
@@ -2058,7 +2064,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001608": {
       "name": "Broadbridge ED",
@@ -2073,7 +2079,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001609": {
       "name": "Broadfield ED",
@@ -2088,7 +2094,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001610": {
       "name": "Broadwater ED",
@@ -2103,7 +2109,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001611": {
       "name": "Burgess Hill East ED",
@@ -2118,7 +2124,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001612": {
       "name": "Burgess Hill North ED",
@@ -2133,7 +2139,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001613": {
       "name": "Chichester East ED",
@@ -2148,7 +2154,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001614": {
       "name": "Chichester North ED",
@@ -2163,7 +2169,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001615": {
       "name": "Chichester South ED",
@@ -2178,7 +2184,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001616": {
       "name": "Chichester West ED",
@@ -2193,7 +2199,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001617": {
       "name": "Cissbury ED",
@@ -2208,7 +2214,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001618": {
       "name": "Cuckfield & Lucastes ED",
@@ -2223,7 +2229,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001619": {
       "name": "Durrington & Salvington ED",
@@ -2238,7 +2244,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001620": {
       "name": "East Grinstead Meridian ED",
@@ -2253,7 +2259,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001621": {
       "name": "East Grinstead South & Ashurst Wood ED",
@@ -2268,7 +2274,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001622": {
       "name": "East Preston & Ferring ED",
@@ -2283,7 +2289,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001623": {
       "name": "Felpham ED",
@@ -2298,7 +2304,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001624": {
       "name": "Fontwell ED",
@@ -2313,7 +2319,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001625": {
       "name": "Goring ED",
@@ -2328,7 +2334,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001626": {
       "name": "Hassocks & Burgess Hill South ED",
@@ -2343,7 +2349,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001627": {
       "name": "Haywards Heath East ED",
@@ -2358,7 +2364,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001628": {
       "name": "Haywards Heath Town ED",
@@ -2373,7 +2379,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001629": {
       "name": "Henfield ED",
@@ -2388,7 +2394,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001630": {
       "name": "Holbrook ED",
@@ -2403,7 +2409,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001631": {
       "name": "Horsham East ED",
@@ -2418,7 +2424,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001632": {
       "name": "Horsham Hurst ED",
@@ -2433,7 +2439,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001633": {
       "name": "Horsham Riverside ED",
@@ -2448,7 +2454,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001634": {
       "name": "Hurstpierpoint & Bolney ED",
@@ -2463,7 +2469,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001635": {
       "name": "Imberdown ED",
@@ -2478,7 +2484,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001636": {
       "name": "Lancing ED",
@@ -2493,7 +2499,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001637": {
       "name": "Langley Green & Ifield East ED",
@@ -2508,7 +2514,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001638": {
       "name": "Lindfield & High Weald ED",
@@ -2523,7 +2529,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001639": {
       "name": "Littlehampton East ED",
@@ -2538,7 +2544,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001640": {
       "name": "Littlehampton Town ED",
@@ -2553,7 +2559,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001641": {
       "name": "Maidenbower & Worth ED",
@@ -2568,7 +2574,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001642": {
       "name": "Middleton ED",
@@ -2583,7 +2589,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001643": {
       "name": "Midhurst ED",
@@ -2598,7 +2604,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001644": {
       "name": "Northbrook ED",
@@ -2613,7 +2619,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001645": {
       "name": "Northgate & West Green ED",
@@ -2628,7 +2634,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001646": {
       "name": "Nyetimber ED",
@@ -2638,12 +2644,12 @@
         {
           "name": "Trevor Bence",
           "email": "trevor.bence@westsussex.gov.uk",
-          "party": "Reform UK",
+          "party": "Independent",
           "url": "https://westsussex.moderngov.co.uk/mgUserInfo.aspx?UID=1652"
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001647": {
       "name": "Petworth ED",
@@ -2658,7 +2664,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001648": {
       "name": "Pound Hill ED",
@@ -2673,7 +2679,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001649": {
       "name": "Pulborough ED",
@@ -2688,7 +2694,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001650": {
       "name": "Rother Valley ED",
@@ -2703,7 +2709,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001651": {
       "name": "Rustington ED",
@@ -2718,7 +2724,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001652": {
       "name": "Selsey ED",
@@ -2733,7 +2739,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001653": {
       "name": "Shoreham North ED",
@@ -2748,7 +2754,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001654": {
       "name": "Shoreham South ED",
@@ -2763,7 +2769,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001655": {
       "name": "Sompting & North Lancing ED",
@@ -2778,7 +2784,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001656": {
       "name": "Southgate & Gossops Green ED",
@@ -2793,7 +2799,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001657": {
       "name": "Southwater & Nuthurst ED",
@@ -2808,7 +2814,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001658": {
       "name": "Southwick ED",
@@ -2823,7 +2829,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001659": {
       "name": "St. Leonard's Forest ED",
@@ -2838,7 +2844,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001660": {
       "name": "Storrington ED",
@@ -2853,7 +2859,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001661": {
       "name": "Tarring ED",
@@ -2868,7 +2874,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001662": {
       "name": "The Witterings ED",
@@ -2883,7 +2889,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001663": {
       "name": "Three Bridges ED",
@@ -2898,7 +2904,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001664": {
       "name": "Tilgate & Furnace Green ED",
@@ -2913,7 +2919,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001665": {
       "name": "Worth Forest ED",
@@ -2928,7 +2934,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001666": {
       "name": "Worthing East ED",
@@ -2943,7 +2949,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001667": {
       "name": "Worthing Pier ED",
@@ -2958,7 +2964,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     },
     "E58001668": {
       "name": "Worthing West ED",
@@ -2973,7 +2979,7 @@
         }
       ],
       "source_url": "https://westsussex.moderngov.co.uk/mgMemberIndex.aspx",
-      "checked_on": "2026-09-07"
+      "checked_on": "2026-12-01"
     }
   }
 }
