@@ -6,17 +6,17 @@
     "east": "Brighton & Hove"
   },
   "headline": "Bus service is measurably thinner on the West Sussex side of the Brighton & Hove boundary.",
-  "as_of": "2026-11-29",
-  "computed_at": "2026-11-29T11:51:29+00:00",
+  "as_of": "2026-12-06",
+  "computed_at": "2026-12-06T11:45:09+00:00",
   "data_version": {
     "source": "Bus Open Data Service, South East regional GTFS bundle",
     "artefact": "data/timetable.sqlite",
-    "sha256": "77adae1cb00d13304c81dc299af7203b454bda8d91a502d60e37e20907bb6878"
+    "sha256": "914736303727a8e5b5654633b59106c9a8d6135a13d3e03e29b43e104b75c9b8"
   },
   "measured_week": {
-    "monday": "2026-11-30",
-    "saturday": "2026-12-05",
-    "sunday": "2026-12-06"
+    "monday": "2026-12-07",
+    "saturday": "2026-12-12",
+    "sunday": "2026-12-13"
   },
   "method": {
     "summary": "Stops in a 4 km band either side of the council boundary, along the same coastal strip, bucketed east or west of the line and compared per stop.",
@@ -683,8 +683,8 @@
     },
     "nights": {
       "weeknight": {
-        "evening": "2026-11-30",
-        "morning": "2026-12-01",
+        "evening": "2026-12-07",
+        "morning": "2026-12-08",
         "by_area": {
           "lancing": {
             "stops": 65,
@@ -735,8 +735,8 @@
         }
       },
       "saturday": {
-        "evening": "2026-12-05",
-        "morning": "2026-12-06",
+        "evening": "2026-12-12",
+        "morning": "2026-12-13",
         "by_area": {
           "lancing": {
             "stops": 65,
