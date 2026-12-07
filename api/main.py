@@ -41,11 +41,12 @@ from zoneinfo import ZoneInfo
 
 import httpx
 from starlette.concurrency import run_in_threadpool
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
 from api import corridor_gaps
+from api import device
 from api import disruptions as sx
 from api import local_disruptions, operator_notices, overtaken
 from api import journey_planner as planner
@@ -1108,6 +1109,66 @@ async def get_vehicles():
               for v in vehicles]
     return {"vehicles": public, "count": len(public),
             "quiet_operators": _FEED_STATUS.get("quiet", [])}
+
+
+# ── /api/device/v1 ────────────────────────────────────────────
+# The bus-companion travel aid (api/device.py; LIMITS.md, "The device API").
+# Built only from what every other caller already shares: the 15 s vehicle
+# cache and the curated disruptions file. No BODS call is added, TransportAPI
+# is never touched, and no passenger position is ever sent here: the device
+# asks for a line's buses and works out its own.
+FLEET_PATH = Path(__file__).parent.parent / "data" / "fleet.json"
+_device_fleet: dict = {"mtime": None, "fleet": None}
+_device_limit = device.RateLimit()
+
+
+def _device_fleet_list() -> Optional[dict]:
+    """data/fleet.json (bustimes.org, credited), re-read only when it changes."""
+    try:
+        mtime = FLEET_PATH.stat().st_mtime
+        if _device_fleet["mtime"] != mtime:
+            _device_fleet.update(mtime=mtime, fleet=json.loads(FLEET_PATH.read_text(encoding="utf-8")))
+    except (OSError, ValueError) as exc:
+        log.info("Fleet list unreadable for the device API: %s", type(exc).__name__)
+        return None
+    return _device_fleet["fleet"]
+
+
+def _device_gate(request: Request, endpoint: str, response: Response) -> None:
+    """A courtesy limit per address (the last X-Forwarded-For entry is the one
+    Render's proxy added; anything before it the caller could have written),
+    and a short cache life, since the answer is at most 15 s old anyway."""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    address = forwarded.split(",")[-1].strip() if forwarded else (request.client.host if request.client else "")
+    if not _device_limit.allow(f"{endpoint}|{address}"):
+        raise HTTPException(status_code=429, detail="Too many requests: the device API allows 12 a minute.")
+    response.headers["Cache-Control"] = "public, max-age=10"
+
+
+@app.get("/api/device/v1/vehicles")
+async def device_vehicles(request: Request, response: Response,
+                          noc: str = Query(..., pattern=device.NOC_PATTERN),
+                          line: str = Query(..., pattern=device.LINE_PATTERN)):
+    """The live buses on one operator's line, in the device's short keys."""
+    _device_gate(request, "vehicles", response)
+    vehicles = await _get_vehicles_or_empty()
+    return device.vehicles_payload(vehicles, noc, line, datetime.now(timezone.utc), _device_fleet_list())
+
+
+@app.get("/api/device/v1/disruptions")
+async def device_disruptions(request: Request, response: Response,
+                             noc: str = Query(..., pattern=device.NOC_PATTERN),
+                             line: str = Query(..., pattern=device.LINE_PATTERN)):
+    """Curated notices in force now that keep this line's buses off stops."""
+    _device_gate(request, "disruptions", response)
+    return device.disruptions_payload(local_disruptions.load(), noc, line, datetime.now(timezone.utc))
+
+
+@app.get("/api/device/v1/status")
+async def device_status(request: Request, response: Response):
+    """Whether the API can answer, and its clock. Opens no timetable and fetches nothing."""
+    _device_gate(request, "status", response)
+    return device.status_payload(datetime.now(timezone.utc), _timetable)
 
 
 @debug_router.get("/siri-sample")

@@ -1,0 +1,150 @@
+"""The device API (/api/device/v1/, api/device.py) for the bus-companion travel aid.
+
+What it must never do matters as much as what it returns: no passenger position
+is taken (the device asks for a line's buses, not "buses near me"), no upstream
+is called beyond the shared vehicle cache, and a declared journey is told apart
+from one WBB inferred. No call is made: the live feed is a stub.
+
+Run with:  pytest tests/test_device_api.py
+"""
+
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import api.main as main  # noqa: E402
+from api import device  # noqa: E402
+
+NOW = datetime(2026, 12, 7, 12, 0, 0, tzinfo=timezone.utc)
+
+
+def bus(ref="10789", op="SCSO", line="700", lat=50.82812345, lon=-0.37254321, trip="T1",
+        source="feed", late=95, age=12, **extra):
+    v = {"vehicle_ref": ref, "operator_ref": op, "service_ref": line, "latitude": lat,
+         "longitude": lon, "bearing": 87.6, "recorded_at": (NOW - timedelta(seconds=age)).isoformat(),
+         "trip_id": trip, "trip_source": source, "lateness_secs": late,
+         "trip_headsign": "Brighton, Old Steine", "destination": "Brighton"}
+    v.update(extra)
+    return v
+
+
+FLEET = {"operators": {"SCSO": {"by": "fleet", "vehicles": {"10789": {"r": "YX17NPN"}}}}}
+
+
+def test_only_the_asked_line_is_returned_in_short_keys():
+    body = device.vehicles_payload(
+        [bus(), bus(ref="2", line="N700"), bus(ref="3", op="BHBC", line="700"), bus(ref="4", line="7")],
+        "SCSO", "700", NOW, FLEET)
+    assert [v["ref"] for v in body["vehicles"]] == ["10789"]  # not the N700, B&H's 700 or the 7
+    v = body["vehicles"][0]
+    assert v == {"ref": "10789", "reg": "YX17NPN", "lat": 50.82812, "lon": -0.37254, "brg": 88,
+                 "age_s": 12, "trip": "T1", "src": "declared", "late_s": 95,
+                 "dest": "Brighton, Old Steine"}
+    assert body["v"] == 1 and body["t"] == int(NOW.timestamp())
+    assert body["credit"] == "Registrations from bustimes.org"
+
+
+def test_a_sister_operator_code_counts_as_the_same_buses():
+    body = device.vehicles_payload([bus(op="SCSC")], "SCSO", "700", NOW, FLEET)
+    assert len(body["vehicles"]) == 1 and body["vehicles"][0]["reg"] == "YX17NPN"
+
+
+def test_an_inferred_journey_is_labelled_so_and_carries_no_lateness():
+    body = device.vehicles_payload([bus(source="inferred"), bus(ref="9", trip=None, source=None)],
+                                   "SCSO", "700", NOW, FLEET)
+    inferred, none = body["vehicles"]
+    assert (inferred["src"], inferred["late_s"]) == ("inferred", None)
+    assert (none["src"], none["trip"], none["late_s"]) == (None, None, None)
+
+
+def test_no_registration_without_the_fleet_list_and_then_no_credit():
+    body = device.vehicles_payload([bus()], "SCSO", "700", NOW, None)
+    assert body["vehicles"][0]["reg"] is None
+    assert "credit" not in body
+
+
+def test_fleet_keys_follow_the_site():
+    assert device.fleet_key("SCSO-10789") == "10789"
+    assert device.fleet_key("yx17 npn") == "YX17NPN"
+    assert device.registration(FLEET, "SCSO", "SCSO-10789") == "YX17NPN"
+    assert device.registration(FLEET, "SCSO", "99999") is None
+
+
+def test_a_bus_with_no_position_is_left_out():
+    assert device.vehicles_payload([bus(lat=None)], "SCSO", "700", NOW, FLEET)["vehicles"] == []
+
+
+def test_disruptions_in_force_for_the_line_or_every_bus():
+    entries = [
+        {"id": "a", "lines": [{"operator": "SCSC", "line": "700"}], "starts": "2026-12-01T00:00:00Z",
+         "ends": "2026-12-31T00:00:00Z", "summary": "Road closed", "source_url": "https://example.org/a",
+         "stops_not_served": [{"atco": "7000A"}]},
+        {"id": "b", "starts": "2026-12-01T00:00:00Z", "ends": None, "observed": True,
+         "stops_not_served": [{"atco": "7000B"}]},                                # every bus
+        {"id": "c", "lines": [{"operator": "BHBC", "line": "700"}], "starts": "2026-12-01T00:00:00Z",
+         "ends": None, "stops_not_served": [{"atco": "7000C"}]},                  # someone else's 700
+        {"id": "d", "lines": [{"operator": "SCSO", "line": "700"}], "starts": "2026-11-01T00:00:00Z",
+         "ends": "2026-11-02T00:00:00Z", "stops_not_served": [{"atco": "7000D"}]},  # over
+    ]
+    body = device.disruptions_payload(entries, "SCSO", "700", NOW)
+    assert [(d["id"], d["kind"], d["stops_not_served"]) for d in body["disruptions"]] == [
+        ("a", "confirmed", ["7000A"]), ("b", "observed", ["7000B"])]
+
+
+def test_the_limit_allows_a_few_devices_and_then_says_no():
+    limit = device.RateLimit(limit=12, window_s=60)
+    assert all(limit.allow("vehicles|1.2.3.4", now=float(i)) for i in range(12))
+    assert not limit.allow("vehicles|1.2.3.4", now=12.0)
+    assert limit.allow("vehicles|5.6.7.8", now=12.0)            # another address
+    assert limit.allow("status|1.2.3.4", now=12.0)              # another endpoint
+    assert limit.allow("vehicles|1.2.3.4", now=61.0)            # a minute on
+
+
+@pytest.fixture
+def client(monkeypatch):
+    async def vehicles():
+        return [bus(age=0), bus(ref="2", line="N700")]
+    monkeypatch.setattr(main, "_get_vehicles_or_empty", vehicles)
+    monkeypatch.setattr(main, "_device_limit", device.RateLimit())
+    monkeypatch.setattr(main, "_device_fleet_list", lambda: FLEET)
+    return TestClient(main.app)
+
+
+def test_the_endpoint_answers_from_the_shared_cache_with_a_short_cache_life(client):
+    r = client.get("/api/device/v1/vehicles", params={"noc": "SCSO", "line": "700"})
+    assert r.status_code == 200
+    assert [v["ref"] for v in r.json()["vehicles"]] == ["10789"]
+    assert r.headers["cache-control"] == "public, max-age=10"
+
+
+def test_bad_parameters_are_refused_and_a_position_is_never_asked_for(client):
+    assert client.get("/api/device/v1/vehicles", params={"noc": "scso", "line": "700"}).status_code == 422
+    assert client.get("/api/device/v1/vehicles", params={"noc": "SCSO", "line": "../x"}).status_code == 422
+    device_routes = [r for r in main.app.routes if getattr(r, "path", "").startswith("/api/device/")]
+    assert len(device_routes) == 3
+    for route in device_routes:
+        query = {f.alias for f in route.dependant.query_params}
+        assert not query & {"lat", "lon", "latitude", "longitude", "r", "radius"}
+
+
+def test_the_thirteenth_request_in_a_minute_from_one_address_is_refused(client):
+    # The last X-Forwarded-For entry is the one Render's proxy adds: the caller's own address.
+    # A caller can write anything before it, so writing a new first address each time must not
+    # get round the limit.
+    codes = [client.get("/api/device/v1/status", headers={"X-Forwarded-For": f"192.0.2.{i}, 203.0.113.9"}).status_code
+             for i in range(13)]
+    assert codes[:12] == [200] * 12 and codes[12] == 429
+    # Another caller is not held up by that one, even with that one's address written first.
+    assert client.get("/api/device/v1/status", headers={"X-Forwarded-For": "203.0.113.9, 198.51.100.7"}).status_code == 200
+
+
+def test_status_opens_nothing(client, monkeypatch):
+    monkeypatch.setattr(main, "_timetable", None)
+    body = client.get("/api/device/v1/status").json()
+    assert body["ready"] is False and body["v"] == 1

@@ -129,6 +129,31 @@ background rather than on the request that happens to come next.
 - Don't drop `VEHICLE_REFRESH_MS` below ~15 s without a strong reason; many
   concurrent users multiplied by a fast poll will trigger fair-use throttling.
 
+## The device API — `/api/device/v1/` for the bus-companion travel aid
+
+Approved by the owner on 7 December 2026 (`api/device.py`; the device's
+side is the bus-companion repo's ADR-0011 and `protocol/device-api.md`).
+
+- **`vehicles?noc=&line=`** answers from the same single-flight 15 s vehicle
+  cache as the map: a device adds **no BODS call** beyond the one bbox poll
+  per 15 s, and only while nobody else is keeping that cache warm.
+- **`disruptions?noc=&line=`** reads `data/disruptions.json` only.
+  **`status`** opens and fetches nothing.
+- **TransportAPI: never.** No device route reaches `/api/departures` or any
+  prediction path.
+- **No passenger position** is ever sent: the device asks for a line's buses
+  and matches them itself. Requests are not logged (`--no-access-log`).
+- **A courtesy limit:** 12 requests a minute per address per endpoint, in
+  memory (`429` beyond it). The address is the last `X-Forwarded-For` entry,
+  the one Render's proxy adds. Mobile networks share addresses, so the limit
+  allows a few devices polling every 15 s.
+- `Cache-Control: public, max-age=10`. Answers are about 3 KB for the 700,
+  so no compression was added.
+- **Render hours:** the device polls only while a passenger's journey is
+  active, and not at all between 23:30 and 07:30 unless one is. Inside the
+  keep-warm window it costs no hours; a journey at night wakes the service
+  as any visitor would (at least 15 minutes).
+
 ## FlixBus — its own timetable and live feeds
 
 FlixBus publishes no locations to BODS. FlixBus France publishes its timetable
