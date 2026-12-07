@@ -5,8 +5,8 @@
 #
 # Deployed automatically by Render from this file.
 
-fastapi==0.165.0          # Web framework — lightweight, fast, great docs
-uvicorn[standard]==0.54.0 # ASGI server for local development
+fastapi==0.165.1          # Web framework — lightweight, fast, great docs
+uvicorn[standard]==0.55.0 # ASGI server for local development
 httpx==0.29.0             # Async HTTP client for proxying BODS API calls
 tzdata==2026.6            # IANA timezone data for zoneinfo (Europe/London)
 
