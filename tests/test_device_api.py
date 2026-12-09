@@ -127,7 +127,7 @@ def test_bad_parameters_are_refused_and_a_position_is_never_asked_for(client):
     assert client.get("/api/device/v1/vehicles", params={"noc": "scso", "line": "700"}).status_code == 422
     assert client.get("/api/device/v1/vehicles", params={"noc": "SCSO", "line": "../x"}).status_code == 422
     device_routes = [r for r in main.app.routes if getattr(r, "path", "").startswith("/api/device/")]
-    assert len(device_routes) == 3
+    assert len(device_routes) == 4
     for route in device_routes:
         query = {f.alias for f in route.dependant.query_params}
         assert not query & {"lat", "lon", "latitude", "longitude", "r", "radius"}
@@ -148,3 +148,39 @@ def test_status_opens_nothing(client, monkeypatch):
     monkeypatch.setattr(main, "_timetable", None)
     body = client.get("/api/device/v1/status").json()
     assert body["ready"] is False and body["v"] == 1
+
+
+# ── Several lines in one answer (/api/device/v1/lines, 9 December 2026) ──
+# A stop at a big interchange is served by many lines; asking for each in turn at 12 a minute
+# would leave each one minutes old. One answer for up to 12 lines, from the same shared cache.
+
+def test_lines_payload_gives_each_asked_line_and_names_it_on_every_bus():
+    vehicles = [bus(), bus(ref="2", op="BHBC", line="1"), bus(ref="3", op="BHBC", line="1A"),
+                bus(ref="4", op="SCSC", line="700"), bus(ref="5", line="N700")]
+    body = device.lines_payload(vehicles, [("SCSO", "700"), ("BHBC", "1")], NOW, FLEET)
+    assert body["v"] == 1 and body["t"] == int(NOW.timestamp())
+    assert body["lines"] == [{"noc": "SCSO", "line": "700"}, {"noc": "BHBC", "line": "1"}]
+    got = [(v["ref"], v["noc"], v["line"]) for v in body["vehicles"]]
+    assert got == [("10789", "SCSO", "700"), ("2", "BHBC", "1"), ("4", "SCSO", "700")]  # SCSC is SCSO
+    # Each bus otherwise exactly as the one-line answer gives it.
+    one = device.vehicles_payload(vehicles, "SCSO", "700", NOW, FLEET)["vehicles"][0]
+    assert {k: v for k, v in body["vehicles"][0].items() if k not in ("noc", "line")} == one
+    assert body["credit"] == device.CREDIT_REGISTRATIONS
+
+
+def test_parse_lines_takes_up_to_twelve_distinct_lines_and_refuses_anything_else():
+    assert device.parse_lines("SCSO.700,BHBC.1,SCSO.700") == [("SCSO", "700"), ("BHBC", "1")]
+    for bad in ("", "SCSO700", "scso.700", "SCSO.70/0", "SCSO.700,,BHBC.1", "SCSO.123456789"):
+        assert device.parse_lines(bad) is None, bad
+    assert device.parse_lines(",".join(f"BHBC.{n}" for n in range(12))) is not None
+    assert device.parse_lines(",".join(f"BHBC.{n}" for n in range(13))) is None
+
+
+def test_the_lines_endpoint_answers_from_the_shared_cache_and_refuses_bad_lists(client):
+    r = client.get("/api/device/v1/lines", params={"want": "SCSO.700,SCSO.N700"})
+    assert r.status_code == 200
+    assert [(v["ref"], v["line"]) for v in r.json()["vehicles"]] == [("10789", "700"), ("2", "N700")]
+    assert r.headers["cache-control"] == "public, max-age=10"
+    assert client.get("/api/device/v1/lines", params={"want": "SCSO.700;rm"}).status_code == 422
+    assert client.get("/api/device/v1/lines", params={"want": ",".join(f"BHBC.{n}" for n in range(13))}).status_code == 422
+    assert client.get("/api/device/v1/lines").status_code == 422

@@ -137,6 +137,10 @@ side is the bus-companion repo's ADR-0011 and `protocol/device-api.md`).
 - **`vehicles?noc=&line=`** answers from the same single-flight 15 s vehicle
   cache as the map: a device adds **no BODS call** beyond the one bbox poll
   per 15 s, and only while nobody else is keeping that cache warm.
+- **`lines?want=NOC.LINE,…`** (added 9 December 2026, with the owner's go-ahead
+  for device-only changes): the buses on up to 12 lines in one answer, from the
+  same cache, for a stop that many lines serve. It replaces up to 12 one-line
+  requests, so it lowers the request count; it adds no upstream call.
 - **`disruptions?noc=&line=`** reads `data/disruptions.json` only.
   **`status`** opens and fetches nothing.
 - **TransportAPI: never.** No device route reaches `/api/departures` or any

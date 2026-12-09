@@ -74,42 +74,85 @@ def _num(value, digits: int) -> Optional[float]:
     return round(x, digits) if x == x else None
 
 
-def vehicles_payload(vehicles: list, noc: str, line: str, now: datetime,
-                     fleet: Optional[dict] = None) -> dict:
-    """The live buses on one operator's line, in the device's short keys.
+def _bus(v: dict, now: datetime, fleet: Optional[dict]) -> Optional[dict]:
+    """One bus in the device's short keys, or None without a position.
 
     `src` is "declared" when the bus named its journey itself (trip_match.DECLARED_SOURCES),
     "inferred" when WBB matched it, and null with no trip. `late_s` is given only for a declared
     journey, as /api/vehicle does: an inferred one's lateness is a guess about a guess.
     """
+    lat, lon = _num(v.get("latitude"), 5), _num(v.get("longitude"), 5)
+    if lat is None or lon is None:
+        return None
+    trip = v.get("trip_id") or None
+    declared = bool(trip) and v.get("trip_source") in trip_match.DECLARED_SOURCES
+    brg = _num(v.get("bearing"), 0)
+    late = v.get("lateness_secs") if declared else None
+    return {
+        "ref": v.get("vehicle_ref"),
+        "reg": registration(fleet, v.get("operator_ref"), v.get("vehicle_ref")),
+        "lat": lat,
+        "lon": lon,
+        "brg": int(brg) if brg is not None else None,
+        "age_s": _age_s(v.get("recorded_at"), now),
+        "trip": trip,
+        "src": "declared" if declared else ("inferred" if trip else None),
+        "late_s": int(late) if isinstance(late, (int, float)) else None,
+        "dest": v.get("trip_headsign") or v.get("destination") or None,
+    }
+
+
+def vehicles_payload(vehicles: list, noc: str, line: str, now: datetime,
+                     fleet: Optional[dict] = None) -> dict:
+    """The live buses on one operator's line, in the device's short keys (see _bus)."""
     out = []
-    any_reg = False
     for v in vehicles or []:
         if _op(v.get("operator_ref")) != _op(noc) or _line(v.get("service_ref")) != _line(line):
             continue
-        lat, lon = _num(v.get("latitude"), 5), _num(v.get("longitude"), 5)
-        if lat is None or lon is None:
-            continue
-        trip = v.get("trip_id") or None
-        declared = bool(trip) and v.get("trip_source") in trip_match.DECLARED_SOURCES
-        brg = _num(v.get("bearing"), 0)
-        late = v.get("lateness_secs") if declared else None
-        reg = registration(fleet, v.get("operator_ref"), v.get("vehicle_ref"))
-        any_reg = any_reg or bool(reg)
-        out.append({
-            "ref": v.get("vehicle_ref"),
-            "reg": reg,
-            "lat": lat,
-            "lon": lon,
-            "brg": int(brg) if brg is not None else None,
-            "age_s": _age_s(v.get("recorded_at"), now),
-            "trip": trip,
-            "src": "declared" if declared else ("inferred" if trip else None),
-            "late_s": int(late) if isinstance(late, (int, float)) else None,
-            "dest": v.get("trip_headsign") or v.get("destination") or None,
-        })
+        item = _bus(v, now, fleet)
+        if item is not None:
+            out.append(item)
     body = {"v": VERSION, "t": int(now.timestamp()), "noc": noc, "line": line, "vehicles": out}
-    if any_reg:
+    if any(item["reg"] for item in out):
+        body["credit"] = CREDIT_REGISTRATIONS
+    return body
+
+
+# Several lines in one answer (9 December 2026): a stop at a big interchange is served by many
+# lines, and asking for each in turn at 12 a minute would leave each one minutes old.
+MAX_LINES = 12
+_WANT_ITEM = re.compile(r"^([A-Z]{4})\.([A-Za-z0-9]{1,8})$")
+
+
+def parse_lines(want: str) -> Optional[list]:
+    """"SCSO.700,BHBC.1" -> [("SCSO", "700"), ("BHBC", "1")], repeats dropped; None if any item is
+    malformed, or more than MAX_LINES distinct lines are asked for."""
+    out: list = []
+    for item in (want or "").split(","):
+        m = _WANT_ITEM.match(item)
+        if not m:
+            return None
+        if m.groups() not in out:
+            out.append(m.groups())
+    return out if 0 < len(out) <= MAX_LINES else None
+
+
+def lines_payload(vehicles: list, lines: list, now: datetime, fleet: Optional[dict] = None) -> dict:
+    """The live buses on each asked line, each bus as vehicles_payload gives it plus the line it
+    was asked for as ("noc", "line")."""
+    wanted = {(_op(noc), _line(line)): (noc, line) for noc, line in lines}
+    out = []
+    for v in vehicles or []:
+        asked = wanted.get((_op(v.get("operator_ref")), _line(v.get("service_ref"))))
+        if asked is None:
+            continue
+        item = _bus(v, now, fleet)
+        if item is not None:
+            item["noc"], item["line"] = asked
+            out.append(item)
+    body = {"v": VERSION, "t": int(now.timestamp()),
+            "lines": [{"noc": noc, "line": line} for noc, line in lines], "vehicles": out}
+    if any(item["reg"] for item in out):
         body["credit"] = CREDIT_REGISTRATIONS
     return body
 

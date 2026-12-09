@@ -1155,6 +1155,18 @@ async def device_vehicles(request: Request, response: Response,
     return device.vehicles_payload(vehicles, noc, line, datetime.now(timezone.utc), _device_fleet_list())
 
 
+@app.get("/api/device/v1/lines")
+async def device_lines(request: Request, response: Response,
+                       want: str = Query(..., max_length=128)):
+    """The live buses on up to 12 lines at once ("SCSO.700,BHBC.1"), for a stop many lines serve."""
+    lines = device.parse_lines(want)
+    if lines is None:
+        raise HTTPException(status_code=422, detail=f"want: up to {device.MAX_LINES} lines as NOC.LINE, comma-separated")
+    _device_gate(request, "lines", response)
+    vehicles = await _get_vehicles_or_empty()
+    return device.lines_payload(vehicles, lines, datetime.now(timezone.utc), _device_fleet_list())
+
+
 @app.get("/api/device/v1/disruptions")
 async def device_disruptions(request: Request, response: Response,
                              noc: str = Query(..., pattern=device.NOC_PATTERN),
