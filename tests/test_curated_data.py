@@ -1532,14 +1532,21 @@ def test_timetable_corrections_carry_their_evidence():
     entries = _load("timetable_corrections.json")["corrections"]
     _assert_unique_ids(entries, "timetable_corrections.json")
     for e in entries:
-        assert e["kind"] in ("move_exception", "restore_only_day"), e["id"]
+        assert e["kind"] in ("move_exception", "restore_only_day", "drop_overlap_duplicates",
+                             "run_like", "notice"), e["id"]
         for key in ("summary", "evidence", "data_version"):
             assert _nonempty_str(e.get(key)) and "\u2014" not in e[key], (e["id"], key)
         assert e["caveats"] and all(_nonempty_str(c) for c in e["caveats"]), e["id"]
         assert str(e["source_url"]).startswith("https://"), e["id"]
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", e["checked_on"]), e["id"]
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", e["expires"]), e["id"]
-        dates = [e["from_date"], e["to_date"]] if e["kind"] == "move_exception" else e["dates"]
+        if e["kind"] in ("run_like", "notice"):
+            # An operator's own page says how it runs the day: the operator, the day, the
+            # day it is measured against, and how empty the data must be for it to apply.
+            assert re.fullmatch(r"[A-Z]{4}", e["noc"]) and 0 < e["max_share"] < 1, e["id"]
+            dates = [e["date"], e["like_date"]]
+        else:
+            dates = e["dates"] if e["kind"] == "restore_only_day" else [e["from_date"], e["to_date"]]
         assert dates and all(re.fullmatch(r"20\d{6}", d) for d in dates), e["id"]
         if e["kind"] == "move_exception":
             assert {"pair_date", "min_calendars", "min_ratio"} <= set(e["signature"]), e["id"]
