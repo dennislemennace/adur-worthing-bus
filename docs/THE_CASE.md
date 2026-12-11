@@ -335,3 +335,33 @@ Recomputed by `scripts/build_evidence.py` on every timetable rebuild, into
 
 Re-run after any timetable rebuild before quoting the numbers publicly — they
 move with the published schedule, and a stale figure is worse than none.
+
+## 10. Independent work that points the same way
+
+Cited, not derived: neither figure below is ours, and neither names Adur,
+Worthing or the Portslade line. They set this site's measurements in context.
+
+- **The same on-time window, from official statisticians.** The ONS Data
+  Science Campus's *Bus reliability: analysing the morning travel peak across
+  England* (11 July 2024,
+  https://datasciencecampus.ons.gov.uk/bus-reliability-analysing-the-morning-travel-peak-across-england/)
+  measures punctuality from BODS live bus positions with the window this site
+  uses, 1 minute early to 5 minutes 59 seconds late. It warns that BODS
+  coverage is "likely to be skewed geographically in a non-random way". Its
+  method matches buses to the timetable by the feed's own trip identifiers,
+  which Stagecoach South stopped sending from 7 October 2026
+  (`docs/reliability/bods-stagecoach-south-2026-10-09.md`); this site falls
+  back to the line, first stop and start time, so those journeys are still
+  counted. The study covers 07:00 to 10:00, October 2023 to April 2024, by
+  small area, so its figures are not comparable with ours.
+- **How little of England a bus reaches compared with a car.** Townley and
+  Botta (University of Exeter), *How transport coverage shapes access to
+  opportunities: a national-scale isochrone analysis of bus network
+  accessibility in England*, Frontiers in Big Data 9 (published 22 October
+  2026, https://doi.org/10.3389/fdata.2026.1942887): "61.4% of LSOAs, home to
+  60.9% of the resident population, reach less than 1% of the equivalent
+  car-accessible area by bus". It uses the published timetable (no delays),
+  a 40-minute journey from 08:30 on a Monday, and a car in free-flowing
+  traffic, which flatters the car on the A259 and A27. Its weekday-morning
+  snapshot misses the evenings and Sundays, where the gaps measured here are
+  widest.
