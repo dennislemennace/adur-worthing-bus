@@ -43,6 +43,106 @@
       "checked_on": "2026-11-26",
       "data_version": "BODS south_east GTFS feed_version 20261124_044012",
       "expires": "2027-01-01"
+    },
+    {
+      "id": "bods-2026-overlap-day-duplicates",
+      "kind": "drop_overlap_duplicates",
+      "from_date": "20261201",
+      "to_date": "20270131",
+      "summary": "Two of the operator's timetable periods both include this day, so BODS's data lists each of these journeys twice. We show each journey once.",
+      "evidence": "In our timetable build of 9 December 2026, Brighton & Hove's Sunday calendar for 29 November to 20 December (service 20368) and its Sunday calendar for 20 to 26 December (service 1699) both run on Sunday 20 December, with the same 2,165 journeys leaving the same first stops at the same times: 4,330 journeys that day against 2,165 on Sunday 13 and Sunday 27 December. 1,961 are identical throughout; the other 204 (routes 1, 7, 23, N1 and N7) leave out Chesham Street in the later period. No other day from 7 December 2026 to 10 January 2027 shows this for Brighton & Hove, Stagecoach South, Metrobus or Compass.",
+      "caveats": [
+        "Whether the overlap is in Brighton & Hove's own TransXChange (two operating periods that both include 20 December) or in BODS's conversion is not established; the effect on the day is the same.",
+        "A journey counts as repeated when the operator's next period has one on the same route leaving the same first stop at the same time. Every journey the ending period runs that day must be repeated; if even one is not, both periods are left as they are.",
+        "On the shared day the journeys run as the next period has them, so on 20 December routes 1, 7, 23, N1 and N7 leave out Chesham Street on 204 journeys. Which period is right about that day is not known.",
+        "Applies only to periods that end and begin on the same day between 1 December 2026 and 31 January 2027."
+      ],
+      "source_url": "https://data.bus-data.dft.gov.uk/timetable/download/gtfs-file/south_east/",
+      "url": "https://github.com/dennislemennace/adur-worthing-bus/blob/main/docs/reliability/bods-2026-holiday-conversion.md",
+      "checked_on": "2026-12-11",
+      "data_version": "Our timetable build of 2026-12-09 from BODS's south_east GTFS (the build does not record BODS's feed_version)",
+      "expires": "2027-01-31"
+    },
+    {
+      "id": "metrobus-2026-new-years-day-sunday-service",
+      "kind": "run_like",
+      "noc": "METR",
+      "date": "20270101",
+      "like_date": "20261227",
+      "max_share": 0.25,
+      "summary": "Metrobus runs a Sunday service on New Year's Day, but BODS's timetable data has no Metrobus buses that day. We show its Sunday service, as Metrobus's own Christmas page gives it.",
+      "evidence": "Metrobus's Christmas page (shown as updated 17 November 2026) says \"Friday 1st January - Sunday service\". In our build of 9 December, Metrobus's Christmas-week Sunday calendars (21676, dated 27 December to 1 January) remove 1 January, and its next timetable starts on 2 January, so no Metrobus journey runs on 1 January, against 913 on Sunday 27 December. This fits section 2 of the holiday note: the substitute day NewYearsDayHoliday, which RTIG's guidance (RTIGT068, September 2026) tells operators to mark as a day of non-operation even when it does not fall, appears to be turned into New Year's Day itself.",
+      "caveats": [
+        "We run the calendars Metrobus runs on Sunday 27 December. Its page says Sunday service for both days, but not that the two Sundays are identical.",
+        "Metrobus's own TransXChange for that calendar was not read, so whether the fault is in its file or in BODS's conversion is not shown.",
+        "Stands down by itself when BODS's data gives Metrobus more than a quarter of its 27 December journeys on 1 January."
+      ],
+      "source_url": "https://www.metrobus.co.uk/christmas",
+      "url": "https://github.com/dennislemennace/adur-worthing-bus/blob/main/docs/reliability/bods-2026-holiday-conversion.md",
+      "checked_on": "2026-12-11",
+      "data_version": "Our timetable build of 2026-12-09 from BODS's south_east GTFS (the build does not record BODS's feed_version)",
+      "expires": "2027-01-01"
+    },
+    {
+      "id": "stagecoach-2026-boxing-day-sunday-service",
+      "kind": "run_like",
+      "noc": "SCSO",
+      "date": "20261226",
+      "like_date": "20261227",
+      "except_routes": [
+        "N700"
+      ],
+      "max_share": 0.25,
+      "summary": "Stagecoach runs a Sunday service on Boxing Day, without its overnight buses, but BODS's timetable data has almost none of it. We show its Sunday service, as Stagecoach's Christmas page gives it.",
+      "evidence": "Stagecoach South's Christmas page (no date shown; read 11 December 2026) gives Boxing Day in the Worthing, Brighton and Littlehampton section as \"Sunday service except overnight buses will not run\", and \"Sunday service\" for Chichester and Portsmouth. In our build of 9 December, Stagecoach South has 10 journeys on Saturday 26 December (route 70) against 788 on Sunday 27 December: its Sunday calendars remove 26 December.",
+      "caveats": [
+        "We run the calendars Stagecoach runs on Sunday 27 December, less the N700, which shares a calendar with 12 day routes and so is moved to an identical copy of it that does not run on 26 December.",
+        "Stagecoach's TransXChange was not read, so whether the fault is in its files or in BODS's conversion is not shown.",
+        "Stands down by itself when BODS's data gives Stagecoach South more than a quarter of its 27 December journeys on 26 December."
+      ],
+      "source_url": "https://www.stagecoachbus.com/promos-and-offers/south/christmas-and-new-year-bus-timetables",
+      "url": "https://github.com/dennislemennace/adur-worthing-bus/blob/main/docs/reliability/bods-2026-holiday-conversion.md",
+      "checked_on": "2026-12-11",
+      "data_version": "Our timetable build of 2026-12-09 from BODS's south_east GTFS (the build does not record BODS's feed_version)",
+      "expires": "2026-12-26"
+    },
+    {
+      "id": "stagecoach-2026-christmas-eve-missing",
+      "kind": "notice",
+      "noc": "SCSO",
+      "date": "20261224",
+      "like_date": "20261219",
+      "max_share": 0.25,
+      "summary": "Stagecoach runs a Saturday service with an early finish on Christmas Eve, but its timetable data has almost none of it, so most Stagecoach times are missing here. Its last 700s: Brighton to Durrington 20:30, Durrington to Brighton 19:55. No N700.",
+      "evidence": "Stagecoach South's Christmas page (no date shown; read 11 December 2026) gives Christmas Eve as \"Saturday service with early finish\", lists the last 700 departures (Durrington to Brighton 19:55; Brighton to Durrington 20:30; Brighton to Worthing 20:50 and 21:10; Durrington to Worthing 20:15, 20:35, 20:55 and 21:15) and says the N700 will not operate. In our build of 9 December, Stagecoach South has 62 journeys on Thursday 24 December (routes 7, 63 and 70) against 1,425 on Saturday 19 December; every one of the 700's calendars removes 24 December and none adds it.",
+      "caveats": [
+        "Nothing is changed: a Saturday service cut off at different times in each direction cannot be rebuilt from the data, so the board says what is missing instead.",
+        "Stands down by itself when BODS's data gives Stagecoach South more than a quarter of its 19 December journeys on 24 December."
+      ],
+      "source_url": "https://www.stagecoachbus.com/promos-and-offers/south/christmas-and-new-year-bus-timetables",
+      "url": "https://github.com/dennislemennace/adur-worthing-bus/blob/main/docs/reliability/bods-2026-holiday-conversion.md",
+      "checked_on": "2026-12-11",
+      "data_version": "Our timetable build of 2026-12-09 from BODS's south_east GTFS (the build does not record BODS's feed_version)",
+      "expires": "2026-12-24"
+    },
+    {
+      "id": "stagecoach-2026-new-years-day-missing",
+      "kind": "notice",
+      "noc": "SCSO",
+      "date": "20270101",
+      "like_date": "20270103",
+      "max_share": 0.25,
+      "summary": "Stagecoach runs special New Year's Day timetables on routes 5, 11, 700 and 701, but they are not in its timetable data, so they do not show here. See Stagecoach's Christmas page.",
+      "evidence": "Stagecoach South's Christmas page (no date shown; read 11 December 2026) gives New Year's Day in the Worthing, Brighton and Littlehampton section as \"Special timetables on services 5, 11, 700 & 701\", with timetables linked from the page. In our build of 9 December, Stagecoach South has no journeys on Friday 1 January, against 788 on Sunday 3 January.",
+      "caveats": [
+        "Nothing is changed: the special timetables are on Stagecoach's page, not in the data.",
+        "Stands down by itself when BODS's data gives Stagecoach South more than a quarter of its 3 January journeys on 1 January."
+      ],
+      "source_url": "https://www.stagecoachbus.com/promos-and-offers/south/christmas-and-new-year-bus-timetables",
+      "url": "https://github.com/dennislemennace/adur-worthing-bus/blob/main/docs/reliability/bods-2026-holiday-conversion.md",
+      "checked_on": "2026-12-11",
+      "data_version": "Our timetable build of 2026-12-09 from BODS's south_east GTFS (the build does not record BODS's feed_version)",
+      "expires": "2027-01-01"
     }
   ]
 }

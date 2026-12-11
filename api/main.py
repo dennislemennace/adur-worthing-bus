@@ -4903,6 +4903,7 @@ def _departures_for_stop(tt: Timetable, stop_id: str, service: Optional[str] = N
     # whatever the predictions supplied.
     due      = [d for d in departures if _aimed_key(d) < now_local]
     upcoming = [d for d in departures if _aimed_key(d) >= now_local]
+    services_here = tt.services_at_stop(matched, today) if hasattr(tt, "services_at_stop") else []
     return {"stop_name": stop_name,
             "departures": due + upcoming[:FILTERED_ROWS if service else BOARD_ROWS],
             **({"filtered": {"service": service, "operator": operator or "",
@@ -4911,21 +4912,22 @@ def _departures_for_stop(tt: Timetable, stop_id: str, service: Optional[str] = N
             # Every service calling here in the next week, for the board's
             # route buttons: a route with nothing in the next two hours still
             # stops here, and its button opens its next timetabled times.
-            "services_here": (tt.services_at_stop(matched, today)
-                              if hasattr(tt, "services_at_stop") else []),
+            "services_here": services_here,
             # Every line the timetable has here in the next two hours, so the
             # live overlay can tell a line we hold from one we do not, however
             # few of its rows made the board.
             "_services": sorted({d["service"] for d in departures}),
-            **_correction_note(tt, today, departures)}
+            **_correction_note(tt, today, departures, services_here)}
 
 
-def _correction_note(tt, day: date, departures: list) -> dict:
+def _correction_note(tt, day: date, departures: list, services_here: list | None = None) -> dict:
     """`{"timetable_correction": {summary, url}}` when the weekly build corrected
     BODS's calendars for `day` for an operator on this board
-    (scripts/timetable_corrections.py), so the board can say so; else nothing."""
+    (scripts/timetable_corrections.py), so the board can say so; else nothing.
+    An operator that serves the stop this week counts even with no buses today:
+    on a day its data leaves empty, that is when the board most needs to say why."""
     rows = (getattr(tt, "corrections", None) or {}).get(day.strftime("%Y%m%d")) or []
-    here = {d.get("operator") for d in departures}
+    here = {d.get("operator") for d in departures} | {s.get("operator") for s in (services_here or [])}
     hit = next((r for r in rows if r.get("noc") in here), None)
     return {"timetable_correction": {"summary": hit["summary"], "url": hit["url"]}} if hit else {}
 
