@@ -1,4 +1,4 @@
-import json, glob, os, collections, datetime as dt, sys
+import json, glob, os, collections, datetime as dt
 S = os.path.dirname(os.path.abspath(__file__))
 NONSERVICE = {"RTL", "Retail", "NIS", "DEPOT", "PH"}
 GAP = 60 * 60
