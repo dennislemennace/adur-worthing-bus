@@ -23,7 +23,8 @@ It also counts, as RTIGT041 5.2 suggests:
   live estimate at some minute in the 15 minutes before they were due, and,
   for the rest, why not (no bus seen on the journey; a bus seen but its
   journey not named by the feed; named, but no estimate for that stop);
-* **journeys**: how many timetabled journeys had an estimate at any stop;
+* **journeys**: how many timetabled journeys had an estimate at any stop
+  (and, once merged, on how many days, so a route's rating can ask for five);
 * **cleardown** (3.6.8): how long after a bus really left a stop the board
   would still have listed it, by the API's own rule (a row goes once its
   expected time, or its timetabled time where there is no estimate, has
@@ -409,6 +410,11 @@ def merge(docs):
         for name, groups in sections.items():
             for key, counts in (doc.get(name) or {}).items():
                 groups[key].update(counts)
+                # One day's file: the route counts that day if it had a live
+                # time. A window merged again already carries its count.
+                if (name == "journeys" and "days" not in counts and len(doc["days"]) == 1
+                        and counts.get("with_estimate")):
+                    groups[key]["days"] += 1
     out["days"] = sorted(set(out["days"]))
     out["late_shares"] = {k: sorted(v) for k, v in sorted(shares.items())}
     out["inputs"] = dict(out["inputs"])
