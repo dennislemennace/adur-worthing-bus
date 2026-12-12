@@ -17,8 +17,18 @@ const HEALTH_REPO = "https://github.com/dennislemennace/adur-worthing-bus/blob/m
 const HEALTH_SEED = "data/reliability/served/served-accuracy.json";
 const OPERATOR_NAMES = { BHBC: "Brighton & Hove", SCSO: "Stagecoach", COMT: "Compass", METR: "Metrobus" };
 // The site's floor for a figure about a route (docs/RUNBOOK.md): fewer than
-// this many journeys says "too few", never a number.
+// this many journeys, or journeys from fewer days, says "too few", never a
+// number. Ten buses from one school day describe that day, as journey times'
+// JT_PERCENTILE_FLOOR and JT_MIN_DAYS say in app.js.
 const MIN_JOURNEYS = 10;
+const MIN_DAYS = 5;
+
+/** Whether a route's journeys can carry a rating. A file merged before days
+ *  were counted (before 11 December 2026) is read by journeys alone. */
+function routeEnough(j) {
+  if (!j || j.with_estimate < MIN_JOURNEYS) return false;
+  return j.days === undefined || j.days >= MIN_DAYS;
+}
 // RTIGT041 8.8's suggested starting point, read with exactly 70% as satisfactory.
 const RATINGS = [[0.9, "excellent"], [0.8, "good"], [0.7, "satisfactory"], [0, "unsatisfactory"]];
 const RANGE_ORDER = ["0-3 min", "3-6 min", "6-12 min", "12-18 min", "18-30 min"];
@@ -172,7 +182,7 @@ function routeRows(ident, served) {
     const acc = rtigShares(((served && served.accuracy) || {})[`service|${svc}|${op}`]);
     out.push({ svc, op, name: opName(op), scheduled: id.scheduled, tracked: id.tracked,
       identified: id.by.journey_id + id.by.start, calls: cov ? cov.calls : 0, live15: cov ? cov.with_estimate : 0,
-      acc: j && j.with_estimate >= MIN_JOURNEYS ? acc : null, tooFew: !j || j.with_estimate < MIN_JOURNEYS });
+      acc: routeEnough(j) ? acc : null, tooFew: !routeEnough(j) });
   }
   const num = s => parseInt(String(s).replace(/\D/g, ""), 10) || 0;
   return out.sort((a, b) => num(a.svc) - num(b.svc) || a.svc.localeCompare(b.svc) || a.name.localeCompare(b.name));

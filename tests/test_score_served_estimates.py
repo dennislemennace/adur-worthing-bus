@@ -93,6 +93,23 @@ def test_days_add_up_and_methods_do_not_mix():
         ss.merge([one, {**two, "method_version": 0}])
 
 
+def test_each_route_counts_the_days_it_had_a_live_time():
+    # The health page rates a route only on journeys from five or more days:
+    # twenty school-day journeys from two days describe those two days.
+    day = {"method_version": ss.METHOD_VERSION, "days": ["2026-10-23"], "inputs": {}, "accuracy": {},
+           "coverage": {}, "cleardown": {},
+           "journeys": {"service|7|BHBC": {"journeys": 9, "with_estimate": 8},
+                        "service|29X|BHBC": {"journeys": 2, "with_estimate": 0}}}
+    later = {**day, "days": ["2026-10-24"],
+             "journeys": {"service|7|BHBC": {"journeys": 9, "with_estimate": 9},
+                          "service|29X|BHBC": {"journeys": 2, "with_estimate": 2}}}
+    merged = ss.merge([day, later])
+    assert merged["journeys"]["service|7|BHBC"] == {"journeys": 18, "with_estimate": 17, "days": 2}
+    assert merged["journeys"]["service|29X|BHBC"]["days"] == 1, "a day with no live time was counted"
+    # A window merged again keeps its count rather than starting over.
+    assert ss.merge([merged, {**later, "days": ["2026-10-25"]}])["journeys"]["service|7|BHBC"]["days"] == 3
+
+
 def test_the_window_says_how_much_lateness_each_day_passed_on():
     # From 3 November 2026 the board passes on four fifths of a late bus's
     # lateness; the 30-day figure mixes the two until the old days age out.
