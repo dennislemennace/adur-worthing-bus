@@ -106,6 +106,16 @@ local bus services as DVSA publishes it on data.gov.uk
 (https://www.data.gov.uk/dataset/bus-registrations-data-set). Contains public
 sector information licensed under the Open Government Licence v3.0.
 
+## DfT bus punctuality statistics: Open Government Licence v3.0
+
+Table BUS09 (bus reliability and punctuality, by local authority) from the
+Department for Transport's bus statistics data tables
+(https://www.gov.uk/government/statistical-data-sets/bus-statistics-data-tables),
+kept for England, Brighton and Hove, West Sussex and East Sussex in
+`data/dft_bus09.json` by `scripts/fetch_dft_bus09.py`. Contains public sector
+information licensed under the Open Government Licence v3.0. Source: Department
+for Transport.
+
 ## Boundaries and postcodes: Open Government Licence v3.0
 
 Council and electoral boundaries (`data/council_boundaries.json`, and the ward

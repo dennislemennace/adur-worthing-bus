@@ -1,0 +1,227 @@
+{
+ "_comment": "DfT's BUS09 bus punctuality table for England and the authorities this site covers, written by scripts/fetch_dft_bus09.py. A backdrop, never a comparison: see caveats.",
+ "source": "Department for Transport, Bus statistics data tables, BUS09: Bus reliability and punctuality (DfT punctuality survey to local authorities)",
+ "page_url": "https://www.gov.uk/government/statistical-data-sets/bus-statistics-data-tables",
+ "file_url": "https://assets.publishing.service.gov.uk/media/6b0057698d5e3dc4db76573d/bus09.ods",
+ "file_sha256": "471acc822466ba28223ec89471462982d88aaa7801a61b3755f8eaf8669f431a",
+ "published": "November 2026",
+ "checked_on": "2026-12-11",
+ "licence": "Open Government Licence v3.0",
+ "attribution": "Contains public sector information licensed under the Open Government Licence v3.0. Source: Department for Transport.",
+ "notes": {
+  "1": "On time is defined as between 1.00 minute early and 5.59 minutes late.",
+  "2": "Due to the nature of the data collection, figures are presented here by individual local authority rather than being aggregated to the local transport authority level.",
+  "3": "Prior to year ending March 2009 data were collected as part of the Best Value Performance Indicators. From 2009 to 2010 data were collected as part of the National Indicators. From 2011 data have been collated by DfT. The methodology used for each collection was the same.",
+  "4": "Mayoral Combined Authorities (MCAs), Mayoral Strategic Authorities (MSAs), Combined County Authorities (CCAs), Combined Authorities (CAs) are types of strategic authority that have devolved powers, such as transport and local infrastructure."
+ },
+ "caveats": [
+  "Each authority's own estimate from its own monitoring and sample, for the year ending March; DfT publishes no sample sizes.",
+  "BUS09a covers non-frequent services only; much of Brighton and Hove's network is frequent, so its figure describes a minority of its buses.",
+  "By county or unitary authority: Adur and Worthing are inside West Sussex's figure and are not shown apart.",
+  "Not comparable with this site's figures, which are measured per stop and route from recorded bus positions over weeks.",
+  "null means DfT marked the cell [x], not available."
+ ],
+ "tables": {
+  "BUS09a": {
+   "title": "Estimated percentage of non-frequent bus services running on time [note 1] by local authority [note 2]: England, annual from the year ending March 2005",
+   "unit": "percent of non-frequent services on time",
+   "areas": {
+    "E92000001": {
+     "name": "England",
+     "by_year_ending_march": {
+      "2005": 83.0,
+      "2006": 76.6,
+      "2007": 81.7,
+      "2008": 79.1,
+      "2009": 79.7,
+      "2010": 80.4,
+      "2011": 82.5,
+      "2012": 83.2,
+      "2013": 83.7,
+      "2014": 84.1,
+      "2015": 83.4,
+      "2016": 82.9,
+      "2017": 83.4,
+      "2018": 83.5,
+      "2019": 83.2,
+      "2020": 83.8,
+      "2021": 89.0,
+      "2022": 84.9,
+      "2023": 80.8,
+      "2024": 79.4,
+      "2025": 79.6,
+      "2026": 80.4
+     }
+    },
+    "E06000043": {
+     "name": "Brighton and Hove",
+     "by_year_ending_march": {
+      "2005": null,
+      "2006": null,
+      "2007": null,
+      "2008": 85.0,
+      "2009": 85.0,
+      "2010": 87.0,
+      "2011": 91.0,
+      "2012": 89.0,
+      "2013": 88.0,
+      "2014": 89.0,
+      "2015": 86.0,
+      "2016": 80.0,
+      "2017": 80.0,
+      "2018": 85.0,
+      "2019": 81.8,
+      "2020": 80.0,
+      "2021": 88.0,
+      "2022": 83.0,
+      "2023": 82.0,
+      "2024": 75.0,
+      "2025": 81.0,
+      "2026": 84.0
+     }
+    },
+    "E10000011": {
+     "name": "East Sussex",
+     "by_year_ending_march": {
+      "2005": null,
+      "2006": 89.0,
+      "2007": null,
+      "2008": 87.0,
+      "2009": 79.0,
+      "2010": 85.0,
+      "2011": 88.0,
+      "2012": 87.0,
+      "2013": 85.0,
+      "2014": 83.0,
+      "2015": 85.0,
+      "2016": 84.0,
+      "2017": 83.0,
+      "2018": 82.0,
+      "2019": 83.0,
+      "2020": null,
+      "2021": null,
+      "2022": 82.0,
+      "2023": 77.0,
+      "2024": 77.0,
+      "2025": 78.0,
+      "2026": 80.0
+     }
+    },
+    "E10000032": {
+     "name": "West Sussex",
+     "by_year_ending_march": {
+      "2005": null,
+      "2006": null,
+      "2007": null,
+      "2008": 87.2,
+      "2009": 87.0,
+      "2010": 89.0,
+      "2011": 88.0,
+      "2012": 90.0,
+      "2013": 87.0,
+      "2014": 86.0,
+      "2015": 85.0,
+      "2016": 86.0,
+      "2017": 86.0,
+      "2018": 84.0,
+      "2019": 84.0,
+      "2020": 86.0,
+      "2021": 92.0,
+      "2022": 85.0,
+      "2023": 84.0,
+      "2024": 80.0,
+      "2025": 81.0,
+      "2026": 84.0
+     }
+    }
+   }
+  },
+  "BUS09b": {
+   "title": "Estimated average excess waiting time for frequent services by local authority [note 2]: England, annual from the year ending March 2005",
+   "unit": "average excess waiting time on frequent services, minutes",
+   "areas": {
+    "E06000043": {
+     "name": "Brighton and Hove",
+     "by_year_ending_march": {
+      "2005": null,
+      "2006": null,
+      "2007": null,
+      "2008": 0.7,
+      "2009": 0.7,
+      "2010": 0.7,
+      "2011": 0.7,
+      "2012": 0.7,
+      "2013": 0.7,
+      "2014": null,
+      "2015": null,
+      "2016": null,
+      "2017": null,
+      "2018": null,
+      "2019": null,
+      "2020": null,
+      "2021": null,
+      "2022": null,
+      "2023": null,
+      "2024": 2.3,
+      "2025": null,
+      "2026": null
+     }
+    },
+    "E10000011": {
+     "name": "East Sussex",
+     "by_year_ending_march": {
+      "2005": null,
+      "2006": null,
+      "2007": null,
+      "2008": null,
+      "2009": null,
+      "2010": null,
+      "2011": null,
+      "2012": null,
+      "2013": null,
+      "2014": null,
+      "2015": null,
+      "2016": null,
+      "2017": null,
+      "2018": null,
+      "2019": null,
+      "2020": null,
+      "2021": null,
+      "2022": null,
+      "2023": null,
+      "2024": null,
+      "2025": null,
+      "2026": null
+     }
+    },
+    "E10000032": {
+     "name": "West Sussex",
+     "by_year_ending_march": {
+      "2005": null,
+      "2006": null,
+      "2007": null,
+      "2008": null,
+      "2009": null,
+      "2010": null,
+      "2011": null,
+      "2012": null,
+      "2013": null,
+      "2014": null,
+      "2015": null,
+      "2016": null,
+      "2017": null,
+      "2018": null,
+      "2019": null,
+      "2020": null,
+      "2021": null,
+      "2022": null,
+      "2023": null,
+      "2024": null,
+      "2025": null,
+      "2026": null
+     }
+    }
+   }
+  }
+ }
+}

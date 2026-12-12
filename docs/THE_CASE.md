@@ -365,3 +365,18 @@ Worthing or the Portslade line. They set this site's measurements in context.
   traffic, which flatters the car on the A259 and A27. Its weekday-morning
   snapshot misses the evenings and Sundays, where the gaps measured here are
   widest.
+- **The official figure, and why it cannot settle anything here.** DfT's
+  table BUS09a (last updated November 2026,
+  https://www.gov.uk/government/statistical-data-sets/bus-statistics-data-tables,
+  checked 11 December 2026, kept in `data/dft_bus09.json`) gives the share of
+  non-frequent services on time, by the same window, for the year ending March
+  2026: West Sussex 84%, Brighton and Hove 84%, East Sussex 80%, England 80.4%
+  (West Sussex 84% and England 83.2% in the year ending March 2019). These are
+  each council's own estimate from its own monitoring, with no sample size
+  published; Adur and Worthing are inside the West Sussex figure and never shown
+  apart; and Brighton and Hove's figure leaves out its frequent routes. The
+  companion table for frequent routes, BUS09b (excess waiting time), has no
+  figure for West Sussex in any year and none for Brighton and Hove since the
+  year ending March 2024 (2.3 minutes). DfT says it is reviewing whether to
+  build these statistics from BODS live data instead, and asked users to reply
+  to its consultation by 22 January 2027.
