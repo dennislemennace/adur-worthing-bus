@@ -1,0 +1,31 @@
+{
+ "_comment": "Stop Report (docs/plans/STOP_REPORT.md, S0.1): for an area and a part of a stop, who is responsible. DRAFT: West Sussex only, from the county's own page; every other area and every part not listed here is research still to do (docs/stop_report/CURATION.md). Schema checked by tests/test_curated_data.py.",
+ "status": "draft",
+ "areas": [
+  {
+   "area": "West Sussex",
+   "lta": "West Sussex County Council",
+   "atco_prefix": "440",
+   "source_url": "https://www.westsussex.gov.uk/roads-and-travel/travel-and-public-transport/bus-travel/travel-assistance/bus-stops-and-shelters/overview",
+   "checked_on": "2026-12-17",
+   "rules": [
+    {"element": "pole", "party_type": "county", "contact": "wscc-bus-stops", "fallback": null,
+     "note": "\"bus stops (hard standings and bus poles) - West Sussex County Council\""},
+    {"element": "hard_standing", "party_type": "county", "contact": "wscc-bus-stops", "fallback": null,
+     "note": "As the pole."},
+    {"element": "shelter", "party_type": "shelter_owner", "contact": null, "fallback": "district",
+     "note": "\"bus shelters - district, borough or parish council\". Until a shelter's owner is known, the district or borough is asked, with the \"please pass this on\" line."},
+    {"element": "flag", "party_type": "operator", "contact": null, "fallback": null,
+     "note": "\"bus flags and timetables - the relevant bus operator\""},
+    {"element": "timetable", "party_type": "operator", "contact": null, "fallback": null,
+     "note": "As the flag."},
+    {"element": "realtime_display", "party_type": "county", "contact": "wscc-transport-hub", "fallback": null,
+     "note": "The county gives this address for faults; it does not say who owns the displays."},
+    {"element": "new_stop", "party_type": "county", "contact": "wscc-bus-stops", "fallback": null,
+     "note": "\"you will first need to gain the backing of the bus company that runs that route\": a second email goes to the operator."},
+    {"element": "new_shelter", "party_type": "shelter_owner", "contact": null, "fallback": "district",
+     "note": "A shelter on the public highway also needs permission from the County Council's Area Highway Manager."}
+   ]
+  }
+ ]
+}

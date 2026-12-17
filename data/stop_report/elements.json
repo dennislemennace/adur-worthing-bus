@@ -1,0 +1,45 @@
+{
+ "_comment": "Stop Report (docs/plans/STOP_REPORT.md, S0.2, sections 3.1 to 3.3): the parts of a bus stop a reporter can choose, and the problems for each, in plain words. DRAFT for the owner to read every label. Who is responsible comes from responsibility.json by element id, never from here.",
+ "status": "draft",
+ "faults": [
+  {"id": "pole", "label": "The pole", "help": "The post that holds the bus stop sign.",
+   "problems": ["Leaning", "Damaged", "Missing"]},
+  {"id": "flag", "label": "The sign on the pole", "help": "The sign with the stop's name and the bus numbers.",
+   "problems": ["Missing", "Damaged", "Shows the wrong buses", "Hard to read"]},
+  {"id": "timetable", "label": "The timetable", "help": "The printed times in the case on the pole or in the shelter.",
+   "problems": ["Missing", "Case damaged", "Out of date", "Case empty"]},
+  {"id": "shelter", "label": "The shelter", "help": "The roof and walls you wait under.",
+   "problems": ["Broken glass", "Roof or frame damaged", "Graffiti", "Dirty"]},
+  {"id": "seat", "label": "The seat or perch", "help": "Somewhere to sit or lean while you wait.",
+   "problems": ["Broken", "Missing"]},
+  {"id": "realtime_display", "label": "The live screen or talking stop", "help": "The screen that shows when the next buses are due, or the button that reads them out.",
+   "problems": ["Blank", "Wrong", "Shows only timetable times", "No sound"]},
+  {"id": "lighting_shelter", "label": "The shelter's light", "help": "A light inside the shelter.",
+   "problems": ["Not working"]},
+  {"id": "lighting_street", "label": "The street light by the stop", "help": "The lamp post nearest the stop.",
+   "problems": ["Not working"]},
+  {"id": "hard_standing", "label": "The kerb, the ground or the pavement", "help": "Where you stand and step on and off the bus.",
+   "problems": ["Damaged", "Trip hazard", "Floods", "Kerb too low to board"]},
+  {"id": "clearway", "label": "The road markings", "help": "The yellow box or lines that keep the stop clear for buses.",
+   "problems": ["Worn away", "Cars parked in the stop"]},
+  {"id": "vegetation", "label": "Trees, hedges or weeds", "help": "Plants growing over the stop.",
+   "problems": ["Hiding the sign or timetable", "Blocking the view of the road"]},
+  {"id": "litter", "label": "Litter or the bin", "help": "Rubbish at the stop.",
+   "problems": ["Bin overflowing", "Litter"]},
+  {"id": "other", "label": "Something else", "help": "Describe it, and choose who to tell from the list offered.",
+   "problems": ["Something else"]}
+ ],
+ "information_errors": [
+  {"id": "naptan", "label": "The stop's name or place is wrong in apps or journey planners"},
+  {"id": "operator_info", "label": "The bus company's app or website is wrong about this stop"},
+  {"id": "osm", "label": "The stop is wrong on OpenStreetMap"},
+  {"id": "wbb", "label": "Something is wrong on Worthing Brighton Bus"}
+ ],
+ "requests": [
+  {"id": "new_stop", "label": "A new bus stop"},
+  {"id": "new_shelter", "label": "A new shelter"},
+  {"id": "new_seat", "label": "A seat"},
+  {"id": "new_realtime_display", "label": "A live screen"}
+ ],
+ "danger_examples": ["Exposed wiring", "A shelter that has fallen or might fall", "Broken glass on the pavement", "A hole someone could fall into"]
+}

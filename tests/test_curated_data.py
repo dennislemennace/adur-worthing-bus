@@ -1256,6 +1256,51 @@ def test_the_preview_image_exists():
         f"og:image points at brand/{m.group(1)}, which does not exist"
 
 
+def test_stop_report_says_where_every_address_came_from():
+    """Stop Report (docs/plans/STOP_REPORT.md) sends people's reports to the
+    address these files name, so every address carries the page it was read
+    from and the date, every rule names a part the app offers, and every
+    contact a rule points at exists. Schema only: whether an address has gone
+    stale is a separate monthly check, never one that can hold up the weekly
+    timetable."""
+    import json
+    import re
+    from datetime import date
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "data" / "stop_report"
+    contacts = json.loads((root / "contacts.json").read_text())
+    rules = json.loads((root / "responsibility.json").read_text())
+    elements = json.loads((root / "elements.json").read_text())
+    templates = json.loads((root / "templates.json").read_text())
+
+    ids = set()
+    for c in contacts["contacts"]:
+        for key in ("id", "name", "type", "topic", "source_url", "checked_on", "notes"):
+            assert c.get(key), f"contact {c.get('id')} lacks {key}"
+        assert c["id"] not in ids, f"contact {c['id']} twice"
+        ids.add(c["id"])
+        assert c["source_url"].startswith("https://"), c["id"]
+        date.fromisoformat(c["checked_on"])
+        assert isinstance(c.get("verified"), bool), f"{c['id']}: say whether it was read on the body's own page"
+        assert c.get("email") or c.get("phone") or c.get("web_form"), f"{c['id']} gives no way to reach anyone"
+        if c.get("email"):
+            assert re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", c["email"]), c["id"]
+
+    offered = {e["id"] for e in elements["faults"]} | {r["id"] for r in elements["requests"]} | {"hard_standing"}
+    for area in rules["areas"]:
+        assert area["source_url"].startswith("https://") and area.get("checked_on"), area["area"]
+        date.fromisoformat(area["checked_on"])
+        for r in area["rules"]:
+            assert r["element"] in offered, f"{area['area']}: rule for {r['element']}, a part the app does not offer"
+            assert r["contact"] is None or r["contact"] in ids, f"{area['area']}: {r['element']} points at a missing contact"
+            assert r["contact"] or r["fallback"] or r["party_type"] == "operator", \
+                f"{area['area']}: {r['element']} reaches nobody"
+
+    body = "\n".join(templates["body"])
+    for needle in ("{atco_code}", "{problem_lines}", "does not keep a copy"):
+        assert needle in templates["subject"] + body, f"the email template lacks {needle}"
+
+
 def test_the_about_page_answers_the_questions_a_reader_would_ask():
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
