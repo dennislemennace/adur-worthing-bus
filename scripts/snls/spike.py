@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from snls.csa import INF, Network, secs  # noqa: E402
+from snls.csa import Network, secs  # noqa: E402
 
 
 def main() -> None:
