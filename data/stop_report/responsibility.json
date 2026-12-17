@@ -80,7 +80,13 @@
      "note": "Worn markings: the county's line-marking form. Cars parked in the stop are enforcement: still to research."
     }
    ],
-   "emergency_contact": "wscc-highways-emergency"
+   "emergency_contact": "wscc-highways-emergency",
+   "district_contacts": {
+    "Adur": "adur-worthing-engineers",
+    "Worthing": "adur-worthing-engineers",
+    "Arun": "arun-shelters"
+   },
+   "district_contacts_note": "Who takes shelter reports in each district when the shelter's own owner is not known. Chichester, Crawley, Horsham and Mid Sussex are still to research (docs/stop_report/CURATION.md); until then a report there has no district to go to and the app says so."
   }
  ]
 }

@@ -32,4 +32,4 @@ shots/
 expo-2026/
 
 # Large build outputs (scripts/regional/build_network.py): published as release assets, never committed
-/build/
+/build
