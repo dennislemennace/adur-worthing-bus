@@ -251,15 +251,25 @@ def _in_any(polys, stop):
 # its four poles belongs to which is a question for Stagecoach's own map, not
 # for us. Each needs checking against that map before it is moved.
 #
+# Brighton DayRider's Southwick edge was redrawn on 17 December 2026 (its
+# boundary_source says how), which ended the Kingston Broadway split and one
+# at Kingston Lane that an older version of this test could not see.
+#
 # The assertion is equality, so this list can neither grow nor quietly shrink.
 KNOWN_SPLIT_EDGES = {
     "sc-worthing-dayrider": {"The Longshore"},
-    "sc-brighton-dayrider": {"Bellingham Crescent", "Kingston Broadway",
+    "sc-brighton-dayrider": {"Bellingham Crescent",
                              "Old Shoreham Road", "Old Steine",
                              "Southern Cross", "Springfield Road",
                              "The Longshore"},
-    "mb-metrovoyager": {"Marine Parade", "Railway Station"},
+    "mb-metrovoyager": {"Marine Parade", "Poulters Lane", "Railway Station"},
 }
+
+# Splits a newer feed brings, with the date of the first stop list built from
+# it: a committed data/stops.json older than that cannot show them yet. Poulters
+# Lane: NaPTAN moved the westbound pole (4400WO0119) about 70 m west, across the
+# Metrovoyager edge, in the feed the weekly run read on 13 December 2026.
+SPLITS_FROM_STOPS_BUILT_ON = {("mb-metrovoyager", "Poulters Lane"): "2026-12-13"}
 
 
 def test_no_zone_boundary_splits_the_two_poles_of_one_stop():
@@ -280,10 +290,14 @@ def test_no_zone_boundary_splits_the_two_poles_of_one_stop():
     Only poles of the same name that are genuinely close are compared. "High
     Street" is a stop in Shoreham and another in Worthing twelve kilometres
     away, and those two falling in different zones is the point of having zones.
+    Close poles are compared pair by pair, so a namesake far away cannot hide
+    a split: a new "Railway Station" at West Worthing once made the old
+    all-or-nothing rule skip the two at Worthing station.
     """
     zones = _load("ticket_zones.json")["zones"]
     by_id = {z["id"]: z for z in zones}
-    stops = _load("stops.json")["stops"]
+    stops_doc = _load("stops.json")
+    stops = stops_doc["stops"]
 
     grouped = {}
     for stop in stops:
@@ -295,15 +309,19 @@ def test_no_zone_boundary_splits_the_two_poles_of_one_stop():
         if not polys:
             continue
         for name, poles in grouped.items():
-            if len(poles) < 2:
-                continue
-            # ~450 m and ~350 m: two poles of one road, not two towns.
-            if not all(abs(a["latitude"] - b["latitude"]) < 0.004
+            for i, a in enumerate(poles):
+                # ~450 m and ~350 m: two poles of one road, not two towns.
+                if any(abs(a["latitude"] - b["latitude"]) < 0.004
                        and abs(a["longitude"] - b["longitude"]) < 0.005
-                       for a in poles for b in poles):
-                continue
-            if len({_in_any(polys, s) for s in poles}) > 1:
-                found.setdefault(zone["id"], set()).add(name)
+                       and _in_any(polys, a) != _in_any(polys, b)
+                       for b in poles[i + 1:]):
+                    found.setdefault(zone["id"], set()).add(name)
+                    break
+
+    built = stops_doc.get("generated_on") or ""
+    for (zid, name), since in SPLITS_FROM_STOPS_BUILT_ON.items():
+        if built < since and name not in found.get(zid, set()):
+            found.setdefault(zid, set()).add(name)  # this stop list predates it
 
     for zid, names in sorted(found.items()):
         known = KNOWN_SPLIT_EDGES.get(zid, set())
