@@ -59,11 +59,16 @@ def without_route(gtfs: Path, short_name: str, out: Path) -> Path:
     return out
 
 
-def matrix(r5py, network, points, departure):
-    """Travel times in minutes, {(from, to): minutes}, across r5py versions."""
+def matrix(r5py, network, points, departure, window_min=10, walk_kmh=None):
+    """Travel times in minutes, {(from, to): minutes}, across r5py versions.
+    `window_min`: r5py's departure window (its default is 10 minutes; 1 is a
+    single departure, like engine (b)). `walk_kmh`: None keeps r5py's 3.6."""
     modes = [r5py.TransportMode.TRANSIT, r5py.TransportMode.WALK]
     kw = dict(origins=points["origins"], destinations=points["destinations"], departure=departure,
-              transport_modes=modes, max_time=timedelta(minutes=HORIZON_MIN))
+              transport_modes=modes, max_time=timedelta(minutes=HORIZON_MIN),
+              departure_time_window=timedelta(minutes=window_min))
+    if walk_kmh:
+        kw["speed_walking"] = walk_kmh
     if hasattr(r5py, "TravelTimeMatrix"):
         df = r5py.TravelTimeMatrix(network, **kw)
     else:  # r5py before 1.0
@@ -78,25 +83,32 @@ def main() -> None:
     ap.add_argument("--osm", required=True)
     ap.add_argument("--out", default="spike_r5py.json")
     ap.add_argument("--origins", type=int, default=50)
+    # Defaults reproduce the first run (17 December 2026). The like-for-like
+    # rerun: --window-min 1 --walk-kmh 4.8 --csa-walk-m 800.
+    ap.add_argument("--window-min", type=int, default=10, help="r5py's departure window, minutes")
+    ap.add_argument("--walk-kmh", type=float, default=None, help="r5py's walking speed (default: r5py's own, 3.6)")
+    ap.add_argument("--csa-walk-m", type=float, default=400, help="engine (b)'s longest walking link, metres")
     a = ap.parse_args()
     import geopandas as gpd
     import r5py
     from shapely.geometry import Point
 
-    net_b = Network(a.gtfs, DAY)
+    net_b = Network(a.gtfs, DAY, max_walk_m=a.csa_walk_m)
     sussex = [i for i, s in enumerate(net_b.stop_ids) if s.startswith(("440", "149", "140"))]
     origins = random.Random(17).sample(sussex, a.origins)
     pts = lambda idx: gpd.GeoDataFrame({"id": idx}, geometry=[Point(net_b.coords[i][1], net_b.coords[i][0]) for i in idx], crs="EPSG:4326")  # noqa: E731
     points = {"origins": pts(origins), "destinations": pts(sussex)}
     departure = datetime.combine(DAY, datetime.strptime(DEPART, "%H:%M:%S").time())
     result = {"day": DAY.isoformat(), "depart": DEPART, "origins": a.origins, "destinations": len(sussex),
-              "r5py_version": getattr(r5py, "__version__", "?")}
+              "r5py_version": getattr(r5py, "__version__", "?"),
+              "settings": {"r5py_window_min": a.window_min, "r5py_walk_kmh": a.walk_kmh or "r5py default (3.6)",
+                           "csa_walk_m": a.csa_walk_m, "csa_walk": "straight line x 1.3 at 4.8 km/h"}}
 
     t0 = time.perf_counter(); network = r5py.TransportNetwork(a.osm, [a.gtfs]); result["network_build_s"] = round(time.perf_counter() - t0, 1)
-    t0 = time.perf_counter(); ttm = matrix(r5py, network, points, departure); result["matrix_s"] = round(time.perf_counter() - t0, 1)
+    t0 = time.perf_counter(); ttm = matrix(r5py, network, points, departure, a.window_min, a.walk_kmh); result["matrix_s"] = round(time.perf_counter() - t0, 1)
     alt = without_route(Path(a.gtfs), "700", Path(a.gtfs).with_name("without_700.gtfs.zip"))
     t0 = time.perf_counter(); network_700 = r5py.TransportNetwork(a.osm, [str(alt)]); result["scenario_build_s"] = round(time.perf_counter() - t0, 1)
-    t0 = time.perf_counter(); ttm_700 = matrix(r5py, network_700, points, departure); result["scenario_matrix_s"] = round(time.perf_counter() - t0, 1)
+    t0 = time.perf_counter(); ttm_700 = matrix(r5py, network_700, points, departure, a.window_min, a.walk_kmh); result["scenario_matrix_s"] = round(time.perf_counter() - t0, 1)
 
     # Engine (b) on the same pairs. r5py's single departure minute, not a window.
     dep = secs(DEPART)

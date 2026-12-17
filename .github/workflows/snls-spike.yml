@@ -6,6 +6,16 @@ name: Bus Service Watch engine spike
 
 on:
   workflow_dispatch:
+    inputs:
+      window_min:
+        description: "r5py departure window, minutes (10 = r5py's default, 1 = one departure)"
+        default: "1"
+      walk_kmh:
+        description: "r5py walking speed, km/h (engine (b) assumes 4.8)"
+        default: "4.8"
+      csa_walk_m:
+        description: "engine (b)'s longest walking link, metres"
+        default: "800"
 
 permissions:
   contents: read
@@ -41,7 +51,13 @@ jobs:
           osmium merge west-sussex.osm.pbf east-sussex.osm.pbf -o sussex.osm.pbf
           ls -la
       - name: Time r5py and compare the engines
-        run: python -u scripts/snls/spike_r5py.py --gtfs spike/sussex_bus.gtfs.zip --osm spike/sussex.osm.pbf --out spike/spike_r5py.json
+        env:
+          WINDOW_MIN: ${{ inputs.window_min }}
+          WALK_KMH: ${{ inputs.walk_kmh }}
+          CSA_WALK_M: ${{ inputs.csa_walk_m }}
+        run: |
+          python -u scripts/snls/spike_r5py.py --gtfs spike/sussex_bus.gtfs.zip --osm spike/sussex.osm.pbf \
+            --out spike/spike_r5py.json --window-min "$WINDOW_MIN" --walk-kmh "$WALK_KMH" --csa-walk-m "$CSA_WALK_M"
       - uses: actions/upload-artifact@v7
         with:
           name: spike-r5py
