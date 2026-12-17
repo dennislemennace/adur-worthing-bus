@@ -6,8 +6,8 @@
     "east": "Brighton & Hove"
   },
   "headline": "Bus service is measurably thinner on the West Sussex side of the Brighton & Hove boundary.",
-  "as_of": "2026-12-06",
-  "computed_at": "2026-12-06T11:45:09+00:00",
+  "as_of": "2026-12-16",
+  "computed_at": "2026-12-16T19:27:23+00:00",
   "data_version": {
     "source": "Bus Open Data Service, South East regional GTFS bundle",
     "artefact": "data/timetable.sqlite",
@@ -19,11 +19,15 @@
     "sunday": "2026-12-13"
   },
   "method": {
-    "summary": "Stops in a 4 km band either side of the council boundary, along the same coastal strip, bucketed east or west of the line and compared per stop.",
+    "summary": "Stops in a 4 km band either side of the council boundary, along the same coastal strip, each counted on the side of the council that owns it and compared per stop.",
     "week": "The coming week, unless its Monday runs fewer routes in the band than the busiest of the three Mondays after it, as in half term, a bank holiday week or Christmas: then the first week that does. Route counts include school-day routes, so a holiday week is not a like-for-like week.",
     "passed_over": [],
     "band": {
       "line_lon": -0.216,
+      "council_by_atco_prefix": {
+        "4400": "West Sussex",
+        "1490": "Brighton & Hove"
+      },
       "half_width_lon_deg": 0.057,
       "approx_half_width_km": 4,
       "lat_min": 50.818,
@@ -31,7 +35,7 @@
     },
     "steps": [
       "Select stops with latitude between the band's lat_min and lat_max and longitude within half_width_lon_deg of line_lon.",
-      "Bucket each stop west or east of line_lon.",
+      "Bucket each stop by the council that owns it, read from the first four characters of its NaPTAN ATCO code: 4400 West Sussex (west), 1490 Brighton & Hove (east). A stop with any other code is left out. line_lon only centres the band: the boundary bends west round Portslade Village and Mile Oak, so a stop's longitude does not say which council it is in.",
       "Join stop_times to trips to calendar; keep a trip only if its service runs on the dated day being measured: its calendar window must cover that date, and calendar_dates exceptions override it. Counting every calendar that merely lists the weekday counts one bus several times over, because term-time, holiday and seasonal variants each have their own.",
       "Count departures and distinct route short_names per bucket.",
       "Divide by the number of stops in that bucket.",
@@ -100,6 +104,14 @@
       ]
     },
     {
+      "text": "Until 16 December 2026 the band put each stop on the side of a longitude line through Portslade, not in its own council. The boundary bends west round Portslade Village, Portslade and Mile Oak, so 43 Brighton & Hove stops were counted as West Sussex. On the timetable of 6 December that gave 64.9 weekday departures per stop west against 99.9 east (65%); split by council, the same timetable gives 45.6 against 103.1 (44%).",
+      "direction": "understates",
+      "effect": "Band figures published before that date gave West Sussex credit for Brighton & Hove's buses, so the gap they showed was smaller than the real one. The Lancing, Portslade and night figures select stops by ONS boundary and were not affected.",
+      "applies_to": [
+        "band"
+      ]
+    },
+    {
       "text": "Route counts include every service in the timetable: school-day routes, long-distance coaches, and routes that call only a few times a day, each counted as one route.",
       "direction": "unknown",
       "effect": "The route counts say how many services exist, not how usable they are. Departures per stop is the steadier comparison.",
@@ -162,40 +174,32 @@
   "days": {
     "monday": {
       "west": {
-        "stops": 180,
-        "departures": 11685,
-        "departures_per_stop": 64.9,
-        "routes": 20,
-        "departures_after_2300": 581,
+        "stops": 137,
+        "departures": 6252,
+        "departures_per_stop": 45.6,
+        "routes": 12,
+        "departures_after_2300": 356,
         "route_list": [
           "025",
-          "1",
-          "16A",
           "19",
-          "1X",
           "2",
           "2B",
           "46",
-          "55",
           "59",
           "59A",
           "60",
           "700",
-          "71",
-          "71A",
           "9",
-          "95A",
           "98",
-          "N1",
           "N700"
         ]
       },
       "east": {
-        "stops": 320,
-        "departures": 31977,
-        "departures_per_stop": 99.9,
+        "stops": 363,
+        "departures": 37410,
+        "departures_per_stop": 103.1,
         "routes": 39,
-        "departures_after_2300": 1383,
+        "departures_after_2300": 1608,
         "route_list": [
           "025",
           "1",
@@ -239,37 +243,34 @@
         ]
       },
       "ratio": {
-        "departures_per_stop": 0.65,
-        "routes": 0.513
+        "departures_per_stop": 0.442,
+        "routes": 0.308
       }
     },
     "saturday": {
       "west": {
-        "stops": 180,
-        "departures": 10896,
-        "departures_per_stop": 60.5,
-        "routes": 11,
-        "departures_after_2300": 581,
+        "stops": 137,
+        "departures": 5907,
+        "departures_per_stop": 43.1,
+        "routes": 8,
+        "departures_after_2300": 356,
         "route_list": [
           "025",
-          "1",
           "19",
-          "1X",
           "2",
           "2B",
           "46",
           "700",
           "9",
-          "N1",
           "N700"
         ]
       },
       "east": {
-        "stops": 320,
-        "departures": 29637,
-        "departures_per_stop": 92.6,
+        "stops": 363,
+        "departures": 34626,
+        "departures_per_stop": 95.4,
         "routes": 25,
-        "departures_after_2300": 1386,
+        "departures_after_2300": 1611,
         "route_list": [
           "025",
           "1",
@@ -299,35 +300,32 @@
         ]
       },
       "ratio": {
-        "departures_per_stop": 0.653,
-        "routes": 0.44
+        "departures_per_stop": 0.452,
+        "routes": 0.32
       }
     },
     "sunday": {
       "west": {
-        "stops": 180,
-        "departures": 6603,
-        "departures_per_stop": 36.7,
-        "routes": 9,
-        "departures_after_2300": 409,
+        "stops": 137,
+        "departures": 3244,
+        "departures_per_stop": 23.7,
+        "routes": 6,
+        "departures_after_2300": 289,
         "route_list": [
           "025",
-          "1",
-          "1X",
           "2",
           "2B",
           "46",
           "700",
-          "N1",
           "N700"
         ]
       },
       "east": {
-        "stops": 320,
-        "departures": 19220,
-        "departures_per_stop": 60.1,
+        "stops": 363,
+        "departures": 22579,
+        "departures_per_stop": 62.2,
         "routes": 22,
-        "departures_after_2300": 875,
+        "departures_after_2300": 995,
         "route_list": [
           "025",
           "1",
@@ -354,41 +352,38 @@
         ]
       },
       "ratio": {
-        "departures_per_stop": 0.611,
-        "routes": 0.409
+        "departures_per_stop": 0.381,
+        "routes": 0.273
       }
     },
     "weekend": {
       "west": {
-        "stops": 180,
-        "departures": 17499,
-        "departures_per_stop": 48.6,
-        "routes": 11,
-        "routes_saturday": 11,
-        "routes_sunday": 9,
-        "departures_after_2300": 990,
+        "stops": 137,
+        "departures": 9151,
+        "departures_per_stop": 33.4,
+        "routes": 8,
+        "routes_saturday": 8,
+        "routes_sunday": 6,
+        "departures_after_2300": 645,
         "route_list": [
           "025",
-          "1",
           "19",
-          "1X",
           "2",
           "2B",
           "46",
           "700",
           "9",
-          "N1",
           "N700"
         ]
       },
       "east": {
-        "stops": 320,
-        "departures": 48857,
-        "departures_per_stop": 76.3,
+        "stops": 363,
+        "departures": 57205,
+        "departures_per_stop": 78.8,
         "routes": 25,
         "routes_saturday": 25,
         "routes_sunday": 22,
-        "departures_after_2300": 2261,
+        "departures_after_2300": 2606,
         "route_list": [
           "025",
           "1",
@@ -418,8 +413,8 @@
         ]
       },
       "ratio": {
-        "departures_per_stop": 0.637,
-        "routes": 0.44
+        "departures_per_stop": 0.424,
+        "routes": 0.32
       },
       "combines": [
         "saturday",
