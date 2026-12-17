@@ -103,6 +103,15 @@ background rather than on the request that happens to come next.
   endpoint stays as the fallback. Keep the file under 250 KB gzipped: the
   lines are thinned to 4 m, and a change that thickens them should be a
   deliberate one.
+- Pages serves `data/comparisons.json` (17 December 2026; ~34 KB, ~5 KB
+  gzipped), the compare page's figures, rebuilt weekly by
+  `scripts/build_comparisons.py` from local files only (no external call).
+  Fetched only by `compare.html`. It grows to every Sussex ward once the
+  regional build lands (docs/plans/COMPARISON_TOOL.md, step 3): re-measure it
+  then, and split it by district if it passes ~250 KB gzipped.
+- Pages serves `brand/og-card.png` (142 KB), the preview picture that link
+  unfurlers (Reddit, Facebook, WhatsApp, Slack) fetch once per shared address
+  and cache. Not loaded by visitors' browsers.
 
 ## BODS — Bus Open Data Service (SIRI-VM vehicles)
 

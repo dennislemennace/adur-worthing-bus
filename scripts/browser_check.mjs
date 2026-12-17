@@ -916,7 +916,7 @@ async function checkDeepLinkIndependence() {
 async function checkStaticPages() {
   const base = new URL(SITE);
   const origin = `${base.origin}${base.pathname.replace(/[^/]*$/, "")}`;
-  for (const name of ["about.html", "privacy.html", "terms.html", "contact.html", "timing.html", "ride.html", "figures.html", "tour.html", "accessibility.html", "404.html"]) {
+  for (const name of ["about.html", "privacy.html", "terms.html", "contact.html", "timing.html", "ride.html", "figures.html", "compare.html", "tour.html", "accessibility.html", "404.html"]) {
     for (const vp of [{ label: "mobile", width: 390, height: 844, mobile: true },
                       { label: "desktop", width: 1440, height: 900, mobile: false }]) {
       const page = await connect("about:blank");
@@ -965,6 +965,79 @@ async function checkStaticPages() {
       } finally {
         page.ws.close();
       }
+    }
+  }
+}
+
+/**
+ * compare.html with areas chosen (17 December 2026), as a shared link opens
+ * it: an unknown area in the link is said and left out, the table has a
+ * column per area, the bars start at zero, an area added from the picker
+ * joins the table and the address, and the page holds the overflow, target
+ * and contrast rules at phone and desktop sizes in both themes.
+ * checkStaticPages sees it only before anything is chosen.
+ */
+async function checkComparePage() {
+  const base = new URL(SITE);
+  const origin = `${base.origin}${base.pathname.replace(/[^/]*$/, "")}`;
+  const url = `${origin}compare.html?a=district-adur&b=district-brighton-and-hove&c=E05999999`;
+  for (const vp of [{ label: "mobile", width: 390, height: 844, mobile: true },
+                    { label: "desktop", width: 1440, height: 900, mobile: false }]) {
+    const page = await connect("about:blank");
+    try {
+      await page.send("Page.enable");
+      await page.send("Runtime.enable");
+      await page.send("Network.enable");
+      await page.send("Network.setCacheDisabled", { cacheDisabled: true });
+      await page.send("Emulation.setDeviceMetricsOverride",
+        { width: vp.width, height: vp.height, deviceScaleFactor: 2, mobile: vp.mobile });
+      for (const scheme of ["light", "dark"]) {
+        await page.send("Emulation.setEmulatedMedia",
+          { features: [{ name: "prefers-color-scheme", value: scheme }] });
+        await page.send("Page.navigate", { url });
+        await waitFor(page, `!!document.querySelector("#compare table")`, 20000).catch(() => {});
+        await sleep(600);
+        const where = `compare.html with areas, ${vp.label}, ${scheme}`;
+        const over = await page.evaluate(OVERFLOW_SCAN);
+        check(`nothing overflows the viewport — ${where}`, over.length === 0, over.join(", "));
+        const small = await page.evaluate(TARGET_SCAN);
+        check(`touch targets are at least 44px — ${where}`, small.length === 0, small.join(", "));
+        const bad = await page.evaluate(CONTRAST_SCAN);
+        check(`text meets WCAG AA contrast — ${where}`, bad.length === 0, bad.join(", "));
+      }
+      const r = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+        const widths = [...document.querySelectorAll(".bars")][0];
+        const bars = widths ? [...widths.querySelectorAll(".bar")].map(b => parseFloat(b.style.width)) : [];
+        return { cols: [...document.querySelectorAll("#compare thead th")].map(th => th.firstChild.textContent.trim()),
+          note: (document.querySelector("#compare .note") || {}).textContent || "", bars,
+          search: location.search, share: Math.round((document.getElementById("compare-share") || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height) };
+      })())`));
+      check(`a comparison link opens with a column per area, says what it left out, and draws bars from zero — ${vp.label}`,
+        r.cols.join("|") === "Adur|Brighton and Hove" && /not in these figures/.test(r.note)
+          && Math.max(...r.bars) === 100 && r.bars.every(w => w >= 0 && w <= 100) && r.share >= 44
+          && r.search === "?a=district-adur&b=district-brighton-and-hove", JSON.stringify(r));
+      if (vp.label === "mobile") {
+        // Guarded, so a missing picker is a failed check, not a crashed run.
+        await page.evaluate(`(() => { const sel = document.getElementById("compare-pick");
+          const opt = sel && sel.querySelector('optgroup[label="Worthing wards"] option');
+          if (!opt) return "no picker";
+          sel.value = opt.value;
+          document.querySelector('#compare-add button[type="submit"]').click(); return ""; })()`);
+        await sleep(400);
+        const added = JSON.parse(await page.evaluate(`JSON.stringify({ cols: document.querySelectorAll("#compare thead th").length,
+          search: location.search, focus: document.activeElement && document.activeElement.id })`));
+        check("an area added from the picker joins the table and the address, and the picker keeps focus",
+          added.cols === 3 && /&c=E05/.test(added.search) && added.focus === "compare-pick", JSON.stringify(added));
+        await page.evaluate(`(() => { document.querySelectorAll("[data-remove]")[2]?.click(); return ""; })()`);
+        await sleep(300);
+        const removed = await page.evaluate(`document.querySelectorAll("#compare thead th").length`);
+        check("removing an area takes its column away", removed === 2, String(removed));
+      }
+      const errors = page.consoleErrors.filter((e) => JS_ERROR.test(e));
+      check(`no JavaScript exceptions — compare.html, ${vp.label}`, errors.length === 0, errors.slice(0, 2).join(" | "));
+    } finally {
+      page.ws.close();
+      await fetch(`${CDP}/json/close/${page.targetId}`).catch(() => {});
     }
   }
 }
@@ -2244,11 +2317,16 @@ async function checkAreas(page, where, { contrast = false } = {}) {
   await page.evaluate(`document.querySelector("#route-areas-body .route-areas-all").open = true;
     document.querySelector("#route-areas-body [data-area]").click()`);
   await sleep(600);
+  // The day-by-day table is the card's first; the per-resident table under it
+  // arrives with the census, so it is not counted here.
   const card = JSON.parse(await page.evaluate(`JSON.stringify((() => { const c = document.getElementById("route-area-card");
-    return { card: !!c, rows: c ? c.querySelectorAll("tbody tr").length : 0,
+    const t = c && c.querySelector(".route-area-table tbody");
+    return { card: !!c, rows: t ? t.querySelectorAll("tr").length : 0, code: state.areaSelected, hash: location.hash,
       selected: document.querySelectorAll(".area-poly--selected").length, focus: document.activeElement && document.activeElement.id }; })())`));
   check(`a ward chosen from the list opens its card and is outlined on the map — ${where}`,
     card.card && card.rows === 5 && card.selected === 1 && card.focus === "route-area-name", JSON.stringify(card));
+  check(`the ward chosen is in the address, ready to share — ${where}`,
+    !!card.code && card.hash.includes(`ward=${card.code}`), JSON.stringify(card));
   await waitFor(page, "!!state.wardCensus", 10000).catch(() => {});
   await page.evaluate(`(() => { const sel = document.querySelector("[data-area-compare]");
     sel.value = sel.options[1].value; sel.dispatchEvent(new Event("change", { bubbles: true })); })()`);
@@ -2256,9 +2334,13 @@ async function checkAreas(page, where, { contrast = false } = {}) {
   const cmp = JSON.parse(await page.evaluate(`JSON.stringify({ table: !!document.querySelector(".route-area-compare"),
     cols: document.querySelectorAll(".route-area-compare thead th").length,
     census: !!document.querySelector(".route-area-census"),
+    perRes: !!document.querySelector(".route-area-perres"),
+    vs: state.areaCompare, hash: location.hash,
     write: !!document.querySelector("[data-area-write]") })`));
   check(`a ward compares with another, and says who lives there — ${where}`,
     cmp.table && cmp.cols === 2 && cmp.census && cmp.write, JSON.stringify(cmp));
+  check(`the comparison is in the address, and the card gives figures per resident — ${where}`,
+    cmp.perRes && !!cmp.vs && cmp.hash.includes(`vs=${cmp.vs}`), JSON.stringify(cmp));
   await page.evaluate(`(() => { const sel = document.querySelector("[data-area-compare]");
     sel.value = ""; sel.dispatchEvent(new Event("change", { bubbles: true })); })()`);
   const before = await page.evaluate(`document.querySelectorAll(".area-poly.area-band-4").length`);
@@ -2277,8 +2359,9 @@ async function checkAreas(page, where, { contrast = false } = {}) {
     document.getElementById("route-areas-disclosure").open = false`);
   await sleep(500);
   const off = JSON.parse(await page.evaluate(`JSON.stringify({ wards: [...document.querySelectorAll(".area-poly")].length,
-    lines: document.querySelectorAll(".route-network-line").length })`));
+    lines: document.querySelectorAll(".route-network-line").length, hash: location.hash })`));
   check(`closing Areas brings the route lines back — ${where}`, off.wards === 0 && off.lines > 0, JSON.stringify(off));
+  check(`closing Areas takes the ward out of the address — ${where}`, !off.hash.includes("ward="), JSON.stringify(off));
   await page.evaluate(`document.getElementById("route-areas-disclosure").open = true`);
   await waitFor(page, "document.querySelectorAll('.area-poly').length >= 40", 10000).catch(() => {});
   await page.evaluate("setViewMode('live')");
@@ -2286,6 +2369,102 @@ async function checkAreas(page, where, { contrast = false } = {}) {
   const left = await page.evaluate(`document.querySelectorAll(".area-poly").length`);
   check(`leaving Route view takes the areas down — ${where}`, left === 0, String(left));
   await page.evaluate(`document.getElementById("route-areas-disclosure").open = false`);
+}
+
+/**
+ * A shared ward link (17 December 2026), opened cold as a forum reader
+ * would: Route view, Areas open on that ward's card compared with the second
+ * ward, the card on screen, and the address still the link. A ward this map
+ * does not have is said so and dropped from the address, not left to open an
+ * empty card.
+ */
+async function checkWardLink() {
+  const base = SITE.split("#")[0];
+  const u = new URL(base);
+  const dir = `${u.origin}${u.pathname.replace(/[^/]*$/, "")}`;
+  const doc = await (await fetch(`${dir}data/localities.json`)).json();
+  const inside = doc.wards.filter(w => w.inside);
+  const [a, b] = [inside[0], inside[1]];
+  const open = async (vp, hash) => {
+    const page = await connect("about:blank");
+    await page.send("Page.enable");
+    await page.send("Runtime.enable");
+    await page.send("Network.enable");
+    await page.send("Network.setCacheDisabled", { cacheDisabled: true });
+    await page.send("Emulation.setDeviceMetricsOverride",
+      { width: vp.width, height: vp.height, deviceScaleFactor: 2, mobile: vp.mobile });
+    await page.send("Page.navigate", { url: base + hash });
+    return page;
+  };
+  for (const vp of [VIEWPORTS[0], VIEWPORTS.find(v => v.name === "desktop")]) {
+    const page = await open(vp, `#view=i&ward=${a.code}&vs=${b.code}`);
+    try {
+      await waitFor(page, `!!document.getElementById("route-area-card")`, 40000).catch(() => {});
+      await waitFor(page, `!!document.querySelector(".route-area-perres")`, 10000).catch(() => {});
+      await sleep(800);
+      const r = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+        const card = document.getElementById("route-area-card");
+        const host = card && card.closest(".panel-tab-content");
+        const cb = card ? card.getBoundingClientRect() : null;
+        const hb = host ? host.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+        const share = document.querySelector("[data-area-share]");
+        const more = document.querySelector(".route-area-compare-more a");
+        return { view: state.viewMode, name: card ? card.querySelector("h3").textContent.trim() : null,
+          cols: [...document.querySelectorAll(".route-area-compare thead th")].map(th => th.textContent.trim()),
+          perRes: !!document.querySelector(".route-area-perres"), hash: location.hash,
+          inView: !!cb && cb.top < Math.min(hb.bottom, innerHeight) - 40 && cb.bottom > Math.max(hb.top, 0),
+          shareH: share ? Math.round(share.getBoundingClientRect().height) : 0,
+          more: more ? more.getAttribute("href") : "" };
+      })())`));
+      check(`a shared ward link opens that ward's card, compared with the other, on screen — ${vp.name}`,
+        r.view === "improvements" && r.name === a.name && r.cols.join("|") === `${a.name}|${b.name}` && r.inView,
+        JSON.stringify(r));
+      check(`a shared ward link stays in the address; the card offers sharing and the full comparison — ${vp.name}`,
+        r.hash.includes(`ward=${a.code}`) && r.hash.includes(`vs=${b.code}`) && r.perRes && r.shareH >= 44
+          && r.more === `compare.html?a=${a.code}&b=${b.code}`, JSON.stringify(r));
+    } finally {
+      page.ws.close();
+      await fetch(`${CDP}/json/close/${page.targetId}`).catch(() => {});
+    }
+  }
+  const page = await open(VIEWPORTS[0], "#view=i&ward=E05999999");
+  try {
+    await waitFor(page, `document.getElementById("route-areas-disclosure")?.open && !!state.localities`, 40000).catch(() => {});
+    await sleep(1200);
+    const r = JSON.parse(await page.evaluate(`JSON.stringify({ hash: location.hash, selected: state.areaSelected,
+      card: !!document.getElementById("route-area-card"), toast: (document.getElementById("toast") || {}).textContent || "" })`));
+    check("a link to a ward the map does not have says so, and leaves the address",
+      !r.hash.includes("ward=") && r.selected === null && !r.card && /not on this map/.test(r.toast), JSON.stringify(r));
+  } finally {
+    page.ws.close();
+    await fetch(`${CDP}/json/close/${page.targetId}`).catch(() => {});
+  }
+}
+
+/** Share this stop (17 December 2026): beside the star whenever a stop is
+ *  open, a full-size target that does not overlap the star, and its link is
+ *  the stop alone. */
+async function checkStopShare(page, where) {
+  await page.evaluate("setViewMode('live')");
+  await sleep(300);
+  await page.evaluate(`(() => { openDepartures("4400AD0204", "High Street"); return ""; })()`);
+  await waitFor(page, `!!document.getElementById("share-stop-btn") && !document.getElementById("share-stop-btn").hidden`, 20000)
+    .catch(() => {});
+  const r = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+    const s = document.getElementById("share-stop-btn"), f = document.getElementById("favourite-stop-btn");
+    if (!s || !f) return { missing: true };
+    const a = s.getBoundingClientRect(), b = f.getBoundingClientRect();
+    const overlap = !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+    s.click();
+    return { shown: !s.hidden && a.width > 0, w: Math.round(a.width), h: Math.round(a.height), overlap,
+      link: location.href.split("#")[0] + stopShareHash(state.selectedStop.atcoCode) };
+  })())`));
+  await sleep(500);
+  const toast = await page.evaluate(`(document.getElementById("toast") || {}).textContent || ""`);
+  check(`a stop can be shared: a full-size button beside the star, its link the stop alone — ${where}`,
+    !r.missing && r.shown && r.w >= 44 && r.h >= 44 && !r.overlap && /#stop=4400AD0204$/.test(r.link)
+      && /Link copied|#stop=4400AD0204/.test(toast), JSON.stringify({ ...r, toast }));
+  await page.evaluate("closePanel()");
 }
 
 /**
@@ -5656,6 +5835,7 @@ await checkTour(page, VIEWPORTS[0].name, { full: true });
 await checkHomeLink(page, VIEWPORTS[0].name);
 await checkMyLocation(page, VIEWPORTS[0].name);
 await checkStopAccessUpFront(page, VIEWPORTS[0].name, { contrast: true });
+await checkStopShare(page, VIEWPORTS[0].name);
 await checkAreas(page, VIEWPORTS[0].name, { contrast: true });
 await checkStopAccessLayer(page, VIEWPORTS[0].name, { contrast: true });
 await checkHomeSheet(page, VIEWPORTS[0].name);
@@ -5705,7 +5885,9 @@ await checkPublishedDelayMap(page, VIEWPORTS[0].name);
 await shootThemes(page);
 await checkPanelCollapse(page);   // must stay last — see the note on the function
 await checkDeepLinkIndependence();   // own page + request interception; keep it apart
+await checkWardLink();              // own pages: a shared ward link opened cold
 await checkStaticPages();           // own pages: about, privacy, terms
+await checkComparePage();           // own page: compare.html with areas chosen
 await checkHandTimingPages();       // timing.html and ride.html in use
 await checkReportPage();            // own page, fixture served in place of the build
 await checkTourSlides();            // own page: slides, keys, print
@@ -5729,6 +5911,7 @@ for (const vp of VIEWPORTS.slice(1)) {
   await checkTour(p, vp.name, { full: vp.name === "desktop" });
   await checkHomeLink(p, vp.name);
   await checkStopAccessUpFront(p, vp.name);
+  await checkStopShare(p, vp.name);
   await checkAreas(p, vp.name, { contrast: vp.name === "desktop" });
   await checkStopAccessLayer(p, vp.name);
   await checkHomeSheet(p, vp.name);

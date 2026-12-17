@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1a4b82" />
+  <title>Compare areas | Worthing Brighton Bus</title>
+  <meta name="description" content="Put wards and districts on the Sussex coast side by side: buses per stop and per resident, routes, the last bus, and who lives there, each figure with what it divides by what and when." />
+  <link rel="canonical" href="https://worthingbrightonbus.co.uk/compare.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Worthing Brighton Bus" />
+  <meta property="og:url" content="https://worthingbrightonbus.co.uk/compare.html" />
+  <meta property="og:title" content="Compare areas | Worthing Brighton Bus" />
+  <meta property="og:description" content="Put wards and districts on the Sussex coast side by side: buses per stop and per resident, routes, the last bus, and who lives there, each figure with what it divides by what and when." />
+  <meta property="og:image" content="https://worthingbrightonbus.co.uk/brand/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Worthing Brighton Bus: live buses, what a journey really costs, and the evidence for better coastal buses." />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <style>
+    /* Self-contained, like figures.html and report.html. */
+    :root { color-scheme: light dark; --ink: #12202f; --muted: #4a5868; --bg: #fbfaf7; --rule: #d8d3c8;
+            --link: #1a4b82; --panel: #f1eee6; --accent: #1a4b82; --track: #e4dfd4; --on-accent: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #e8eef5; --muted: #a9b6c6; --bg: #090e1a; --rule: #263349; --link: #7fb3e8;
+              --panel: #121a2b; --accent: #7fb3e8; --track: #1c2638; --on-accent: #08111f; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 Outfit, system-ui, sans-serif; }
+    .wrap { max-width: 56rem; margin: 0 auto; padding: 1.5rem 16px 4rem; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: 1.9rem; line-height: 1.2; margin: 1rem 0 .25rem; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: 1.3rem; margin: 2rem 0 .5rem; }
+    .lede { color: var(--muted); margin-top: 0; }
+    a { color: var(--link); }
+    .back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+    button, select { font: inherit; min-height: 44px; border-radius: 6px; }
+    button { padding: 0 14px; border: 1px solid var(--rule); background: var(--panel); color: var(--link);
+             font-weight: 600; cursor: pointer; }
+    button[type="submit"], #compare-share { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    button:focus-visible, select:focus-visible, a:focus-visible, .table-wrap:focus-visible {
+      outline: 2px solid var(--link); outline-offset: 2px; }
+    select { padding: 0 10px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink);
+             max-width: 100%; flex: 1 1 14rem; }
+    .picker { margin: 1rem 0; }
+    .picker label { display: block; font-weight: 600; margin-bottom: .25rem; }
+    .picker-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .chosen { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .4rem; }
+    .chosen li { display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+                 border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); padding: .2rem .2rem .2rem .75rem; }
+    .chosen li > span { flex: 1 1 auto; min-width: 0; }
+    .chosen li > button { flex: 0 0 auto; }
+    .chosen a { display: inline-flex; align-items: center; min-height: 44px; }
+    .suggest, .share { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0 1rem; }
+    .note { color: var(--muted); }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--rule); border-radius: 6px; }
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .95rem; }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .table-note { color: var(--muted); margin: 1rem 0 .25rem; }
+    th, td { padding: .45rem .75rem; border-top: 1px solid var(--rule); vertical-align: top; }
+    td { text-align: right; white-space: nowrap; }
+    /* Room for a figure and its rank on one or two lines: on a phone the box
+       scrolls sideways rather than squeezing each column to a word a line. */
+    td, thead th { min-width: 8.5rem; }
+    thead th { text-align: right; }
+    th[scope="row"] { text-align: left; font-weight: 600; min-width: 11rem; }
+    td .sub { white-space: normal; }
+    /* The row's name stays in view while the figures scroll under it. */
+    th[scope="row"], thead td { position: sticky; left: 0; z-index: 1; background: var(--bg); }
+    @media (max-width: 560px) { th[scope="row"] { min-width: 9rem; } td, thead th { min-width: 7.5rem; } }
+    .sub { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); white-space: normal; }
+    .bars { margin: 0 0 1.25rem; }
+    .bars figcaption { font-weight: 600; margin-bottom: .3rem; }
+    .unit { font-weight: 400; color: var(--muted); }
+    .bar-row { display: grid; grid-template-columns: minmax(6rem, 12rem) 1fr 5rem; gap: .6rem; align-items: center;
+               margin: .2rem 0; }
+    .bar-name { overflow-wrap: anywhere; }
+    .bar-track { height: 14px; background: var(--track); border-radius: 3px; overflow: hidden; }
+    .bar { display: block; height: 100%; background: var(--accent); }
+    .bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+    @media (max-width: 420px) { .bar-row { grid-template-columns: 1fr 4.5rem; } .bar-track { grid-column: 1 / -1; grid-row: 2; } }
+    .method dl { display: grid; grid-template-columns: 12rem 1fr; gap: .3rem .75rem; font-size: .92rem; }
+    .method dt { font-weight: 600; color: var(--muted); }
+    .method dd { margin: 0; }
+    @media (max-width: 560px) { .method dl { grid-template-columns: 1fr; } }
+    .method summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--link); }
+    .caveats li { margin: .3rem 0; }
+    .lean { color: var(--muted); }
+    .source { font-size: .92rem; }
+    footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .875rem; }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; }
+    @media print {
+      .back, .picker, .suggest, .share, .remove { display: none; }
+      body { background: #fff; color: #000; } .table-wrap { overflow: visible; border: 0; }
+      .bars, tr { break-inside: avoid; } .method { display: block; } .method dl { display: block; }
+    }
+  </style>
+  <script src="analytics-page.js" defer></script>
+  <script src="compare.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← Back to the map</a>
+  <h1>Compare areas</h1>
+  <p class="lede">Put up to six wards or districts side by side: how many buses call at their stops, per stop and per
+    resident, how many routes, how late the last bus runs, and who lives there. Every figure says what it divides by
+    what, and when. For now it covers the wards in Adur, Worthing and the west of Brighton &amp; Hove that this site's
+    timetable reaches.</p>
+  <main id="compare" aria-live="polite"><p>Loading…</p></main>
+  <footer>
+    <p>From the published timetable (Bus Open Data Service) and Census 2021 (Office for National Statistics, Open
+      Government Licence v3.0). Ward boundaries: ONS, Wards (May 2025). The headline figures across the council
+      boundary: <a href="figures.html">key figures</a>.</p>
+    <a href="contact.html">Contact</a> ·
+    <a href="about.html">About and corrections</a> ·
+    <a href="privacy.html">Privacy</a> ·
+    <a href="terms.html">Terms</a> ·
+    <a href="./">Back to the map</a>
+  </footer>
+</div>
+</body>
+</html>

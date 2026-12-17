@@ -2153,6 +2153,9 @@ body.panel-collapsed .btn-collapse-panel .icon {
 .btn-favourite-stop[aria-pressed="true"] { color: var(--color-accent-text); }
 .btn-favourite-stop[aria-pressed="true"] .icon { fill: currentColor; }
 .btn-favourite-stop:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+/* Share sits left of the star with no negative margin on its right, so the
+   two 44px targets never overlap. */
+.btn-favourite-stop.btn-share-stop { margin-right: 0; }
 @media (hover: hover) {
   .btn-favourite-stop:hover { background: var(--color-surface); }
 }
@@ -5239,6 +5242,16 @@ body[data-view="tickets"] .leaflet-marker-icon.stop-marker-icon {
 .route-area-compare-pick { display: grid; gap: 4px; font-weight: 600; color: var(--color-text); }
 .route-area-compare-pick select { min-height: var(--target-min); font: inherit; font-weight: 400; }
 .route-area-compare th[scope="col"] { text-align: right; }
+/* Sharing a ward: an outlined button in the link colour (AA as text on both
+   themes' surfaces), and what happened beside it. */
+.route-area-share { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.route-area-share-btn { appearance: none; display: inline-flex; align-items: center; gap: var(--space-xs);
+  min-height: var(--target-min); padding: 6px 12px; background: none; border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); color: var(--color-link); font: inherit; font-weight: 600; cursor: pointer; }
+.route-area-share-btn .icon { width: 16px; height: 16px; flex: 0 0 auto; }
+.route-area-share-btn:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+.route-area-share-status { color: var(--color-text-muted); }
+.route-area-compare-more a { display: inline-flex; align-items: center; min-height: var(--target-min); }
 .route-detail-head { display: flex; align-items: flex-start; gap: var(--space-sm); }
 .route-detail-title { display: flex; flex-direction: column; gap: 2px; font-size: var(--font-size-sm); }
 .route-detail-op { font-size: var(--font-size-xs); color: var(--color-text-muted); }
