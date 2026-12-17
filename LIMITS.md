@@ -543,6 +543,23 @@ flag — the schema is a map of the surface.
   requests a run. The site never calls National Rail; the stops are saved in
   `data/rail_replacement_stops.json`.
 
+## The Sussex network and stop lists — by hand for now, weekly later
+
+- `scripts/regional/build_network.py` downloads the same BODS South East GTFS
+  the weekly timetable build does (354 MB on 17 December 2026) and writes the
+  Sussex network (75 MB). Both stay out of git, under `build/` (on the owner's
+  machine, a link to the larger drive). The network will be a release asset,
+  well under GitHub's 2 GB limit.
+- `scripts/regional/build_stops.py` reads NaPTAN for ATCO areas 140, 149 and
+  440 (keyless CSV, 2.9 MB) and ONS Wards (May 2025) for the 13 Sussex
+  districts (264 wards, 0.6 MB GeoJSON), one request each.
+- Pages serves `data/stop_report/stops/{440,149,140}.json`: 632 KB, 192 KB
+  and 424 KB, or 115 KB, 37 KB and 80 KB compressed, fetched only by Stop
+  Report. `tests/test_curated_data.py` holds each under 250 KB compressed.
+- A weekly run would add one more BODS South East download a week (the
+  timetable build already makes one). Run it after `update-timetable.yml`, or
+  share its download, before scheduling it.
+
 ## DfT bus statistics — councils on the compare page, by hand, yearly
 
 `scripts/fetch_dft_bus_stats.py` downloads two GOV.UK spreadsheets (`bus01.ods`,
