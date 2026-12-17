@@ -464,6 +464,13 @@ function buildUrlHash() {
   } else if (state.viewMode === "network" && state.selectedObjectiveId) {
     // So a letter can link straight to the objective it is about.
     parts.push("objective=" + encodeURIComponent(state.selectedObjectiveId));
+  } else if (state.viewMode === "improvements" && state.areasOn && state.areaSelected) {
+    // A ward's card, and the ward it is compared with, so a forum post or a
+    // letter can link straight to the figures (17 December 2026).
+    parts.push("ward=" + encodeURIComponent(state.areaSelected));
+    if (state.areaCompare && state.areaCompare !== state.areaSelected) {
+      parts.push("vs=" + encodeURIComponent(state.areaCompare));
+    }
   } else if (state.selectedProposalId) {
     parts.push("proposal=" + encodeURIComponent(state.selectedProposalId));
   }
@@ -525,6 +532,11 @@ async function applyUrlState(parsed) {
     }
 
     if (view === "improvements") {
+      const ward = wardCodeFromAddress(parsed.ward);
+      if (ward) {
+        openWardFromAddress(ward, wardCodeFromAddress(parsed.vs));
+        return;
+      }
       if (parsed.proposal) {
         if (state.proposals) {
           const match = state.proposals.find(x => x.id === parsed.proposal);
@@ -5129,15 +5141,44 @@ function jtFocusKey(el) {
  *  will not allow that, selected and ready to copy by hand. */
 async function jtCopyLink(url, status) {
   track("journey-times-copy-link");
+  return copyLinkTo(url, status);
+}
+
+async function copyLinkTo(url, status) {
   try {
     await navigator.clipboard.writeText(url);
     if (status) status.textContent = "Link copied.";
+    else showToast("Link copied.");
   } catch {
-    if (!status) return;
+    if (!status) { showToast(`Copy this link: ${url}`); return; }
     status.innerHTML = `<label>Copy this link: <input class="jt-copy-field" type="text" readonly
       value="${escapeAttr(url)}"></label>`;
     status.querySelector("input")?.select();
   }
+}
+
+/** Share a link: a phone's own share sheet (a message, a group, a post),
+ *  or on a computer the link copied. Cancelling the sheet is not an error. */
+async function shareLink(url, { title = "", status = null, event = "" } = {}) {
+  if (event) track(event);
+  const phone = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  if (phone && navigator.share) {
+    try { await navigator.share({ title, url }); return; }
+    catch (err) { if (err && err.name === "AbortError") return; }
+  }
+  return copyLinkTo(url, status);
+}
+
+/** A stop's link: the stop alone, not the bus or the view around it. */
+function stopShareHash(atco) {
+  return "#stop=" + encodeURIComponent(atco);
+}
+
+function shareStop() {
+  const stop = state.selectedStop;
+  if (!stop || !stop.atcoCode) return;
+  shareLink(location.href.split("#")[0] + stopShareHash(stop.atcoCode),
+    { title: stop.stopName || "Bus stop", event: "share-stop-link" });
 }
 
 /** The worked examples a passenger can open with one tap, offered only where
@@ -8411,6 +8452,8 @@ function syncFavouriteStopButton() {
   if (!btn) return;
   const atco = state.selectedStop && state.selectedStop.atcoCode;
   btn.hidden = !atco;
+  const share = document.getElementById("share-stop-btn");
+  if (share) share.hidden = !atco;
   const on = !!atco && readSavedStops().some(s => s.atco === atco);
   btn.setAttribute("aria-pressed", String(on));
   btn.title = on ? "One of your favourite stops. Press again to remove it."
@@ -12622,6 +12665,7 @@ function bindUIEvents() {
   // Close panel button
   dom.closePanelBtn.addEventListener("click", () => closePanel({ major: true }));
   document.getElementById("favourite-stop-btn")?.addEventListener("click", toggleFavouriteStop);
+  document.getElementById("share-stop-btn")?.addEventListener("click", shareStop);
 
   // Retry button in error state
   dom.panelRetryBtn.addEventListener("click", () => {
@@ -14316,6 +14360,51 @@ function setAreasOpen(open) {
   else if (!open) hideAreas();
 }
 
+/** A ward code as the ONS writes it, or nothing: an address is typed by
+ *  anyone, so only this shape is ever taken from one. */
+function wardCodeFromAddress(value) {
+  return typeof value === "string" && /^[EWSN]\d{8}$/.test(value) ? value : null;
+}
+
+/** A shared ward link: Areas open on that ward's card, compared with the
+ *  second ward if the link names one. The areas load in their own time;
+ *  showAreas finishes the job (revealWardFromAddress). */
+function openWardFromAddress(code, vs) {
+  state.areaSelected = code;
+  state.areaCompare = vs && vs !== code ? vs : null;
+  state._areaFromAddress = true;
+  // Already true, so the address keeps the ward while the areas load.
+  state.areasOn = true;
+  const disc = document.getElementById("route-areas-disclosure");
+  if (disc && disc.open) showAreas();
+  else setAreasOpen(true);   // its toggle event calls showAreas
+}
+
+/** After a shared link has opened Areas: a ward this map does not have is
+ *  said so and dropped, and a known one has its card brought into view. */
+function revealWardFromAddress() {
+  state._areaFromAddress = false;
+  const wards = (state.localities && state.localities.wards) || [];
+  const known = (c) => wards.some(w => w.code === c);
+  if (!known(state.areaSelected)) {
+    state.areaSelected = null;
+    state.areaCompare = null;
+    drawAreas();
+    renderAreasPanel();
+    pushUrlState();
+    showToast("That ward is not on this map.");
+    return;
+  }
+  if (state.areaCompare && !known(state.areaCompare)) {
+    state.areaCompare = null;
+    renderAreasPanel();
+    pushUrlState();
+  }
+  track("view-area-card-link");
+  const card = document.getElementById("route-area-card");
+  if (card && typeof scrollPanelTo === "function") requestAnimationFrame(() => scrollPanelTo(card, 8));
+}
+
 async function showAreas() {
   state.areasOn = true;
   state.areaDay = state.areaDay || "monday";
@@ -14336,6 +14425,8 @@ async function showAreas() {
   hideRouteLines();
   drawAreas();
   renderAreasPanel();
+  if (state._areaFromAddress) revealWardFromAddress();
+  else pushUrlState();   // a ward still chosen from before is in the address again
   if (!state._areasFramed) {
     state._areasFramed = true;
     const bounds = L.latLngBounds([]);
@@ -14352,6 +14443,7 @@ function hideAreas({ restore = true } = {}) {
     if (state.map && state.map.hasLayer(layer)) state.map.removeLayer(layer);
   }
   if (was && restore && state.viewMode === "improvements" && !state.routeFocus) showRouteLines();
+  if (was) pushUrlState();   // the ward leaves the address with the areas
 }
 
 function drawAreas() {
@@ -14383,6 +14475,7 @@ function selectArea(code, { from = "list" } = {}) {
     if (typeof scrollPanelTo === "function") scrollPanelTo(card, 8);
     if (from === "list") card.querySelector("h3")?.focus({ preventScroll: true });
   }
+  pushUrlState();   // the address is the ward's link, ready to copy
   track("view-area-card");
 }
 
@@ -14426,8 +14519,17 @@ function renderAreasPanel() {
   host.querySelector("[data-area-compare]")?.addEventListener("change", (e) => {
     state.areaCompare = e.target.value || null;
     renderAreasPanel();
+    pushUrlState();
     host.querySelector("[data-area-compare]")?.focus();
     if (state.areaCompare) track("view-area-compare");
+  });
+  host.querySelector("[data-area-share]")?.addEventListener("click", () => {
+    const w = (doc.wards || []).find(x => x.code === state.areaSelected);
+    shareLink(location.href.split("#")[0] + buildUrlHash(), {
+      title: w ? `Buses in ${w.name}` : "Buses by ward",
+      status: host.querySelector(".route-area-share-status"),
+      event: "share-ward-link",
+    });
   });
   host.querySelector("[data-area-write]")?.addEventListener("click", async (e) => {
     const code = e.currentTarget.dataset.areaWrite;
@@ -14543,6 +14645,48 @@ function wardLetterHref(w, emails, doc = state.localities, census = state.wardCe
     encodeURIComponent(lines.join("\n"))}`;
 }
 
+/** A ward's buses against the people who live there (Census 2021): buses
+ *  calling at its stops per 1,000 residents, for each day, and residents
+ *  per stop. Null without the census, or with no residents to divide by.
+ *  Per stop alone flatters a ward with few stops and many people, and the
+ *  boundary gap was 44% per stop but 58 to 65% per resident (16 December
+ *  2026), so the card gives both. */
+function areaPerResident(w, census = state.wardCensus) {
+  const c = census && census.wards && census.wards[w.code];
+  if (!c || !(c.residents > 0)) return null;
+  const per1000 = {};
+  for (const [day] of AREA_DAYS) {
+    const departures = ((w.days || {})[day] || {}).departures;
+    per1000[day] = departures == null ? null : Math.round(departures * 10000 / c.residents) / 10;
+  }
+  return { residents: c.residents, per1000, residentsPerStop: w.stops > 0 ? Math.round(c.residents / w.stops) : null };
+}
+
+function figureText(v) {
+  return v == null ? "None" : v.toLocaleString("en-GB");
+}
+
+/** The per-resident figures on a ward's card, saying what was divided by
+ *  what, and which way the Census's age leans them. */
+function areaPerResidentHtml(w) {
+  const r = areaPerResident(w);
+  if (!r) return "";
+  return `<table class="route-area-table route-area-perres">
+      <thead><tr><td></td>${AREA_DAYS.map(([, label]) => `<th scope="col">${escapeHtml(label)}</th>`).join("")}</tr></thead>
+      <tbody><tr><th scope="row">Buses at its stops per 1,000 residents</th>${AREA_DAYS.map(([key]) =>
+        `<td>${escapeHtml(figureText(r.per1000[key]))}</td>`).join("")}</tr></tbody>
+    </table>
+    <p class="route-area-note">Residents per stop: ${escapeHtml(figureText(r.residentsPerStop))}. A bus counts once at each stop
+      it calls at here. Residents are from Census 2021 (${escapeHtml(r.residents.toLocaleString("en-GB"))}); where more people
+      live here now, the figure per resident today is lower.</p>`;
+}
+
+/** The compare page, with these wards already chosen. */
+function compareHref(codes) {
+  const keys = "abcdef";
+  return "compare.html?" + codes.slice(0, keys.length).map((c, i) => `${keys[i]}=${encodeURIComponent(c)}`).join("&");
+}
+
 /** Two wards side by side: the comparison the boundary evidence makes for
  *  Lancing and South Portslade, for any pair. */
 function areaCompareHtml(a, b) {
@@ -14550,6 +14694,7 @@ function areaCompareHtml(a, b) {
   const c = (w) => state.wardCensus && state.wardCensus.wards && state.wardCensus.wards[w.code];
   const noCar = (w) => { const x = c(w); return x ? pctText(x.households_no_car, x.households) : "–"; };
   const last = (w) => (((w.days || {}).monday || {}).last) || "None";
+  const perRes = (w, pick) => { const r = areaPerResident(w); return r ? figureText(pick(r)) : "–"; };
   const row = (label, fn) => `<tr><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(fn(a))}</td><td>${escapeHtml(fn(b))}</td></tr>`;
   return `<table class="route-area-table route-area-compare">
     <thead><tr><td></td><th scope="col">${escapeHtml(a.name)}</th><th scope="col">${escapeHtml(b.name)}</th></tr></thead>
@@ -14557,10 +14702,14 @@ function areaCompareHtml(a, b) {
       ${row("Buses per stop, weekday", w => per(w, "monday"))}
       ${row("Saturday", w => per(w, "saturday"))}
       ${row("Sunday", w => per(w, "sunday"))}
+      ${row("Buses at its stops per 1,000 residents, weekday", w => perRes(w, r => r.per1000.monday))}
+      ${row("Residents per stop", w => perRes(w, r => r.residentsPerStop))}
       ${row("Routes, weekday", w => String(((w.days || {}).monday || {}).routes || 0))}
       ${row("Last bus, weekday", last)}
       ${row("Households with no car", noCar)}
-    </tbody></table>`;
+    </tbody></table>
+    <p class="route-area-compare-more"><a href="${escapeAttr(compareHref([a.code, b.code]))}">Compare in full, with any other
+      area</a></p>`;
 }
 
 function areaCardHtml(w, doc) {
@@ -14573,6 +14722,11 @@ function areaCardHtml(w, doc) {
   return `<section class="route-area-card" id="route-area-card" aria-labelledby="route-area-name">
     <h3 id="route-area-name" tabindex="-1">${escapeHtml(w.name)}</h3>
     <p class="route-area-where">${escapeHtml(w.district)} · ${escapeHtml(String(w.stops))} stops with buses</p>
+    <div class="route-area-share">
+      <button type="button" class="route-area-share-btn" data-area-share>
+        <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span>Share this ward</span></button>
+      <span class="route-area-share-status" role="status"></span>
+    </div>
     ${w.inside ? "" : `<p class="route-area-caveat">Part of this ward is outside the area this site covers, so a
       route that never reaches the coast is not counted here.</p>`}
     <table class="route-area-table">
@@ -14588,6 +14742,7 @@ function areaCardHtml(w, doc) {
     <p class="route-area-note">"Through the night" counts buses between half past midnight and half past
       four. A day runs from 04:00 to 04:00.</p>
     ${areaCensusHtml(w.code)}
+    ${areaPerResidentHtml(w)}
     ${areaDelaysHtml(w.code)}
     <label class="route-area-compare-pick">Compare with
       <select data-area-compare>

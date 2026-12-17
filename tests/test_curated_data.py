@@ -1256,6 +1256,68 @@ def test_the_preview_image_exists():
         f"og:image points at brand/{m.group(1)}, which does not exist"
 
 
+SHARED_PAGES = ("index.html", "figures.html", "about.html", "tour.html", "compare.html")
+
+
+def test_every_page_people_share_unfurls_with_a_preview():
+    """The forum posts link the figures, the tour and the comparison as well
+    as the map (17 December 2026). A page without Open Graph tags unfurls as
+    a bare address, and a large preview card needs an image at least 1200
+    pixels wide or the sites that show it fall back to a thumbnail."""
+    import re
+    import struct
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for name in SHARED_PAGES:
+        html = (root / name).read_text()
+        for needle in ('property="og:title"', 'property="og:description"', 'property="og:url"',
+                       'property="og:image"', 'name="twitter:card"'):
+            assert needle in html, f"{name} is missing {needle}"
+        m = re.search(r'property="og:image" content="https://worthingbrightonbus\.co\.uk/([^"]+)"', html)
+        assert m, f"{name}: og:image is not an absolute address on the site"
+        image = root / m.group(1)
+        assert image.exists(), f"{name}: og:image points at {m.group(1)}, which does not exist"
+        if 'content="summary_large_image"' in html:
+            head = image.read_bytes()[:24]
+            assert head[:8] == b"\x89PNG\r\n\x1a\n", f"{name}: the large preview is not a PNG"
+            width, height = struct.unpack(">II", head[16:24])
+            assert width >= 1200 and height >= 600, f"{name}: a large preview of {width}x{height} is too small"
+
+
+def test_the_comparison_file_says_what_each_figure_divides_and_when():
+    """compare.html (17 December 2026) puts derived figures side by side, so
+    each carries its unit, what it counts and divides by, its method, and the
+    week, and the file says which way each known bias runs
+    (.claude/skills/evidence-provenance). Built by scripts/build_comparisons.py
+    in the same run as the ward figures, so the two describe the same week."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    doc = json.loads((root / "data/comparisons.json").read_text())
+    loc = json.loads((root / "data/localities.json").read_text())
+    for key in ("generated_on", "as_of", "data_version", "caveats", "measures", "areas"):
+        assert doc.get(key), f"comparisons.json lacks {key}"
+    assert doc["as_of"] == loc["measured_week"]["monday"], \
+        "comparisons.json describes a different week from data/localities.json"
+    assert all(c.get("text") and c.get("direction") for c in doc["caveats"]), \
+        "a caveat that does not say which way its bias runs"
+    ids = set()
+    for m in doc["measures"]:
+        for key in ("id", "label", "unit", "method", "kind", "source"):
+            assert m.get(key), f"measure {m.get('id')} lacks {key}"
+        assert m["kind"] in ("number", "percent", "time"), m["id"]
+        if m["kind"] != "time":
+            assert m.get("numerator"), f"{m['id']} does not say what it counts"
+        ids.add(m["id"])
+    codes = {w["code"] for w in loc["wards"]}
+    for a in doc["areas"]:
+        assert a["level"] in ("ward", "district"), a["id"]
+        assert set(a["values"]) == ids, f"{a['id']} has values for a different set of measures"
+        assert a["wards"] >= 1, a["id"]
+        if a["level"] == "ward":
+            assert a["id"] in codes, f"{a['id']} is not a ward in data/localities.json"
+
+
 def test_stop_report_says_where_every_address_came_from():
     """Stop Report (docs/plans/STOP_REPORT.md) sends people's reports to the
     address these files name, so every address carries the page it was read

@@ -21,14 +21,16 @@
   <meta property="og:url" content="https://worthingbrightonbus.co.uk/" />
   <meta property="og:title" content="Worthing Brighton Bus" />
   <meta property="og:description" content="Live bus and rail departures for Adur, Worthing and the Brighton coast, a ticket-boundary checker that shows what a journey really costs, and the evidence behind an independent campaign for better coastal bus service." />
-  <meta property="og:image" content="https://worthingbrightonbus.co.uk/brand/mark-512.png" />
-  <meta property="og:image:alt" content="The Worthing Brighton Bus mark: a circular illustration of the pier, pavilion and seafront." />
+  <meta property="og:image" content="https://worthingbrightonbus.co.uk/brand/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Worthing Brighton Bus: live buses, what a journey really costs, and the evidence for better coastal buses." />
   <meta property="og:locale" content="en_GB" />
 
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Worthing Brighton Bus" />
   <meta name="twitter:description" content="Live departures, what a journey really costs, and the evidence behind a campaign for better coastal bus service." />
-  <meta name="twitter:image" content="https://worthingbrightonbus.co.uk/brand/mark-512.png" />
+  <meta name="twitter:image" content="https://worthingbrightonbus.co.uk/brand/og-card.png" />
 
   <!-- All three come from brand/mark-source.png via scripts/prepare_brand_mark.py,
        so the tab and the header can never drift apart. There is no SVG icon: the
@@ -211,6 +213,10 @@
       <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="9" y="9" width="13" height="13" rx="2"/>
         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </symbol>
+      <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
       </symbol>
       <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -546,6 +552,12 @@
             <h2 class="panel-stop-name" id="panel-stop-name">Select a stop</h2>
             <p class="panel-stop-id" id="panel-stop-id"></p>
           </div>
+          <!-- Share this stop: the phone's share sheet, or the link copied (app.js shareStop). -->
+          <button type="button" class="btn-favourite-stop btn-share-stop" id="share-stop-btn"
+                  title="Share a link to this stop" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>
+            <span class="visually-hidden">Share this stop</span>
+          </button>
           <!-- Save this stop: up to eight per device, shown on the home sheet (app.js toggleFavouriteStop). -->
           <button type="button" class="btn-favourite-stop" id="favourite-stop-btn"
                   aria-pressed="false" aria-describedby="favourite-stop-hint" hidden>
@@ -1724,6 +1736,8 @@
     </p>
     <p class="site-footer-links">
       <a href="about.html">About &amp; corrections</a> ·
+      <a href="figures.html">Key figures</a> ·
+      <a href="compare.html">Compare areas</a> ·
       <a href="contact.html">Contact</a> ·
       <a href="privacy.html">Privacy</a> ·
       <a href="terms.html">Terms</a> ·
@@ -1753,6 +1767,7 @@
       <a href="https://bustimes.org/" target="_blank" rel="noopener">bustimes.org</a> ·
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ·
       <a href="about.html">About</a> ·
+      <a href="compare.html">Compare areas</a> ·
       <a href="contact.html">Contact</a> ·
       <a href="privacy.html">Privacy</a> ·
       <a href="terms.html">Terms</a> ·
