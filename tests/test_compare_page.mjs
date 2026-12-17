@@ -61,7 +61,9 @@ test("the table names every figure's unit, ranks as 'highest', marks partial are
   chosen[0] = { ...chosen[0], name: "<img src=x onerror=alert(1)>" };
   const html = fn("compareTableHtml")(DOC, chosen);
   assert.doesNotMatch(html, /<img src=x/);
-  for (const m of DOC.measures) assert.ok(html.includes(fn("cEsc")(m.unit)), `the unit of ${m.id} is shown`);
+  for (const m of DOC.measures.filter(x => !x.levels || x.levels.includes("district"))) {
+    assert.ok(html.includes(fn("cEsc")(m.unit)), `the unit of ${m.id} is shown`);
+  }
   assert.match(html, /highest of \d+ districts/);
   assert.doesNotMatch(html, /best|worst/i, "a rank is a position, not a verdict");
   if (chosen.some(a => a.partial)) assert.match(html, /partly outside the area covered/);
@@ -78,4 +80,27 @@ test("every charted figure in the published file draws for two areas", () => {
   assert.match(body, /One area\s+in the link is not in these figures/);
   assert.match(body, /Which way it leans/);
   assert.match(body, /Share this comparison/);
+});
+
+test("councils and wards side by side: each row only where it is measured, comparators unranked", () => {
+  const pick = ids => ids.map(id => DOC.areas.find(a => a.id === id));
+  const ward = DOC.areas.find(a => a.level === "ward");
+  const chosen = pick(["council-west-sussex", "comparator-england-outside-london"]).concat([ward]);
+  assert.ok(chosen.every(Boolean), "the published file has the councils and comparators");
+  const html = fn("compareTableHtml")(DOC, chosen);
+  assert.match(html, /Bus journeys per resident a year/);
+  assert.match(html, /Buses per stop, weekday/);
+  assert.match(html, /not measured for a ward/);
+  assert.match(html, /not measured for a council/);
+  assert.match(html, /highest of 3 councils/);
+  assert.doesNotMatch(html, /of \d+ comparators/, "England is a yardstick, not a competitor");
+  const rank = fn("compareRank");
+  const england = DOC.areas.find(a => a.id === "comparator-england");
+  assert.equal(rank(DOC.areas, england, DOC.measures.find(m => m.id === "journeys_per_head")), null);
+  // Councils alone: no ward rows at all.
+  const councils = fn("compareTableHtml")(DOC, pick(["council-west-sussex", "council-east-sussex"]));
+  assert.doesNotMatch(councils, /Buses per stop/);
+  // A chart only where two or more chosen areas have the figure.
+  const body = fn("compareBodyHtml")(DOC, ["council-west-sussex", ward.id], []);
+  assert.doesNotMatch(body, /<figure class="bars">/, "one value per chart is not a comparison");
 });

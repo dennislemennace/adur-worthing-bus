@@ -543,6 +543,15 @@ flag — the schema is a map of the surface.
   requests a run. The site never calls National Rail; the stops are saved in
   `data/rail_replacement_stops.json`.
 
+## DfT bus statistics — councils on the compare page, by hand, yearly
+
+`scripts/fetch_dft_bus_stats.py` downloads two GOV.UK spreadsheets (`bus01.ods`,
+~156 KB; `bus02_mi.ods`, ~235 KB) from assets.publishing.service.gov.uk and
+writes `data/dft_bus_by_authority.json` (~2 KB). Run by hand when DfT publishes
+its annual bus statistics (December); never on a schedule. No key, no account.
+Open Government Licence v3.0. The file records each spreadsheet's SHA-256, so a
+silent republication shows as a changed hash.
+
 ## Nomis and the ONS lookup — Census 2021 by ward, once
 
 - `scripts/build_ward_census.py`, run by hand once (Census figures do not

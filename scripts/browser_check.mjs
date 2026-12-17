@@ -1033,6 +1033,21 @@ async function checkComparePage() {
         const removed = await page.evaluate(`document.querySelectorAll("#compare thead th").length`);
         check("removing an area takes its column away", removed === 2, String(removed));
       }
+      if (vp.label === "mobile") {
+        // Whole councils and a comparator, from DfT's statistics: their own
+        // rows, no timetable rows, and the same rules for the page.
+        await page.send("Page.navigate", { url: `${origin}compare.html?a=council-west-sussex&b=council-east-sussex&c=comparator-england-outside-london` });
+        await waitFor(page, `!!document.querySelector("#compare table")`, 20000).catch(() => {});
+        await sleep(600);
+        const c = JSON.parse(await page.evaluate(`JSON.stringify({ cols: document.querySelectorAll("#compare thead th").length,
+          rows: [...document.querySelectorAll("#compare tbody th")].map(th => th.firstChild.textContent.trim()),
+          bars: document.querySelectorAll("#compare .bars").length })`));
+        const over = await page.evaluate(OVERFLOW_SCAN), small = await page.evaluate(TARGET_SCAN), bad = await page.evaluate(CONTRAST_SCAN);
+        check("councils compare on DfT's figures alone, within the page's rules",
+          c.cols === 3 && c.rows.includes("Bus journeys per resident a year") && !c.rows.some(r => /per stop/.test(r))
+            && c.bars >= 1 && !over.length && !small.length && !bad.length,
+          JSON.stringify({ ...c, over: over.slice(0, 2), small: small.slice(0, 2), bad: bad.slice(0, 2) }));
+      }
       const errors = page.consoleErrors.filter((e) => JS_ERROR.test(e));
       check(`no JavaScript exceptions — compare.html, ${vp.label}`, errors.length === 0, errors.slice(0, 2).join(" | "));
     } finally {

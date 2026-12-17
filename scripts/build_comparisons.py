@@ -41,7 +41,7 @@ MEASURES = [
         "method": ("Each bus calling at a stop is one departure. Departures on the dated day, by each trip's "
                    "calendar and its exceptions, divided by the stops in the area that had any departure that "
                    "week. A district adds up its wards' departures and stops before dividing."),
-        "decimals": 1, "chart": True, "kind": "number", "source": "localities",
+        "decimals": 1, "chart": True, "kind": "number", "source": "localities", "levels": ["ward", "district"],
     } for day, name in DAYS],
     *[{
         "id": f"per_1000_residents_{day}",
@@ -51,7 +51,7 @@ MEASURES = [
         "denominator": "usual residents, Census 2021, in thousands",
         "method": ("The same departures, divided by the area's usual residents at Census 2021 and multiplied "
                    "by 1,000. A bus counts once at each stop it calls at in the area."),
-        "decimals": 1, "chart": True, "kind": "number", "source": "localities+census",
+        "decimals": 1, "chart": True, "kind": "number", "source": "localities+census", "levels": ["ward", "district"],
     } for day, name in DAYS],
     {
         "id": "residents_per_stop",
@@ -60,7 +60,7 @@ MEASURES = [
         "numerator": "usual residents, Census 2021",
         "denominator": "stops in the area with at least one departure in the measured week",
         "method": "Residents at Census 2021 divided by the stops that had any departure in the measured week.",
-        "decimals": 0, "chart": True, "kind": "number", "source": "localities+census",
+        "decimals": 0, "chart": True, "kind": "number", "source": "localities+census", "levels": ["ward", "district"],
     },
     {
         "id": "routes_monday",
@@ -69,7 +69,7 @@ MEASURES = [
         "numerator": "different route numbers calling at the area's stops on the measured weekday",
         "denominator": None,
         "method": "Distinct route numbers with a departure in the area on the day. A district counts each route once.",
-        "decimals": 0, "chart": True, "kind": "number", "source": "localities",
+        "decimals": 0, "chart": True, "kind": "number", "source": "localities", "levels": ["ward", "district"],
     },
     *[{
         "id": f"last_{day}",
@@ -78,7 +78,7 @@ MEASURES = [
         "numerator": None, "denominator": None,
         "method": ("The last departure from any of the area's stops before 04:00 the next morning: a day runs "
                    "from 04:00 to 04:00, as a passenger lives it."),
-        "decimals": None, "chart": False, "kind": "time", "source": "localities",
+        "decimals": None, "chart": False, "kind": "time", "source": "localities", "levels": ["ward", "district"],
     } for day, name in (("monday", "weekday"), ("sunday", "Sunday"))],
     {
         "id": "night_monday",
@@ -89,7 +89,7 @@ MEASURES = [
         "method": ("Departures between half past midnight and half past four, as Route view's Areas card counts "
                    "them. A count, not a rate: an area with more stops has more to count. Where it is not zero, "
                    "the last bus can be as late as 03:59."),
-        "decimals": 0, "chart": True, "kind": "number", "source": "localities",
+        "decimals": 0, "chart": True, "kind": "number", "source": "localities", "levels": ["ward", "district"],
     },
     {
         "id": "households_no_car_pct",
@@ -98,7 +98,7 @@ MEASURES = [
         "numerator": "households with no car or van, Census 2021 (TS045)",
         "denominator": "households, Census 2021",
         "method": "Census 2021 output areas summed to the ward by the ONS best-fit lookup, then divided.",
-        "decimals": 1, "chart": True, "kind": "percent", "source": "census",
+        "decimals": 1, "chart": True, "kind": "percent", "source": "census", "levels": ["ward", "district"],
     },
     {
         "id": "residents_65_plus_pct",
@@ -107,7 +107,39 @@ MEASURES = [
         "numerator": "usual residents aged 65 or over, Census 2021 (TS007A)",
         "denominator": "usual residents, Census 2021",
         "method": "Census 2021 output areas summed to the ward by the ONS best-fit lookup, then divided.",
-        "decimals": 1, "chart": True, "kind": "percent", "source": "census",
+        "decimals": 1, "chart": True, "kind": "percent", "source": "census", "levels": ["ward", "district"],
+    },
+]
+
+COUNCIL_LEVELS = ["council", "comparator"]
+COUNCIL_MEASURES = [
+    {
+        "id": "journeys_per_head", "label": "Bus journeys per resident a year",
+        "unit": "journeys per resident", "numerator": "estimated passenger journeys on local buses in the area",
+        "denominator": "the area's population (DfT)",
+        "method": "DfT table BUS01f as published, for the latest year ending March.",
+        "decimals": 1, "chart": True, "kind": "number", "source": "dft", "levels": COUNCIL_LEVELS,
+    },
+    {
+        "id": "journeys_per_head_change", "label": "Change in journeys per resident since the year to March 2020",
+        "unit": "% change", "numerator": "journeys per resident in the latest year, less the year to March 2020",
+        "denominator": "journeys per resident in the year to March 2020, the last before the pandemic",
+        "method": "From DfT table BUS01f. Negative means fewer journeys per resident than before the pandemic.",
+        "decimals": 1, "chart": False, "kind": "percent", "source": "dft", "levels": COUNCIL_LEVELS,
+    },
+    {
+        "id": "vehicle_miles_per_head", "label": "Bus miles run per resident a year",
+        "unit": "vehicle miles per resident", "numerator": "estimated vehicle miles on local bus services in the area (DfT BUS02c)",
+        "denominator": "the area's population, as DfT's journeys divided by its journeys per head (BUS01e / BUS01f)",
+        "method": "Total local bus vehicle miles divided by DfT's own population for the area, so both sides are DfT's.",
+        "decimals": 1, "chart": True, "kind": "number", "source": "dft", "levels": COUNCIL_LEVELS,
+    },
+    {
+        "id": "supported_share", "label": "Share of bus miles the council pays for",
+        "unit": "% of vehicle miles", "numerator": "vehicle miles on services the local authority supports",
+        "denominator": "all local bus vehicle miles in the area",
+        "method": "DfT table BUS02c_mi, 'Proportion supported', as published.",
+        "decimals": 1, "chart": True, "kind": "percent", "source": "dft", "levels": COUNCIL_LEVELS,
     },
 ]
 
@@ -181,11 +213,29 @@ def _values(parts: list[dict], census: dict) -> dict:
     return out
 
 
+def _council_areas(dft: dict) -> list[dict]:
+    """Councils and comparators from DfT's published statistics."""
+    out = []
+    for a in dft.get("areas") or []:
+        per_head = a["journeys_per_head"]
+        years = sorted(per_head)
+        latest, before = per_head[years[-1]], per_head.get("2020")
+        population = a["journeys_millions"] * 1e6 / latest
+        out.append({"id": f"{a['level']}-{_slug(a['name'])}", "level": a["level"], "name": a["name"],
+                    "district": a["name"], "wards": 0, "partial": False, "code": a["code"],
+                    "values": {
+                        "journeys_per_head": round(latest, 1),
+                        "journeys_per_head_change": round((latest - before) * 100 / before, 1) if before else None,
+                        "vehicle_miles_per_head": round(a["vehicle_miles_millions"] * 1e6 / population, 1),
+                        "supported_share": round(a["supported_share"] * 100, 1)}})
+    return out
+
+
 def _slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
-def build(localities: dict, census_doc: dict, today: str | None = None) -> dict:
+def build(localities: dict, census_doc: dict, today: str | None = None, dft: dict | None = None) -> dict:
     census = census_doc.get("wards") or {}
     wards = sorted(localities.get("wards") or [], key=lambda w: (w["district"], w["name"]))
     areas = []
@@ -200,6 +250,8 @@ def build(localities: dict, census_doc: dict, today: str | None = None) -> dict:
         areas.append({"id": w["code"], "level": "ward", "name": w["name"], "district": w["district"], "wards": 1,
                       "partial": not w.get("inside", True), "values": _values([w], census)})
     week = localities.get("measured_week") or {}
+    dft = dft or {}
+    areas = _council_areas(dft) + areas
     return {
         "_comment": ("Areas side by side for compare.html, written by scripts/build_comparisons.py from "
                      "data/localities.json and data/ward_census.json. Do not edit by hand. Schema checked by "
@@ -210,14 +262,17 @@ def build(localities: dict, census_doc: dict, today: str | None = None) -> dict:
             "timetable": (f"published timetable for the week of {week.get('monday')} (Saturday {week.get('saturday')}, "
                           f"Sunday {week.get('sunday')}), ward figures built {localities.get('generated_on')}"),
             "census": f"Census 2021 (census day {census_doc.get('census_day')}), built {census_doc.get('generated_on')}",
+            **({"dft": f"DfT bus statistics, {dft.get('year')}, read {dft.get('checked_on')}"} if dft else {}),
         },
         "sources": {
             "localities": {"file": "data/localities.json", "boundaries": (localities.get("source") or {}).get("dataset")},
             "census": {"file": "data/ward_census.json",
                        "datasets": [s.get("name") for s in census_doc.get("sources") or []]},
+            **({"dft": {"file": "data/dft_bus_by_authority.json", "source_url": (dft.get("source") or {}).get("source_url"),
+                        "licence": (dft.get("source") or {}).get("licence")}} if dft else {}),
         },
-        "caveats": CAVEATS,
-        "measures": MEASURES,
+        "caveats": CAVEATS + [{"text": f"Council figures: {c}", "direction": "see the text"} for c in dft.get("caveats", [])],
+        "measures": MEASURES + (COUNCIL_MEASURES if dft else []),
         "areas": areas,
     }
 
@@ -226,12 +281,16 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--localities", default=str(ROOT / "data/localities.json"))
     ap.add_argument("--census", default=str(ROOT / "data/ward_census.json"))
+    ap.add_argument("--dft", default=str(ROOT / "data/dft_bus_by_authority.json"))
     ap.add_argument("--out", default=str(ROOT / "data/comparisons.json"))
     args = ap.parse_args()
-    doc = build(json.loads(Path(args.localities).read_text()), json.loads(Path(args.census).read_text()))
+    dft = json.loads(Path(args.dft).read_text()) if Path(args.dft).exists() else None
+    doc = build(json.loads(Path(args.localities).read_text()), json.loads(Path(args.census).read_text()), dft=dft)
     Path(args.out).write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
     wards = sum(1 for a in doc["areas"] if a["level"] == "ward")
-    print(f"comparisons: {wards} wards, {len(doc['areas']) - wards} districts, week of {doc['as_of']} -> {args.out}")
+    councils = sum(1 for a in doc["areas"] if a["level"] in COUNCIL_LEVELS)
+    print(f"comparisons: {wards} wards, {len(doc['areas']) - wards - councils} districts, {councils} councils and comparators, "
+          f"week of {doc['as_of']} -> {args.out}")
 
 
 if __name__ == "__main__":

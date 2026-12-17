@@ -15,10 +15,11 @@ from build_comparisons import build  # noqa: E402
 LOC = json.loads((ROOT / "data/localities.json").read_text())
 CEN = json.loads((ROOT / "data/ward_census.json").read_text())
 PUB = json.loads((ROOT / "data/comparisons.json").read_text())
+DFT = json.loads((ROOT / "data/dft_bus_by_authority.json").read_text())
 
 
 def test_the_published_file_is_what_the_build_makes_from_this_weeks_inputs():
-    made = build(LOC, CEN, today=PUB["generated_on"])
+    made = build(LOC, CEN, today=PUB["generated_on"], dft=DFT)
     assert made == PUB, "data/comparisons.json is stale: run scripts/build_comparisons.py"
 
 
@@ -64,3 +65,22 @@ def test_the_last_bus_is_counted_in_the_passengers_day():
     district = next(a for a in build(loc, cen)["areas"] if a["level"] == "district")
     assert district["values"]["last_monday"] == "00:21"
     assert district["values"]["night_monday"] == 1
+
+
+def test_a_councils_figures_are_dfts_own_with_dfts_population():
+    """Miles per resident divide DfT's vehicle miles by DfT's own population
+    (journeys / journeys per head), so both sides of the ratio are DfT's."""
+    made = {a["id"]: a for a in build(LOC, CEN, dft=DFT)["areas"]}
+    for a in DFT["areas"]:
+        v = made[f"{a['level']}-" + a["name"].lower().replace(" and ", "-and-").replace(" ", "-")]["values"]
+        latest = a["journeys_per_head"][max(a["journeys_per_head"])]
+        population = a["journeys_millions"] * 1e6 / latest
+        assert v["journeys_per_head"] == round(latest, 1)
+        assert v["vehicle_miles_per_head"] == round(a["vehicle_miles_millions"] * 1e6 / population, 1)
+        assert v["supported_share"] == round(a["supported_share"] * 100, 1)
+        before = a["journeys_per_head"]["2020"]
+        assert v["journeys_per_head_change"] == round((latest - before) * 100 / before, 1)
+    ws = made["council-west-sussex"]["values"]
+    assert 800_000 < DFT["areas"][0]["journeys_millions"] * 1e6 / DFT["areas"][0]["journeys_per_head"]["2026"] < 1_000_000, \
+        "West Sussex's population from DfT's own figures should be about 900,000"
+    assert ws["journeys_per_head"] > 0
