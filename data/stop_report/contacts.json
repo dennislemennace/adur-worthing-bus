@@ -1,0 +1,45 @@
+{
+ "_comment": "Stop Report (docs/plans/STOP_REPORT.md, S0.1): who to tell about a problem at a bus stop. DRAFT: no page or app reads this yet, and Gate S0 requires the owner's sign-off before any address is used. Every entry carries the page it was read from and when; verified is true only for an address read on the body's own page. Schema checked by tests/test_curated_data.py. The research still to do is in docs/stop_report/CURATION.md.",
+ "status": "draft",
+ "contacts": [
+  {
+   "id": "wscc-bus-stops",
+   "name": "West Sussex County Council",
+   "type": "county",
+   "topic": "Bus stops: hard standings and poles",
+   "email": "busstops@westsussex.gov.uk",
+   "phone": null,
+   "web_form": null,
+   "source_url": "https://www.westsussex.gov.uk/roads-and-travel/travel-and-public-transport/bus-travel/travel-assistance/bus-stops-and-shelters/overview",
+   "checked_on": "2026-12-17",
+   "verified": true,
+   "notes": "The page says: \"bus stops (hard standings and bus poles) - West Sussex County Council\", and gives this address for \"queries about bus stops\". Page last updated 16 October 2026."
+  },
+  {
+   "id": "wscc-transport-hub",
+   "name": "West Sussex County Council",
+   "type": "county",
+   "topic": "Real-time information displays at bus stops: faults and queries",
+   "email": "transporthub@westsussex.gov.uk",
+   "phone": null,
+   "web_form": null,
+   "source_url": "https://www.westsussex.gov.uk/roads-and-travel/travel-and-public-transport/bus-travel/travel-assistance/bus-stops-and-shelters/overview",
+   "checked_on": "2026-12-17",
+   "verified": true,
+   "notes": "From the overview's sub-page \"Electronic information at bus stops\": \"For queries or to report a fault, email us\". It does not say who owns the displays."
+  },
+  {
+   "id": "adur-worthing-engineers",
+   "name": "Adur & Worthing Councils",
+   "type": "district",
+   "topic": "Damaged or vandalised bus shelters in Adur and Worthing",
+   "email": "engineers@adur-worthing.gov.uk",
+   "phone": "01903 221373",
+   "web_form": null,
+   "source_url": "https://www.adur-worthing.gov.uk/streets-and-travel/report-a-problem/bus-shelters",
+   "checked_on": "2026-12-17",
+   "verified": true,
+   "notes": "Engineers, Technical Services, Worthing Town Hall. Asks for the shelter's location, the problem and when it was seen. Page last updated 5 July 2024: confirm it with them. It does not say that some shelters belong to others (in Adur, some belong to parish councils, for example Sompting)."
+  }
+ ]
+}
