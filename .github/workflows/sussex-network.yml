@@ -1,0 +1,80 @@
+# The Sussex bus network and stop lists (Bus Service Watch W1.1, Stop Report
+# S1.4), rebuilt each week straight after the timetable, so both describe the
+# same BODS feed. The network (75 MB) is a release asset, never committed; the
+# stop lists are small and go to data/ for Pages (LIMITS.md).
+name: Sussex network
+
+on:
+  workflow_run:
+    workflows: ["Update Timetable Data"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Two runs must not interleave: both push to main and move the same release.
+concurrency:
+  group: sussex-network
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main  # the timetable run may have pushed since it started
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: ".python-version"
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Build the Sussex network
+        run: python -u scripts/regional/build_network.py --out build/regional/sussex_bus.gtfs.zip
+
+      # NaPTAN and the ONS are someone else's services: if either is down,
+      # keep last week's stop lists rather than fail the network.
+      - name: Build the Sussex stop lists
+        run: |
+          python -u scripts/regional/build_stops.py \
+            || echo "::warning::NaPTAN or the ONS did not answer; keeping last week's stop lists"
+
+      - name: Check them
+        run: |
+          python -m pytest -q tests/test_regional_network.py tests/test_regional_stops.py
+          python -m pytest -q tests/test_curated_data.py -k "sussex_stop_lists or stop_report"
+
+      # --clobber replaces the assets on the existing release, so the download
+      # address never 404s; --latest=false keeps it from becoming the
+      # repository's "latest" release.
+      - name: Publish the network
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd build/regional
+          sha256sum sussex_bus.gtfs.zip | awk '{print $1}' > sussex_bus.gtfs.zip.sha256
+          NOTES="Built $(date -u +%Y-%m-%dT%H:%M:%SZ) by scripts/regional/build_network.py from the BODS South East GTFS: $(python -c "import json; c = json.load(open('sussex_bus.gtfs.summary.json'))['counts']; print(f\"{c['routes']} routes, {c['trips']} trips, {c['stops']} stops\")")."
+          TAG="sussex-network-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" sussex_bus.gtfs.zip sussex_bus.gtfs.zip.sha256 sussex_bus.gtfs.summary.json --clobber
+            gh release edit "$TAG" --title "Sussex network $(date -u +%Y-%m-%d)" --notes "$NOTES"
+          else
+            gh release create "$TAG" sussex_bus.gtfs.zip sussex_bus.gtfs.zip.sha256 sussex_bus.gtfs.summary.json \
+              --title "Sussex network $(date -u +%Y-%m-%d)" --notes "$NOTES" --latest=false
+          fi
+
+      - name: Commit the stop lists
+        run: |
+          if git diff --quiet -- data/stop_report/stops; then
+            echo "Stop lists unchanged."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stop_report/stops/440.json data/stop_report/stops/149.json data/stop_report/stops/140.json
+          git commit -m "Refresh the Sussex stop lists from the $(date -u +%Y-%m-%d) network"
+          git push

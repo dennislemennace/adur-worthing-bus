@@ -556,9 +556,12 @@ flag — the schema is a map of the surface.
 - Pages serves `data/stop_report/stops/{440,149,140}.json`: 632 KB, 192 KB
   and 424 KB, or 115 KB, 37 KB and 80 KB compressed, fetched only by Stop
   Report. `tests/test_curated_data.py` holds each under 250 KB compressed.
-- A weekly run would add one more BODS South East download a week (the
-  timetable build already makes one). Run it after `update-timetable.yml`, or
-  share its download, before scheduling it.
+- `.github/workflows/sussex-network.yml` rebuilds both after each successful
+  `update-timetable.yml` run (or by hand): one more BODS South East download a
+  week (354 MB), one NaPTAN and one ONS request, about 5 minutes of Actions.
+  It publishes the network to the rolling release `sussex-network-latest`
+  (with its SHA-256) and commits the stop lists when they change; each
+  carries its build date, so expect one small commit a week.
 
 ## DfT bus statistics — councils on the compare page, by hand, yearly
 
