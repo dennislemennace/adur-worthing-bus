@@ -1,0 +1,48 @@
+# Bus Service Watch W0.4, engine (a): time r5py on the Sussex network and
+# compare it with the plain-Python engine (docs/snls/SPIKE.md, decision D-10).
+# By hand only. Downloads the network release, two Geofabrik extracts (ODbL)
+# and r5py; publishes nothing but the run's artifact.
+name: Bus Service Watch engine spike
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spike:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"  # R5 runs on Java 21
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: ".python-version"
+      - name: Install r5py and osmium
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+          pip install -q r5py geopandas shapely
+      - name: Fetch the network and the street map
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p spike && cd spike
+          gh release download sussex-network-latest --pattern 'sussex_bus.gtfs.zip*'
+          echo "$(cat sussex_bus.gtfs.zip.sha256)  sussex_bus.gtfs.zip" | sha256sum -c -
+          for county in west-sussex east-sussex; do
+            curl -fsSL -A "adur-worthing-bus engine spike" -o "$county.osm.pbf" \
+              "https://download.geofabrik.de/europe/united-kingdom/england/$county-latest.osm.pbf"
+          done
+          osmium merge west-sussex.osm.pbf east-sussex.osm.pbf -o sussex.osm.pbf
+          ls -la
+      - name: Time r5py and compare the engines
+        run: python -u scripts/snls/spike_r5py.py --gtfs spike/sussex_bus.gtfs.zip --osm spike/sussex.osm.pbf --out spike/spike_r5py.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: spike-r5py
+          path: spike/spike_r5py.json
