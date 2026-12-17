@@ -30,3 +30,6 @@ shots/
 # Private Euro Bus Expo briefing pack (pitches, Q&A, exhibitor notes, deck).
 # Kept local on purpose: never committed to the public repo.
 expo-2026/
+
+# Large build outputs (scripts/regional/build_network.py): published as release assets, never committed
+/build/
