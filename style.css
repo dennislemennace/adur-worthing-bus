@@ -814,6 +814,36 @@ html.dark-mode .map-loading {
 #departures-tbody .departure-row td:nth-child(2) { grid-area: dest;   min-width: 0; align-self: end; }
 #departures-tbody .departure-row td:nth-child(3) { grid-area: due;    text-align: right; }
 #departures-tbody .departure-row td:nth-child(4) { grid-area: status; align-self: start; }
+/* A bus that has just left (buildGoneRow), on one line like the rows below
+   it: the tile, where it went, and when it left. Without its own grid it fell
+   back to the board's display:block above and stacked into three lines, the
+   tile alone on the first (the owner's phone, 9 December 2026). The tile is
+   smaller: it is not a button here, and the row is history, not a choice. */
+#departures-tbody .departure-gone {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "badge dest when";
+  align-items: center;
+  column-gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+#departures-tbody .departure-gone td {
+  border-bottom: none;
+  padding: 0;
+}
+#departures-tbody .departure-gone td:nth-child(1) { grid-area: badge; }
+#departures-tbody .departure-gone td:nth-child(2) { grid-area: dest; min-width: 0; }
+#departures-tbody .departure-gone td:nth-child(3) { grid-area: when; text-align: right; }
+#departures-tbody .departure-gone .service-badge {
+  min-width: 32px;
+  height: 32px;
+  font-size: var(--font-size-sm);
+}
+#departures-tbody .departure-gone .destination-text {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
 
 /* The route as a tile, as on a stop's own sign. The tile is the 44px target
    itself, so the button's negative margin (for a small pill) is dropped: with

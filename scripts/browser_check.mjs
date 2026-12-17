@@ -2028,6 +2028,38 @@ async function checkDepartureJourneys(page, where) {
   check(`a departure with no journey opens no bus — ${where}`, r.afterUnknown === "FIX-B", JSON.stringify(r));
 }
 
+/** A departed row sits on one line, like the departures below it (9 December
+ *  2026). The board's cells are display:block for its own grid, and the
+ *  departed row had none, so on a phone it stacked into three lines: the tile
+ *  alone, then where it went, then "Departed 15:54". */
+async function checkDepartedRowOneLine(page, where) {
+  const r = JSON.parse(await page.evaluate(`(async () => {
+    const atco = Object.keys(state.stopData || {})[0];
+    if (!atco) return JSON.stringify({ skip: "no stops loaded" });
+    setViewMode("live");
+    await openDepartures(atco, (state.stopData[atco] || {}).name || atco);
+    const at = m => new Date(Date.now() + m * 60000).toISOString();
+    renderDepartures({ stop_name: "Fixture Stop", departures: [
+      { service: "700", operator: "SCSO", destination: "Worthing", departed: true,
+        aimed_departure: at(-2), departed_at: at(-1) },
+      { service: "700", operator: "SCSO", destination: "Worthing", aimed_departure: at(12),
+        expected_departure: null, status: "Scheduled", delay_seconds: null }] });
+    const row = document.querySelector("tr.departure-gone");
+    const next = document.querySelector("tr.departure-row");
+    if (!row || !next) return JSON.stringify({ missing: true });
+    const box = el => el.getBoundingClientRect();
+    const mids = [...row.children].map(c => { const b = box(c); return (b.top + b.bottom) / 2; });
+    const panel = box(document.getElementById("departure-panel")), rb = box(row);
+    return JSON.stringify({ cells: mids.length, spread: Math.round(Math.max(...mids) - Math.min(...mids)),
+      height: Math.round(rb.height), nextHeight: Math.round(box(next).height),
+      inside: rb.left >= panel.left - 1 && rb.right <= panel.right + 1,
+      text: row.textContent.replace(/\\s+/g, " ").trim().slice(0, 60) });
+  })()`));
+  if (r.skip) { check(`a departed row sits on one line — ${where}`, true, r.skip); return; }
+  check(`a departed row sits on one line, no taller than a departure — ${where}`,
+    !r.missing && r.cells === 3 && r.spread <= 4 && r.height <= r.nextHeight && r.inside, JSON.stringify(r));
+}
+
 /** The board keeps the reader's place (7 November 2026). A journey opened
  *  under a row near the foot of the sheet opened out of sight, so the tap
  *  looked like it did nothing; and Back from a bus opened on the board came
@@ -5858,6 +5890,7 @@ await checkStepFreeKeyClear(page, VIEWPORTS[0].name);
 await checkDiscover(page, VIEWPORTS[0].name, { contrast: true });
 await checkDepartureJourneys(page, VIEWPORTS[0].name);
 await checkBoardKeepsPlace(page, VIEWPORTS[0].name);
+await checkDepartedRowOneLine(page, VIEWPORTS[0].name);
 await checkTicketZonesPicker(page, VIEWPORTS[0].name);
 await checkMapTaps(page, VIEWPORTS[0].name);
 await checkObjectiveLead(page, VIEWPORTS[0].name);
@@ -5933,6 +5966,7 @@ for (const vp of VIEWPORTS.slice(1)) {
   await checkDiscover(p, vp.name, { contrast: vp.name === "desktop" });
   await checkDepartureJourneys(p, vp.name);
   await checkBoardKeepsPlace(p, vp.name);
+  await checkDepartedRowOneLine(p, vp.name);
   await checkStopBoardPolish(p, vp.name);
   await checkBoardNext(p, vp.name);
   await checkRouteViewStop(p, vp.name);
