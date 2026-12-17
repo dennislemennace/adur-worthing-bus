@@ -9,23 +9,78 @@
    "source_url": "https://www.westsussex.gov.uk/roads-and-travel/travel-and-public-transport/bus-travel/travel-assistance/bus-stops-and-shelters/overview",
    "checked_on": "2026-12-17",
    "rules": [
-    {"element": "pole", "party_type": "county", "contact": "wscc-bus-stops", "fallback": null,
-     "note": "\"bus stops (hard standings and bus poles) - West Sussex County Council\""},
-    {"element": "hard_standing", "party_type": "county", "contact": "wscc-bus-stops", "fallback": null,
-     "note": "As the pole."},
-    {"element": "shelter", "party_type": "shelter_owner", "contact": null, "fallback": "district",
-     "note": "\"bus shelters - district, borough or parish council\". Until a shelter's owner is known, the district or borough is asked, with the \"please pass this on\" line."},
-    {"element": "flag", "party_type": "operator", "contact": null, "fallback": null,
-     "note": "\"bus flags and timetables - the relevant bus operator\""},
-    {"element": "timetable", "party_type": "operator", "contact": null, "fallback": null,
-     "note": "As the flag."},
-    {"element": "realtime_display", "party_type": "county", "contact": "wscc-transport-hub", "fallback": null,
-     "note": "The county gives this address for faults; it does not say who owns the displays."},
-    {"element": "new_stop", "party_type": "county", "contact": "wscc-bus-stops", "fallback": null,
-     "note": "\"you will first need to gain the backing of the bus company that runs that route\": a second email goes to the operator."},
-    {"element": "new_shelter", "party_type": "shelter_owner", "contact": null, "fallback": "district",
-     "note": "A shelter on the public highway also needs permission from the County Council's Area Highway Manager."}
-   ]
+    {
+     "element": "pole",
+     "party_type": "county",
+     "contact": "wscc-bus-stops",
+     "fallback": null,
+     "note": "\"bus stops (hard standings and bus poles) - West Sussex County Council\""
+    },
+    {
+     "element": "hard_standing",
+     "party_type": "county",
+     "contact": "wscc-bus-stops",
+     "fallback": null,
+     "note": "As the pole: the county's bus stops address. Damage to the pavement beyond the stop goes on the county's footway or kerb form (contact wscc-footway)."
+    },
+    {
+     "element": "shelter",
+     "party_type": "shelter_owner",
+     "contact": null,
+     "fallback": "district",
+     "note": "\"bus shelters - district, borough or parish council\". Until a shelter's owner is known, the district or borough is asked, with the \"please pass this on\" line. In Arun the district's own schedule names each shelter's owner (Arun, Clear Channel, or a town or parish council): see contacts arun-shelters and clear-channel-arun."
+    },
+    {
+     "element": "flag",
+     "party_type": "operator",
+     "contact": null,
+     "fallback": null,
+     "note": "\"bus flags and timetables - the relevant bus operator\""
+    },
+    {
+     "element": "timetable",
+     "party_type": "operator",
+     "contact": null,
+     "fallback": null,
+     "note": "As the flag."
+    },
+    {
+     "element": "realtime_display",
+     "party_type": "county",
+     "contact": "wscc-transport-hub",
+     "fallback": null,
+     "note": "The county gives this address for faults; it does not say who owns the displays."
+    },
+    {
+     "element": "new_stop",
+     "party_type": "county",
+     "contact": "wscc-bus-stops",
+     "fallback": null,
+     "note": "\"you will first need to gain the backing of the bus company that runs that route\": a second email goes to the operator."
+    },
+    {
+     "element": "new_shelter",
+     "party_type": "shelter_owner",
+     "contact": null,
+     "fallback": "district",
+     "note": "A shelter on the public highway also needs permission from the County Council's Area Highway Manager."
+    },
+    {
+     "element": "vegetation",
+     "party_type": "county",
+     "contact": "wscc-vegetation",
+     "fallback": null,
+     "note": "The county's online form for overgrown vegetation (its trees, hedges, weeds and grass page)."
+    },
+    {
+     "element": "clearway",
+     "party_type": "county",
+     "contact": "wscc-line-marking",
+     "fallback": null,
+     "note": "Worn markings: the county's line-marking form. Cars parked in the stop are enforcement: still to research."
+    }
+   ],
+   "emergency_contact": "wscc-highways-emergency"
   }
  ]
 }

@@ -40,6 +40,84 @@
    "checked_on": "2026-12-17",
    "verified": true,
    "notes": "Engineers, Technical Services, Worthing Town Hall. Asks for the shelter's location, the problem and when it was seen. Page last updated 5 July 2024: confirm it with them. It does not say that some shelters belong to others (in Adur, some belong to parish councils, for example Sompting)."
+  },
+  {
+   "id": "wscc-footway",
+   "name": "West Sussex County Council",
+   "type": "county",
+   "topic": "Damaged pavement or kerb (beyond the stop's own hard standing)",
+   "email": null,
+   "phone": null,
+   "web_form": "https://westsussex-self.achieveservice.com/service/Report_footway_condition",
+   "source_url": "https://www.westsussex.gov.uk/roads-and-travel/make-an-enquiry-or-report-a-problem-with-a-road-or-pavement/pavements-and-verges/",
+   "checked_on": "2026-12-17",
+   "verified": true,
+   "notes": "Kerbs have their own form: https://westsussex-self.achieveservice.com/service/Report_a_kerb_problem. Online reports are not monitored at weekends or on bank holidays. Page last updated 12 November 2025."
+  },
+  {
+   "id": "wscc-vegetation",
+   "name": "West Sussex County Council",
+   "type": "county",
+   "topic": "Overgrown trees, hedges or weeds hiding a stop's sign or timetable, or the view of the road",
+   "email": null,
+   "phone": null,
+   "web_form": "https://westsussex-self.achieveservice.com/service/Report_overgrown_vegetation",
+   "source_url": "https://www.westsussex.gov.uk/roads-and-travel/make-an-enquiry-or-report-a-problem-with-a-road-or-pavement/trees-hedges-weeds-and-grass/",
+   "checked_on": "2026-12-17",
+   "verified": true,
+   "notes": "Weeds have their own form: https://westsussex-self.achieveservice.com/service/Report_a_weed_problem. Page last updated 15 April 2026."
+  },
+  {
+   "id": "wscc-line-marking",
+   "name": "West Sussex County Council",
+   "type": "county",
+   "topic": "Worn or faded road markings, including a bus stop clearway",
+   "email": null,
+   "phone": null,
+   "web_form": "https://westsussex-self.achieveservice.com/service/Report_a_line_marking_problem",
+   "source_url": "https://www.westsussex.gov.uk/roads-and-travel/make-an-enquiry-or-report-a-problem-with-a-road-or-pavement/faded-lines-or-damaged-signs/",
+   "checked_on": "2026-12-17",
+   "verified": true,
+   "notes": "\"Report faded lines/road markings online\". Page last updated 24 June 2024. Cars parked in a stop are enforcement, not this form: still to research."
+  },
+  {
+   "id": "wscc-highways-emergency",
+   "name": "West Sussex County Council",
+   "type": "county",
+   "topic": "A dangerous defect that is an immediate risk to public safety",
+   "email": null,
+   "phone": "01243 642105",
+   "web_form": null,
+   "source_url": "https://www.westsussex.gov.uk/roads-and-travel/make-an-enquiry-or-report-a-problem-with-a-road-or-pavement/pavements-and-verges/",
+   "checked_on": "2026-12-17",
+   "verified": true,
+   "notes": "\"call our response team on 01243 642105\" (pavements page; the trees and pothole pages give the same number), 8am to 5pm Monday to Friday; out of hours, calls go to an out-of-hours service. The pages also say: \"If you or someone else is in immediate danger call 999.\""
+  },
+  {
+   "id": "arun-shelters",
+   "name": "Arun District Council",
+   "type": "district",
+   "topic": "Bus shelters Arun District Council owns",
+   "email": null,
+   "phone": "01903 737500",
+   "web_form": null,
+   "source_url": "https://www.arun.gov.uk/damaged-bus-shelters",
+   "checked_on": "2026-12-17",
+   "verified": true,
+   "notes": "\"There are three owners of bus shelters in our area\": Arun, Clear Channel, and town and parish councils (the page links each parish clerk). Its shelter schedule (an .xls on the same page) lists 157 shelters with parish, street, owner and Ordnance Survey grid reference: Parish Council 52, Arun DC 45 (plus 5 noted), Clear Channel 44. The page gives no email or form. The schedule's licence is not stated: ask before publishing anything per shelter."
+  },
+  {
+   "id": "clear-channel-arun",
+   "name": "Clear Channel",
+   "type": "contractor",
+   "topic": "Bus shelters Clear Channel owns in Arun",
+   "email": null,
+   "phone": "0800 731 3699",
+   "web_form": null,
+   "source_url": "https://www.arun.gov.uk/damaged-bus-shelters",
+   "checked_on": "2026-12-17",
+   "verified": false,
+   "notes": "From Arun's page, not Clear Channel's own: \"Clear Channel (24 hours) Phone 0800 731 3699\", quoting the 8-digit reference on the shelter. Confirm on Clear Channel's own site before use."
   }
  ]
 }
