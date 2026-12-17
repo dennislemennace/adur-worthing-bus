@@ -137,15 +137,22 @@ def build(src: Path, out: Path) -> dict:
             write("routes.txt", _header(z, "routes.txt"), routes)
             for name in ("calendar.txt", "calendar_dates.txt"):
                 if name in names:
-                    write(name, _header(z, name), (r for r in _rows(z, name) if r["service_id"] in services))
+                    cal = [r for r in _rows(z, name) if r["service_id"] in services]
+                    if cal:
+                        write(name, _header(z, name), cal)
+            # An optional table with no rows is left out: R5 (r5py) refuses a
+            # GTFS with an empty table ("Table is present ... but it has no entries").
             if "frequencies.txt" in names:
-                write("frequencies.txt", _header(z, "frequencies.txt"),
-                      (r for r in _rows(z, "frequencies.txt") if r["trip_id"] in kept_trips))
+                freq = [r for r in _rows(z, "frequencies.txt") if r["trip_id"] in kept_trips]
+                if freq:
+                    write("frequencies.txt", _header(z, "frequencies.txt"), freq)
             if "agency.txt" in names:
                 write("agency.txt", _header(z, "agency.txt"),
                       (r for r in _rows(z, "agency.txt") if not agencies - {""} or r.get("agency_id", "") in agencies))
             if "feed_info.txt" in names:
-                write("feed_info.txt", _header(z, "feed_info.txt"), _rows(z, "feed_info.txt"))
+                info = list(_rows(z, "feed_info.txt"))
+                if info:
+                    write("feed_info.txt", _header(z, "feed_info.txt"), info)
     sha = hashlib.sha256()
     with open(src, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):

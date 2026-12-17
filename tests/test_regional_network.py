@@ -54,6 +54,7 @@ def fixture(path: Path) -> Path:
                                         ["service_id", "monday", "tuesday", "wednesday", "thursday", "friday",
                                          "saturday", "sunday", "start_date", "end_date"]))
         z.writestr("calendar_dates.txt", _csv([("S3", "20261225", 2)], ["service_id", "date", "exception_type"]))
+        z.writestr("frequencies.txt", _csv([], ["trip_id", "start_time", "end_time", "headway_secs"]))
         z.writestr("shapes.txt", _csv([("SH1", 50.8, -0.2, 1)], ["shape_id", "shape_pt_lat", "shape_pt_lon", "shape_pt_sequence"]))
     return path
 
@@ -81,9 +82,12 @@ def test_the_output_is_a_consistent_gtfs(tmp_path):
     with zipfile.ZipFile(out) as z:
         stops = {r["stop_id"] for r in read(z, "stops.txt")}
         trips = read(z, "trips.txt")
-        services = {r["service_id"] for r in read(z, "calendar.txt")} | {r["service_id"] for r in read(z, "calendar_dates.txt")}
+        dated = read(z, "calendar_dates.txt") if "calendar_dates.txt" in z.namelist() else []
+        services = {r["service_id"] for r in read(z, "calendar.txt")} | {r["service_id"] for r in dated}
         assert all(r["stop_id"] in stops for r in read(z, "stop_times.txt")), "every stop time has its stop"
         assert all(t["service_id"] in services for t in trips), "every trip has a calendar"
         assert {r["service_id"] for r in read(z, "calendar.txt")} == {"S1", "S2"}, "Kent's calendar goes with Kent"
-        assert read(z, "calendar_dates.txt") == [], "and so does its exception"
+        assert "calendar_dates.txt" not in z.namelist(), "and so does its exception, leaving the table empty, so out"
+        for name in z.namelist():
+            assert read(z, name), f"{name} is present but empty: R5 refuses that"
         assert {r["route_id"] for r in read(z, "routes.txt")} == {t["route_id"] for t in trips}
