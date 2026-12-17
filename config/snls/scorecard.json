@@ -1,0 +1,72 @@
+{
+ "_comment": "Bus Service Watch scorecard (docs/plans/BUS_SERVICE_WATCH.md W3.1; docs/snls/DECISIONS.md D-08, D-09, D-21, D-22). Fixed on 17 December 2026, before any Sussex service was scored. Never change a value after seeing results: a change is a new version with its own date, and the old one stays published beside it. Read by scripts/snls/score.py; checked by tests/test_snls_score.py.",
+ "version": 1,
+ "fixed_on": "2026-12-17",
+ "pass_fraction": "0.75",
+ "pass_fraction_source": "EP manual p. 54: the worked example lists a route at a combined score of 15 or above, out of 20 (75% of the maximum). The same fraction for every model (D-08).",
+ "missing_metrics": "A metric with no data (passenger numbers, until an LTA supplies them) is left out and the remaining weights are scaled up in proportion; the pass mark stays at the same fraction of the maximum (D-09).",
+ "metrics": {
+  "purpose": {"label": "Primary journey purpose", "source": "EP manual p. 51",
+   "descriptions": {
+    "healthcare": "Access to hospital / essential healthcare",
+    "education": "Access to school / compulsory education",
+    "rural_work_peak": "Rural work (peak)",
+    "urban_work_peak": "Urban work (peak)",
+    "rural_shopping_offpeak": "Rural shopping / essential errands (off-peak)",
+    "urban_shopping_offpeak": "Urban shopping / discretionary trips (off-peak)"}},
+  "need": {"label": "Socio-economic need", "source": "EP manual p. 51",
+   "descriptions": {
+    "very_high_deprivation_very_low_car": "Very high deprivation and very low car ownership",
+    "high_deprivation_or_low_car": "High deprivation or low car ownership",
+    "above_average_low_income": "Above average low-income households",
+    "mixed_deprivation": "Mixed deprivation levels",
+    "low_deprivation_high_car": "Low deprivation, high car ownership"}},
+  "alternatives": {"label": "Availability of alternatives", "source": "EP manual p. 52",
+   "descriptions": {
+    "none": "No alternative at all",
+    "no_direct": "No direct alternative",
+    "interchange": "Alternative with interchange",
+    "infrequent": "Infrequent alternative",
+    "frequent_direct": "Frequent direct alternative"}},
+  "patronage": {"label": "Annual passengers", "source": "EP manual p. 52. Its bands leave exactly 1,000 unbanded ('< 1,000', then '1,001 - 5,000'); here 1,000 or fewer scores 1.",
+   "descriptions": {
+    "over_20000": "More than 20,000",
+    "10001_to_20000": "10,001 to 20,000",
+    "5001_to_10000": "5,001 to 10,000",
+    "1001_to_5000": "1,001 to 5,000",
+    "1000_or_fewer": "1,000 or fewer"}}
+ },
+ "models": {
+  "manual": {
+   "label": "DfT manual, as written",
+   "source": "EP manual pp. 51-52: the bands and their stated weights (30%, 25%, 25%, 20%)",
+   "weights": {"purpose": "0.30", "need": "0.25", "alternatives": "0.25", "patronage": "0.20"},
+   "bands": {
+    "purpose": {"healthcare": "5", "education": "5", "rural_work_peak": "4", "urban_work_peak": "3", "rural_shopping_offpeak": "2", "urban_shopping_offpeak": "1"},
+    "need": {"very_high_deprivation_very_low_car": "5", "high_deprivation_or_low_car": "4", "above_average_low_income": "3", "mixed_deprivation": "2", "low_deprivation_high_car": "1"},
+    "alternatives": {"none": "5", "no_direct": "4", "interchange": "3", "infrequent": "2", "frequent_direct": "1"},
+    "patronage": {"over_20000": "5", "10001_to_20000": "4", "5001_to_10000": "3", "1001_to_5000": "2", "1000_or_fewer": "1"}}
+  },
+  "worked_example": {
+   "label": "DfT manual's worked example",
+   "source": "EP manual p. 54: each combined score is the plain sum of the four scores (route A: 3+3+4+5 = 15). Adding up is the same as equal weights.",
+   "weights": {"purpose": "0.25", "need": "0.25", "alternatives": "0.25", "patronage": "0.25"},
+   "bands": "manual"
+  },
+  "bus_service_watch": {
+   "label": "Bus Service Watch",
+   "source": "docs/snls/DECISIONS.md D-21, fixed 17 December 2026: the manual's weights, with four bands changed for a bus that gets people out of cars",
+   "weights": {"purpose": "0.30", "need": "0.25", "alternatives": "0.25", "patronage": "0.20"},
+   "bands": {
+    "purpose": {"healthcare": "5", "education": "5", "rural_work_peak": "4", "urban_work_peak": "4", "rural_shopping_offpeak": "2", "urban_shopping_offpeak": "2"},
+    "need": {"very_high_deprivation_very_low_car": "5", "high_deprivation_or_low_car": "4", "above_average_low_income": "3", "mixed_deprivation": "2", "low_deprivation_high_car": "1.5"},
+    "alternatives": {"none": "5", "no_direct": "4", "interchange": "3", "infrequent": "3", "frequent_direct": "1"},
+    "patronage": {"over_20000": "5", "10001_to_20000": "4", "5001_to_10000": "3", "1001_to_5000": "2", "1000_or_fewer": "1"}},
+   "changes_from_manual": [
+    "Urban work (peak) scores 4, not 3: peak trips to work in towns are where a bus most directly replaces a car.",
+    "Urban shopping and discretionary trips score 2, not 1: shopping and evening trips are part of living without a car.",
+    "Low deprivation with high car ownership scores 1.5, not 1: a bus that gets people out of cars has value where car ownership is high.",
+    "An infrequent alternative scores 3, not 2: an infrequent bus is not a real alternative for most trips."]
+  }
+ }
+}
