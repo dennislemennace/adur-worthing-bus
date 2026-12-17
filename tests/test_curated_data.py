@@ -1301,22 +1301,48 @@ def test_the_comparison_file_says_what_each_figure_divides_and_when():
         "comparisons.json describes a different week from data/localities.json"
     assert all(c.get("text") and c.get("direction") for c in doc["caveats"]), \
         "a caveat that does not say which way its bias runs"
-    ids = set()
+    by_level = {}
     for m in doc["measures"]:
-        for key in ("id", "label", "unit", "method", "kind", "source"):
+        for key in ("id", "label", "unit", "method", "kind", "source", "levels"):
             assert m.get(key), f"measure {m.get('id')} lacks {key}"
         assert m["kind"] in ("number", "percent", "time"), m["id"]
         if m["kind"] != "time":
             assert m.get("numerator"), f"{m['id']} does not say what it counts"
-        ids.add(m["id"])
+        for level in m["levels"]:
+            by_level.setdefault(level, set()).add(m["id"])
     codes = {w["code"] for w in loc["wards"]}
     for a in doc["areas"]:
-        assert a["level"] in ("ward", "district"), a["id"]
-        assert set(a["values"]) == ids, f"{a['id']} has values for a different set of measures"
-        assert a["wards"] >= 1, a["id"]
+        assert a["level"] in ("ward", "district", "council", "comparator"), a["id"]
+        assert set(a["values"]) == by_level[a["level"]], f"{a['id']} has values for a different set of measures"
+        if a["level"] in ("ward", "district"):
+            assert a["wards"] >= 1, a["id"]
         if a["level"] == "ward":
             assert a["id"] in codes, f"{a['id']} is not a ward in data/localities.json"
 
+
+
+def test_the_dft_bus_statistics_say_where_they_came_from():
+    """data/dft_bus_by_authority.json (scripts/fetch_dft_bus_stats.py): DfT's
+    published figures, with the page, the licence, each file's hash and the
+    date they were read, and the like-for-like caveat stated."""
+    import json
+    import re
+    from datetime import date
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    doc = json.loads((root / "data/dft_bus_by_authority.json").read_text())
+    src = doc["source"]
+    assert src["source_url"].startswith("https://www.gov.uk/") and "Open Government Licence" in src["licence"]
+    for f in src["files"]:
+        assert f["url"].startswith("https://assets.publishing.service.gov.uk/") and re.fullmatch(r"[0-9a-f]{64}", f["sha256"])
+    date.fromisoformat(doc["checked_on"])
+    assert re.fullmatch(r"year ending March \d{4}", doc["year"])
+    assert any("city and a county" in c for c in doc["caveats"]), "say a city and a county are not alike"
+    assert {a["level"] for a in doc["areas"]} == {"council", "comparator"}
+    for a in doc["areas"]:
+        assert re.fullmatch(r"E\d{8}", a["code"]) and a["name"]
+        assert all(v > 0 for v in a["journeys_per_head"].values()) and "2020" in a["journeys_per_head"]
+        assert a["journeys_millions"] > 0 and a["vehicle_miles_millions"] > 0 and 0 <= a["supported_share"] <= 1
 
 def test_stop_report_says_where_every_address_came_from():
     """Stop Report (docs/plans/STOP_REPORT.md) sends people's reports to the

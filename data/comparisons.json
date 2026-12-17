@@ -4,7 +4,8 @@
  "as_of": "2026-12-07",
  "data_version": {
   "timetable": "published timetable for the week of 2026-12-07 (Saturday 2026-12-12, Sunday 2026-12-13), ward figures built 2026-12-06",
-  "census": "Census 2021 (census day 2021-03-21), built 2026-11-06"
+  "census": "Census 2021 (census day 2021-03-21), built 2026-11-06",
+  "dft": "DfT bus statistics, year ending March 2026, read 2026-12-17"
  },
  "sources": {
   "localities": {
@@ -18,6 +19,11 @@
     "Census 2021, TS007A Age by five-year age bands (Nomis NM_2020_1)",
     "ONS, Output Area (2021) to Ward (May 2025) best-fit lookup"
    ]
+  },
+  "dft": {
+   "file": "data/dft_bus_by_authority.json",
+   "source_url": "https://www.gov.uk/government/statistical-data-sets/bus-statistics-data-tables",
+   "licence": "Open Government Licence v3.0"
   }
  },
  "caveats": [
@@ -44,6 +50,18 @@
   {
    "text": "A district is the wards this site covers in it, summed, not the whole council. The page says how many wards that is.",
    "direction": "depends on the wards left out"
+  },
+  {
+   "text": "Council figures: DfT estimates from operators' returns, with some imputation, revised in later releases.",
+   "direction": "see the text"
+  },
+  {
+   "text": "Council figures: Journeys and miles are counted where the bus runs, so a route across a boundary counts in each area it serves.",
+   "direction": "see the text"
+  },
+  {
+   "text": "Council figures: A city and a county are not alike: Brighton & Hove's density favours it against either county. The like pair is West Sussex and East Sussex.",
+   "direction": "see the text"
   }
  ],
  "measures": [
@@ -57,7 +75,11 @@
    "decimals": 1,
    "chart": true,
    "kind": "number",
-   "source": "localities"
+   "source": "localities",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "per_stop_saturday",
@@ -69,7 +91,11 @@
    "decimals": 1,
    "chart": true,
    "kind": "number",
-   "source": "localities"
+   "source": "localities",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "per_stop_sunday",
@@ -81,7 +107,11 @@
    "decimals": 1,
    "chart": true,
    "kind": "number",
-   "source": "localities"
+   "source": "localities",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "per_1000_residents_monday",
@@ -93,7 +123,11 @@
    "decimals": 1,
    "chart": true,
    "kind": "number",
-   "source": "localities+census"
+   "source": "localities+census",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "per_1000_residents_saturday",
@@ -105,7 +139,11 @@
    "decimals": 1,
    "chart": true,
    "kind": "number",
-   "source": "localities+census"
+   "source": "localities+census",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "per_1000_residents_sunday",
@@ -117,7 +155,11 @@
    "decimals": 1,
    "chart": true,
    "kind": "number",
-   "source": "localities+census"
+   "source": "localities+census",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "residents_per_stop",
@@ -129,7 +171,11 @@
    "decimals": 0,
    "chart": true,
    "kind": "number",
-   "source": "localities+census"
+   "source": "localities+census",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "routes_monday",
@@ -141,7 +187,11 @@
    "decimals": 0,
    "chart": true,
    "kind": "number",
-   "source": "localities"
+   "source": "localities",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "last_monday",
@@ -153,7 +203,11 @@
    "decimals": null,
    "chart": false,
    "kind": "time",
-   "source": "localities"
+   "source": "localities",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "last_sunday",
@@ -165,7 +219,11 @@
    "decimals": null,
    "chart": false,
    "kind": "time",
-   "source": "localities"
+   "source": "localities",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "night_monday",
@@ -177,7 +235,11 @@
    "decimals": 0,
    "chart": true,
    "kind": "number",
-   "source": "localities"
+   "source": "localities",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "households_no_car_pct",
@@ -189,7 +251,11 @@
    "decimals": 1,
    "chart": true,
    "kind": "percent",
-   "source": "census"
+   "source": "census",
+   "levels": [
+    "ward",
+    "district"
+   ]
   },
   {
    "id": "residents_65_plus_pct",
@@ -201,10 +267,168 @@
    "decimals": 1,
    "chart": true,
    "kind": "percent",
-   "source": "census"
+   "source": "census",
+   "levels": [
+    "ward",
+    "district"
+   ]
+  },
+  {
+   "id": "journeys_per_head",
+   "label": "Bus journeys per resident a year",
+   "unit": "journeys per resident",
+   "numerator": "estimated passenger journeys on local buses in the area",
+   "denominator": "the area's population (DfT)",
+   "method": "DfT table BUS01f as published, for the latest year ending March.",
+   "decimals": 1,
+   "chart": true,
+   "kind": "number",
+   "source": "dft",
+   "levels": [
+    "council",
+    "comparator"
+   ]
+  },
+  {
+   "id": "journeys_per_head_change",
+   "label": "Change in journeys per resident since the year to March 2020",
+   "unit": "% change",
+   "numerator": "journeys per resident in the latest year, less the year to March 2020",
+   "denominator": "journeys per resident in the year to March 2020, the last before the pandemic",
+   "method": "From DfT table BUS01f. Negative means fewer journeys per resident than before the pandemic.",
+   "decimals": 1,
+   "chart": false,
+   "kind": "percent",
+   "source": "dft",
+   "levels": [
+    "council",
+    "comparator"
+   ]
+  },
+  {
+   "id": "vehicle_miles_per_head",
+   "label": "Bus miles run per resident a year",
+   "unit": "vehicle miles per resident",
+   "numerator": "estimated vehicle miles on local bus services in the area (DfT BUS02c)",
+   "denominator": "the area's population, as DfT's journeys divided by its journeys per head (BUS01e / BUS01f)",
+   "method": "Total local bus vehicle miles divided by DfT's own population for the area, so both sides are DfT's.",
+   "decimals": 1,
+   "chart": true,
+   "kind": "number",
+   "source": "dft",
+   "levels": [
+    "council",
+    "comparator"
+   ]
+  },
+  {
+   "id": "supported_share",
+   "label": "Share of bus miles the council pays for",
+   "unit": "% of vehicle miles",
+   "numerator": "vehicle miles on services the local authority supports",
+   "denominator": "all local bus vehicle miles in the area",
+   "method": "DfT table BUS02c_mi, 'Proportion supported', as published.",
+   "decimals": 1,
+   "chart": true,
+   "kind": "percent",
+   "source": "dft",
+   "levels": [
+    "council",
+    "comparator"
+   ]
   }
  ],
  "areas": [
+  {
+   "id": "council-west-sussex",
+   "level": "council",
+   "name": "West Sussex",
+   "district": "West Sussex",
+   "wards": 0,
+   "partial": false,
+   "code": "E10000032",
+   "values": {
+    "journeys_per_head": 26.4,
+    "journeys_per_head_change": -7.2,
+    "vehicle_miles_per_head": 14.3,
+    "supported_share": 14.5
+   }
+  },
+  {
+   "id": "council-east-sussex",
+   "level": "council",
+   "name": "East Sussex",
+   "district": "East Sussex",
+   "wards": 0,
+   "partial": false,
+   "code": "E10000011",
+   "values": {
+    "journeys_per_head": 30.9,
+    "journeys_per_head_change": 11.9,
+    "vehicle_miles_per_head": 15.1,
+    "supported_share": 33.3
+   }
+  },
+  {
+   "id": "council-brighton-and-hove",
+   "level": "council",
+   "name": "Brighton and Hove",
+   "district": "Brighton and Hove",
+   "wards": 0,
+   "partial": false,
+   "code": "E06000043",
+   "values": {
+    "journeys_per_head": 152.3,
+    "journeys_per_head_change": -12.3,
+    "vehicle_miles_per_head": 34.7,
+    "supported_share": 8.5
+   }
+  },
+  {
+   "id": "comparator-sussex-and-brighton-cca",
+   "level": "comparator",
+   "name": "Sussex and Brighton CCA",
+   "district": "Sussex and Brighton CCA",
+   "wards": 0,
+   "partial": false,
+   "code": "E47000021",
+   "values": {
+    "journeys_per_head": 48.1,
+    "journeys_per_head_change": -7.8,
+    "vehicle_miles_per_head": 17.8,
+    "supported_share": 17.7
+   }
+  },
+  {
+   "id": "comparator-england-outside-london",
+   "level": "comparator",
+   "name": "England outside London",
+   "district": "England outside London",
+   "wards": 0,
+   "partial": false,
+   "code": "E92000002",
+   "values": {
+    "journeys_per_head": 36.3,
+    "journeys_per_head_change": -13.5,
+    "vehicle_miles_per_head": 15.2,
+    "supported_share": 16.9
+   }
+  },
+  {
+   "id": "comparator-england",
+   "level": "comparator",
+   "name": "England",
+   "district": "England",
+   "wards": 0,
+   "partial": false,
+   "code": "E92000001",
+   "values": {
+    "journeys_per_head": 60.7,
+    "journeys_per_head_change": -16.3,
+    "vehicle_miles_per_head": 17.6,
+    "supported_share": 12.3
+   }
+  },
   {
    "id": "district-adur",
    "level": "district",

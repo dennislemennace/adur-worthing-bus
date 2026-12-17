@@ -1,0 +1,107 @@
+{
+ "_comment": "DfT's annual bus statistics for the Sussex councils and comparators, for compare.html's council level. Written by scripts/fetch_dft_bus_stats.py from the published tables; do not edit by hand. Years are years ending March. Schema checked by tests/test_curated_data.py.",
+ "source": {
+  "name": "Department for Transport, Bus statistics data tables",
+  "source_url": "https://www.gov.uk/government/statistical-data-sets/bus-statistics-data-tables",
+  "licence": "Open Government Licence v3.0",
+  "files": [
+   {
+    "tables": "BUS01e, BUS01f",
+    "url": "https://assets.publishing.service.gov.uk/media/6b0057695c66964971d168f5/bus01.ods",
+    "sha256": "3faa47b6c1be93bbdf9bcfc6f6f52b9b79d5f4d293f4f89ecae7de1354ee5db4"
+   },
+   {
+    "tables": "BUS02c_mi",
+    "url": "https://assets.publishing.service.gov.uk/media/6b005769e43662b58d10762e/bus02_mi.ods",
+    "sha256": "1cada6952cea7343743a95d68e94d9fd8ca3ceec809e34c6ae9f40a49e16a3e2"
+   }
+  ]
+ },
+ "checked_on": "2026-12-17",
+ "year": "year ending March 2026",
+ "caveats": [
+  "DfT estimates from operators' returns, with some imputation, revised in later releases.",
+  "Journeys and miles are counted where the bus runs, so a route across a boundary counts in each area it serves.",
+  "A city and a county are not alike: Brighton & Hove's density favours it against either county. The like pair is West Sussex and East Sussex."
+ ],
+ "areas": [
+  {
+   "code": "E10000032",
+   "name": "West Sussex",
+   "level": "council",
+   "journeys_per_head": {
+    "2020": 28.47,
+    "2025": 26.08,
+    "2026": 26.43
+   },
+   "journeys_millions": 24.35,
+   "vehicle_miles_millions": 13.198,
+   "supported_share": 0.1452
+  },
+  {
+   "code": "E10000011",
+   "name": "East Sussex",
+   "level": "council",
+   "journeys_per_head": {
+    "2020": 27.59,
+    "2025": 31.18,
+    "2026": 30.86
+   },
+   "journeys_millions": 17.341,
+   "vehicle_miles_millions": 8.492,
+   "supported_share": 0.333
+  },
+  {
+   "code": "E06000043",
+   "name": "Brighton and Hove",
+   "level": "council",
+   "journeys_per_head": {
+    "2020": 173.71,
+    "2025": 156.0,
+    "2026": 152.34
+   },
+   "journeys_millions": 43.29,
+   "vehicle_miles_millions": 9.849,
+   "supported_share": 0.0851
+  },
+  {
+   "code": "E47000021",
+   "name": "Sussex and Brighton CCA",
+   "level": "comparator",
+   "journeys_per_head": {
+    "2020": 52.14,
+    "2025": 48.66,
+    "2026": 48.09
+   },
+   "journeys_millions": 84.98,
+   "vehicle_miles_millions": 31.538,
+   "supported_share": 0.177
+  },
+  {
+   "code": "E92000002",
+   "name": "England outside London",
+   "level": "comparator",
+   "journeys_per_head": {
+    "2020": 42.0,
+    "2025": 37.41,
+    "2026": 36.33
+   },
+   "journeys_millions": 1805.85,
+   "vehicle_miles_millions": 755.354,
+   "supported_share": 0.1691
+  },
+  {
+   "code": "E92000001",
+   "name": "England",
+   "level": "comparator",
+   "journeys_per_head": {
+    "2020": 72.54,
+    "2025": 62.68,
+    "2026": 60.69
+   },
+   "journeys_millions": 3570.649,
+   "vehicle_miles_millions": 1037.774,
+   "supported_share": 0.1231
+  }
+ ]
+}

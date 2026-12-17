@@ -60,7 +60,8 @@ function compareValueText(m, v) {
  *  "Highest", not "best": for residents per stop, high is not good. */
 function compareRank(areas, area, m) {
   const v = area.values[m.id];
-  if (v == null || m.kind === "time") return null;
+  // England and the like are yardsticks, not competitors: no rank.
+  if (v == null || m.kind === "time" || area.level === "comparator") return null;
   const peers = areas.filter(a => a.level === area.level && a.values[m.id] != null);
   return { rank: peers.filter(a => a.values[m.id] > v).length + 1, of: peers.length };
 }
@@ -71,7 +72,23 @@ function ordinal(n) {
 }
 
 function compareAreaTitle(a) {
-  return a.level === "district" ? `${a.name}: the ${a.wards} wards this site covers` : `${a.name}, ${a.district}`;
+  if (a.level === "district") return `${a.name}: the ${a.wards} wards this site covers`;
+  if (a.level === "council") return `${a.name}: the whole council area (DfT)`;
+  if (a.level === "comparator") return `${a.name}: for comparison (DfT)`;
+  return `${a.name}, ${a.district}`;
+}
+
+const LEVEL_WORD = { ward: "ward", district: "district", council: "council", comparator: "comparator" };
+
+/** Whether a figure is measured for an area's level: ward figures come from
+ *  the timetable, council figures from DfT's statistics. */
+function measuredFor(m, a) {
+  return !m.levels || m.levels.includes(a.level);
+}
+
+/** The figures worth a row: those measured for at least one area chosen. */
+function compareMeasures(doc, chosen) {
+  return doc.measures.filter(m => chosen.some(a => measuredFor(m, a)));
 }
 
 /** One measure as bars. Zero-based: a bar's length is its value over the
@@ -92,16 +109,21 @@ function compareBarsHtml(m, chosen) {
 }
 
 function compareTableHtml(doc, chosen) {
-  const head = chosen.map(a => `<th scope="col">${cEsc(a.name)}${a.level === "district"
-    ? `<span class="sub">${cEsc(`${a.wards} wards covered`)}</span>` : `<span class="sub">${cEsc(a.district)}</span>`}${a.partial
+  const where = a => a.level === "district" ? `${a.wards} wards covered`
+    : a.level === "council" ? "whole council area" : a.level === "comparator" ? "for comparison" : a.district;
+  const head = chosen.map(a => `<th scope="col">${cEsc(a.name)}<span class="sub">${cEsc(where(a))}</span>${a.partial
     ? `<span class="sub partial">partly outside the area covered</span>` : ""}</th>`).join("");
-  const rows = doc.measures.map(m => `<tr><th scope="row">${cEsc(m.label)}<span class="sub">${cEsc(m.unit)}</span></th>${
+  const rows = compareMeasures(doc, chosen).map(m => `<tr><th scope="row">${cEsc(m.label)}<span class="sub">${cEsc(m.unit)}</span></th>${
     chosen.map(a => {
+      if (!measuredFor(m, a)) return `<td>–<span class="sub">${cEsc(`not measured for a ${LEVEL_WORD[a.level] || a.level}`)}</span></td>`;
       const r = compareRank(doc.areas, a, m);
       return `<td>${cEsc(compareValueText(m, a.values[m.id]))}${r ? `<span class="sub">${cEsc(
-        `${ordinal(r.rank)} highest of ${r.of} ${a.level === "ward" ? "wards" : "districts"}`)}</span>` : ""}</td>`;
+        `${ordinal(r.rank)} highest of ${r.of} ${LEVEL_WORD[a.level]}s`)}</span>` : ""}</td>`;
     }).join("")}</tr>`).join("");
-  const when = `Buses in the week of ${cDate(doc.as_of)}; people at Census 2021`;
+  const councils = chosen.some(a => a.level === "council" || a.level === "comparator");
+  const wards = chosen.some(a => a.level === "ward" || a.level === "district");
+  const when = [wards ? `Buses in the week of ${cDate(doc.as_of)}; people at Census 2021` : "",
+    councils && doc.data_version.dft ? doc.data_version.dft.replace(/, read .*$/, "") : ""].filter(Boolean).join(". ");
   // The caption is said by a screen reader and shown above the box: inside a
   // table wider than a phone it was cut off at the edge.
   return `<p class="table-note" aria-hidden="true">${cEsc(when)}</p>
@@ -126,6 +148,8 @@ function compareMethodHtml(doc) {
 function comparePickerHtml(doc, ids) {
   const free = doc.areas.filter(a => !ids.includes(a.id));
   const districts = free.filter(a => a.level === "district");
+  const councils = free.filter(a => a.level === "council");
+  const comparators = free.filter(a => a.level === "comparator");
   const byDistrict = {};
   for (const a of free.filter(x => x.level === "ward")) (byDistrict[a.district] = byDistrict[a.district] || []).push(a);
   const opt = a => `<option value="${cEsc(a.id)}">${cEsc(a.name)}</option>`;
@@ -134,6 +158,8 @@ function comparePickerHtml(doc, ids) {
     <label for="compare-pick">Add an area${full ? ` (up to ${COMPARE_MAX}: remove one first)` : ""}</label>
     <div class="picker-row">
       <select id="compare-pick"${full ? " disabled" : ""}>
+        ${councils.length ? `<optgroup label="Councils: DfT bus statistics">${councils.map(opt).join("")}</optgroup>` : ""}
+        ${comparators.length ? `<optgroup label="For comparison: DfT">${comparators.map(opt).join("")}</optgroup>` : ""}
         ${districts.length ? `<optgroup label="Districts: the wards this site covers">${districts.map(opt).join("")}</optgroup>` : ""}
         ${Object.keys(byDistrict).sort().map(d => `<optgroup label="${cEsc(`${d} wards`)}">${byDistrict[d].map(opt).join("")}</optgroup>`).join("")}
       </select>
@@ -149,7 +175,8 @@ function compareSuggestions(doc) {
     ["district-adur", "district-brighton-and-hove", "Adur and Brighton & Hove"],
     ["district-worthing", "district-brighton-and-hove", "Worthing and Brighton & Hove"],
     ["district-adur", "district-worthing", "Adur and Worthing"],
-  ].filter(([a, b]) => has(a) && has(b));
+    ["council-west-sussex", "council-east-sussex", "comparator-england-outside-london", "West Sussex, East Sussex and England outside London"],
+  ].filter(s => s.slice(0, -1).every(has));
 }
 
 function compareBodyHtml(doc, ids, dropped) {
@@ -159,14 +186,24 @@ function compareBodyHtml(doc, ids, dropped) {
   const list = chosen.length ? `<ul class="chosen">${chosen.map(a => `<li><span>${cEsc(compareAreaTitle(a))}${a.level === "ward"
     ? ` · <a href="./#view=i&amp;ward=${encodeURIComponent(a.id)}">on the map</a>` : ""}</span>
       <button type="button" class="remove" data-remove="${cEsc(a.id)}" aria-label="${cEsc(`Remove ${a.name}`)}">Remove</button></li>`).join("")}</ul>` : "";
-  const suggest = chosen.length ? "" : `<p>Or start with one of these:</p><div class="suggest">${compareSuggestions(doc).map(([a, b, label]) =>
-    `<button type="button" data-suggest="${cEsc(`${a},${b}`)}">${cEsc(label)}</button>`).join("")}</div>`;
+  const suggest = chosen.length ? "" : `<p>Or start with one of these:</p><div class="suggest">${compareSuggestions(doc).map(s =>
+    `<button type="button" data-suggest="${cEsc(s.slice(0, -1).join(","))}">${cEsc(s[s.length - 1])}</button>`).join("")}</div>`;
   const share = chosen.length >= 2 ? `<div class="share"><button type="button" id="compare-share">Share this comparison</button>
     <span id="compare-status" role="status"></span></div>` : "";
   const figures = chosen.length >= 2 ? `${compareTableHtml(doc, chosen)}
-    <h2>Side by side</h2>${doc.measures.filter(m => m.chart).map(m => compareBarsHtml(m, chosen)).join("")}` :
+    ${chartsHtml(doc, chosen)}` :
     chosen.length === 1 ? `<p class="note">Add at least one more area to compare.</p>` : "";
   return `${note}${list}${comparePickerHtml(doc, ids)}${suggest}${share}${figures}${compareMethodHtml(doc)}`;
+}
+
+/** Bars for each figure two or more chosen areas have: one bar alone is not
+ *  a comparison. Each chart shows only the areas the figure is measured for. */
+function chartsHtml(doc, chosen) {
+  const charts = compareMeasures(doc, chosen).filter(m => m.chart).map(m => {
+    const have = chosen.filter(a => measuredFor(m, a) && a.values[m.id] != null);
+    return have.length >= 2 ? compareBarsHtml(m, have) : "";
+  }).filter(Boolean);
+  return charts.length ? `<h2>Side by side</h2>${charts.join("")}` : "";
 }
 
 async function compareShare(status) {
