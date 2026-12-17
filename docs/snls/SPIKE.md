@@ -47,6 +47,57 @@ Tuesday 12 January 2027 (an ordinary week, no bank holiday):
 **So plain Python is enough for v1.** numpy or numba (a new dependency) are
 not needed on these numbers.
 
+## Engine (a): r5py 1.1.7, on a GitHub runner (17 December 2026)
+
+`scripts/snls/spike_r5py.py` via `.github/workflows/snls-spike.yml`, using the
+same day, departure and 50 origins, with all 8,527 Sussex stops as
+destinations, a 90-minute limit, and the West and East Sussex OpenStreetMap
+extracts merged.
+
+| Measure | Result |
+|---|---|
+| Building the network (streets and timetable) | 59.6 s |
+| One matrix: 50 origins × 8,527 stops | 3.6 s (about 72 ms an origin) |
+| The same with route 700 removed: rebuild, then matrix | 53.3 s, then 2.7 s |
+| Origins the 700's removal changes | 20 of 50 (engine (b): 22) |
+
+**How far the engines agree,** on the 44,315 origin–stop pairs both reach
+within 90 minutes:
+- **Median difference:** 5.0 minutes. Engine (b) is slower by a median 2.4
+  minutes.
+- **Close agreement:** 50% of pairs within 5 minutes, 77% within 10.
+- **One-sided pairs:** 8,807 pairs only r5py reaches, 5,455 only engine (b)
+  reaches.
+
+**Why they differ, and why this is not yet a fair test:**
+- **Departure time.** r5py takes the median over its default 10-minute
+  departure window; engine (b) leaves at exactly 08:00, so a bus at 08:09
+  counts fully against it.
+- **Walking.** r5py walks the street network, with no fixed limit on a
+  transfer walk; engine (b) uses straight lines × 1.3, up to 400 m. That
+  explains pairs reached by one engine only.
+- **The 90-minute bound.** It cuts the two engines' searches differently.
+
+**What it means for D-10:**
+- **r5py is affordable.** A scenario costs about a minute to build. On these
+  numbers a full run (about 5,500 origins, 3 time windows, 378 scenarios) is
+  roughly 130 CPU hours: about 3.3 hours each on 40 parallel jobs.
+- **Engine (b) cannot yet replace it.** At 77% within 10 minutes it does not
+  meet any sensible tolerance.
+
+**Proposed:** use both.
+1. Engine (b) finds, cheaply and with no approximation, which origins a
+   service's removal could change.
+2. r5py scores only those origins, with real walking and a departure window.
+
+That keeps r5py's quality and cuts its work to the affected origins (44% at
+most, for the 700).
+
+**Next:** rerun with r5py's departure window at 1 minute and engine (b)'s
+walking links at 800 m, to see how much of the difference is method and how
+much is error. If they then agree within 2 minutes for 95% of pairs, engine
+(b) could do more than prune.
+
 ## What this does not yet show
 
 - **Origins.** These searches start at stops. The real run starts at output
@@ -57,9 +108,6 @@ not needed on these numbers.
   walks OpenStreetMap; the comparison on 20 services (D-10) shows how much
   that changes.
 - **Rail.** There is none yet (D-11).
-- **Engine (a), r5py,** is not yet timed. It needs Java 21, r5py and an
-  OpenStreetMap extract for Sussex (Geofabrik, ODbL). This is the second half
-  of W0.4, on a GitHub runner as the plan says.
 - **Fixed parameters.** The 90-minute scan horizon and the 400 m walking links
   are the spike's settings, not fixed decisions.
 
