@@ -1,23 +1,21 @@
 #!/usr/bin/env python3
 """Write data/comparisons.json: the figures compare.html puts side by side.
 
-Every ward this site covers, and each district summed from those wards, with
-its buses (data/localities.json: one dated week of the published timetable)
-and its people (data/ward_census.json: Census 2021). Each measure says what
-is divided by what and how, and the file says which data, as of when, and
-which way each known bias runs (.claude/skills/evidence-provenance). Asked
-for on 16 and 17 December 2026 ("regional statistical comparison tool").
+Every one of Sussex's 264 wards, and each of its 13 districts and boroughs
+summed from all of its wards, with its buses (data/regional/ward_buses_sussex.json:
+whole routes from the Sussex network, one dated week) and its people
+(data/regional/ward_census_sussex.json: Census 2021); the three councils and
+England outside London from DfT's own statistics. Each measure says what is
+divided by what and how, and the file says which data, as of when, and which
+way each known bias runs (.claude/skills/evidence-provenance). Asked for on 16
+and 17 December 2026 ("regional statistical comparison tool").
 
-A district here is the wards this site covers in it, summed, never the whole
-council: the page names how many wards that is. Once the Sussex network build
-(docs/plans/BUS_SERVICE_WATCH.md, W1.1) gives every ward its buses, the same
-file grows to every Sussex ward and district (docs/plans/COMPARISON_TOOL.md).
+Route view's ward cards (scripts/build_localities.py) copy the same ward
+figures, in the same weekly run (.github/workflows/sussex-network.yml), so a
+ward's card and its row here always match (owner's decision, 17 December 2026).
 
-Rebuilt weekly after scripts/build_localities.py, so the two never describe
-different weeks.
-
-    python scripts/build_comparisons.py [--localities data/localities.json]
-        [--census data/ward_census.json] [--out data/comparisons.json]
+    python scripts/build_comparisons.py [--buses data/regional/ward_buses_sussex.json]
+        [--census data/regional/ward_census_sussex.json] [--out data/comparisons.json]
 """
 from __future__ import annotations
 
@@ -41,7 +39,7 @@ MEASURES = [
         "method": ("Each bus calling at a stop is one departure. Departures on the dated day, by each trip's "
                    "calendar and its exceptions, divided by the stops in the area that had any departure that "
                    "week. A district adds up its wards' departures and stops before dividing."),
-        "decimals": 1, "chart": True, "kind": "number", "source": "localities", "levels": ["ward", "district"],
+        "decimals": 1, "chart": True, "kind": "number", "source": "ward_buses", "levels": ["ward", "district"],
     } for day, name in DAYS],
     *[{
         "id": f"per_1000_residents_{day}",
@@ -51,7 +49,7 @@ MEASURES = [
         "denominator": "usual residents, Census 2021, in thousands",
         "method": ("The same departures, divided by the area's usual residents at Census 2021 and multiplied "
                    "by 1,000. A bus counts once at each stop it calls at in the area."),
-        "decimals": 1, "chart": True, "kind": "number", "source": "localities+census", "levels": ["ward", "district"],
+        "decimals": 1, "chart": True, "kind": "number", "source": "ward_buses+census", "levels": ["ward", "district"],
     } for day, name in DAYS],
     {
         "id": "residents_per_stop",
@@ -60,7 +58,7 @@ MEASURES = [
         "numerator": "usual residents, Census 2021",
         "denominator": "stops in the area with at least one departure in the measured week",
         "method": "Residents at Census 2021 divided by the stops that had any departure in the measured week.",
-        "decimals": 0, "chart": True, "kind": "number", "source": "localities+census", "levels": ["ward", "district"],
+        "decimals": 0, "chart": True, "kind": "number", "source": "ward_buses+census", "levels": ["ward", "district"],
     },
     {
         "id": "routes_monday",
@@ -69,7 +67,7 @@ MEASURES = [
         "numerator": "different route numbers calling at the area's stops on the measured weekday",
         "denominator": None,
         "method": "Distinct route numbers with a departure in the area on the day. A district counts each route once.",
-        "decimals": 0, "chart": True, "kind": "number", "source": "localities", "levels": ["ward", "district"],
+        "decimals": 0, "chart": True, "kind": "number", "source": "ward_buses", "levels": ["ward", "district"],
     },
     *[{
         "id": f"last_{day}",
@@ -78,7 +76,7 @@ MEASURES = [
         "numerator": None, "denominator": None,
         "method": ("The last departure from any of the area's stops before 04:00 the next morning: a day runs "
                    "from 04:00 to 04:00, as a passenger lives it."),
-        "decimals": None, "chart": False, "kind": "time", "source": "localities", "levels": ["ward", "district"],
+        "decimals": None, "chart": False, "kind": "time", "source": "ward_buses", "levels": ["ward", "district"],
     } for day, name in (("monday", "weekday"), ("sunday", "Sunday"))],
     {
         "id": "night_monday",
@@ -89,7 +87,7 @@ MEASURES = [
         "method": ("Departures between half past midnight and half past four, as Route view's Areas card counts "
                    "them. A count, not a rate: an area with more stops has more to count. Where it is not zero, "
                    "the last bus can be as late as 03:59."),
-        "decimals": 0, "chart": True, "kind": "number", "source": "localities", "levels": ["ward", "district"],
+        "decimals": 0, "chart": True, "kind": "number", "source": "ward_buses", "levels": ["ward", "district"],
     },
     {
         "id": "households_no_car_pct",
@@ -149,17 +147,22 @@ CAVEATS = [
     {"text": "A bus counts once at each stop it calls at, so an area with stops close together along a busy "
              "road scores higher per resident than one with the same buses and fewer stops.",
      "direction": "favours areas with closely spaced stops; buses per stop corrects for this, so read both"},
-    {"text": "Wards that reach beyond the area this site's timetable covers are under-counted, and are marked.",
-     "direction": "understates service in the marked wards"},
+    {"text": "Whole routes from the Sussex network: a bus counts at every Sussex stop it calls at, wherever its "
+             "route starts or ends.",
+     "direction": "none from where a route runs; see the next caveats for how stops are counted"},
+    {"text": "Long-distance coaches outside the BODS bus feed, such as FlixBus, are not counted: these are local "
+             "and regional buses, as in DfT's statistics.",
+     "direction": "understates departures slightly at the few stops coaches call at, mostly in central Brighton"},
     {"text": "Residents are from Census 2021. Where more people live in an area now, the figure per resident "
              "today is lower than shown.",
      "direction": "overstates service per resident in areas that have grown since 2021"},
     {"text": "Census figures are output areas fitted wholly to one ward (the ONS best-fit lookup), so they can "
              "differ slightly from any figure published for the ward directly.",
      "direction": "small, either way"},
-    {"text": "A district is the wards this site covers in it, summed, not the whole council. The page says how "
-             "many wards that is.",
-     "direction": "depends on the wards left out"},
+    {"text": "A district or borough adds up all of its wards' stops, departures and residents before dividing. "
+             "It is the district or borough council's area, not the county council's, whose own figures (DfT) are "
+             "listed separately.",
+     "direction": "none from coverage: every ward in the district is counted"},
 ]
 
 
@@ -192,7 +195,7 @@ def _values(parts: list[dict], census: dict) -> dict:
     for day, _ in DAYS:
         dep = sum(((w.get("days") or {}).get(day) or {}).get("departures") or 0 for w in parts)
         # Rounded exactly as each figure is rounded where the site already shows it: per stop as
-        # build_localities.py does (Python round), per 1,000 residents as the ward card does in app.js
+        # scripts/regional/build_ward_buses.py does (Python round), per 1,000 residents as the ward card does in app.js
         # (half up), so a ward never reads one figure on its card and another here.
         out[f"per_stop_{day}"] = round(dep / stops, 1) if stops else None
         out[f"per_1000_residents_{day}"] = math.floor(dep * 10000 / residents + 0.5) / 10 if residents else None
@@ -222,7 +225,7 @@ def _council_areas(dft: dict) -> list[dict]:
         latest, before = per_head[years[-1]], per_head.get("2020")
         population = a["journeys_millions"] * 1e6 / latest
         out.append({"id": f"{a['level']}-{_slug(a['name'])}", "level": a["level"], "name": a["name"],
-                    "district": a["name"], "wards": 0, "partial": False, "code": a["code"],
+                    "district": a["name"], "wards": 0, "code": a["code"],
                     "values": {
                         "journeys_per_head": round(latest, 1),
                         "journeys_per_head_change": round((latest - before) * 100 / before, 1) if before else None,
@@ -235,38 +238,42 @@ def _slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
-def build(localities: dict, census_doc: dict, today: str | None = None, dft: dict | None = None) -> dict:
+def build(buses: dict, census_doc: dict, today: str | None = None, dft: dict | None = None) -> dict:
+    """`buses`: data/regional/ward_buses_sussex.json; `census_doc`: its census twin."""
     census = census_doc.get("wards") or {}
-    wards = sorted(localities.get("wards") or [], key=lambda w: (w["district"], w["name"]))
+    wards = sorted(({"code": code, **w} for code, w in (buses.get("wards") or {}).items()),
+                   key=lambda w: (w["district"], w["name"]))
     areas = []
     districts: dict[str, list[dict]] = {}
     for w in wards:
         districts.setdefault(w["district"], []).append(w)
     for name, parts in sorted(districts.items()):
         areas.append({"id": f"district-{_slug(name)}", "level": "district", "name": name, "district": name,
-                      "wards": len(parts), "partial": any(not w.get("inside", True) for w in parts),
-                      "values": _values(parts, census)})
+                      "wards": len(parts), "values": _values(parts, census)})
     for w in wards:
         areas.append({"id": w["code"], "level": "ward", "name": w["name"], "district": w["district"], "wards": 1,
-                      "partial": not w.get("inside", True), "values": _values([w], census)})
-    week = localities.get("measured_week") or {}
+                      "values": _values([w], census)})
+    week = buses.get("measured_week") or {}
     dft = dft or {}
     areas = _council_areas(dft) + areas
     return {
         "_comment": ("Areas side by side for compare.html, written by scripts/build_comparisons.py from "
-                     "data/localities.json and data/ward_census.json. Do not edit by hand. Schema checked by "
-                     "tests/test_curated_data.py; figures by tests/test_comparisons_build.py."),
+                     "data/regional/ward_buses_sussex.json and data/regional/ward_census_sussex.json. Do not edit "
+                     "by hand. Schema checked by tests/test_curated_data.py; figures by "
+                     "tests/test_comparisons_build.py."),
         "generated_on": today or date.today().isoformat(),
-        "as_of": week.get("monday") or localities.get("generated_on"),
+        "as_of": week.get("monday") or buses.get("generated_on"),
         "data_version": {
             "timetable": (f"published timetable for the week of {week.get('monday')} (Saturday {week.get('saturday')}, "
-                          f"Sunday {week.get('sunday')}), ward figures built {localities.get('generated_on')}"),
+                          f"Sunday {week.get('sunday')}), whole routes, ward figures built {buses.get('generated_on')}"
+                          + (f"; {(buses.get('data_version') or {}).get('network')}"
+                             if (buses.get("data_version") or {}).get("network") else "")),
             "census": f"Census 2021 (census day {census_doc.get('census_day')}), built {census_doc.get('generated_on')}",
             **({"dft": f"DfT bus statistics, {dft.get('year')}, read {dft.get('checked_on')}"} if dft else {}),
         },
         "sources": {
-            "localities": {"file": "data/localities.json", "boundaries": (localities.get("source") or {}).get("dataset")},
-            "census": {"file": "data/ward_census.json",
+            "buses": {"file": "data/regional/ward_buses_sussex.json", "stops": "data/stop_report/stops/*.json"},
+            "census": {"file": "data/regional/ward_census_sussex.json",
                        "datasets": [s.get("name") for s in census_doc.get("sources") or []]},
             **({"dft": {"file": "data/dft_bus_by_authority.json", "source_url": (dft.get("source") or {}).get("source_url"),
                         "licence": (dft.get("source") or {}).get("licence")}} if dft else {}),
@@ -279,13 +286,13 @@ def build(localities: dict, census_doc: dict, today: str | None = None, dft: dic
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--localities", default=str(ROOT / "data/localities.json"))
-    ap.add_argument("--census", default=str(ROOT / "data/ward_census.json"))
+    ap.add_argument("--buses", default=str(ROOT / "data/regional/ward_buses_sussex.json"))
+    ap.add_argument("--census", default=str(ROOT / "data/regional/ward_census_sussex.json"))
     ap.add_argument("--dft", default=str(ROOT / "data/dft_bus_by_authority.json"))
     ap.add_argument("--out", default=str(ROOT / "data/comparisons.json"))
     args = ap.parse_args()
     dft = json.loads(Path(args.dft).read_text()) if Path(args.dft).exists() else None
-    doc = build(json.loads(Path(args.localities).read_text()), json.loads(Path(args.census).read_text()), dft=dft)
+    doc = build(json.loads(Path(args.buses).read_text()), json.loads(Path(args.census).read_text()), dft=dft)
     Path(args.out).write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
     wards = sum(1 for a in doc["areas"] if a["level"] == "ward")
     councils = sum(1 for a in doc["areas"] if a["level"] in COUNCIL_LEVELS)

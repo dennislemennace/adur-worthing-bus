@@ -14727,8 +14727,6 @@ function areaCardHtml(w, doc) {
         <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span>Share this ward</span></button>
       <span class="route-area-share-status" role="status"></span>
     </div>
-    ${w.inside ? "" : `<p class="route-area-caveat">Part of this ward is outside the area this site covers, so a
-      route that never reaches the coast is not counted here.</p>`}
     <table class="route-area-table">
       <thead><tr><td></td>${AREA_DAYS.map(([, label]) => `<th scope="col">${escapeHtml(label)}</th>`).join("")}</tr></thead>
       <tbody>

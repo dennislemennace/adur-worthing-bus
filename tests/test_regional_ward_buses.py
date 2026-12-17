@@ -10,7 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from regional.build_ward_buses import build  # noqa: E402
+import pytest  # noqa: E402
+from regional.build_ward_buses import build, check_coverage, week_from_monday  # noqa: E402
+
+WEEK = week_from_monday(date(2027, 1, 11))
 
 
 def _csv(rows, header):
@@ -43,7 +46,7 @@ NAMES = {"W1": ("Ward one", "Adur"), "W2": ("Ward two", "Worthing"), "W3": ("No 
 
 
 def test_a_week_counted_as_a_passenger_lives_it(tmp_path):
-    doc = build(network(tmp_path / "n.zip"), WARDS_OF, NAMES, date(2027, 1, 11), today="2027-01-01")
+    doc = build(network(tmp_path / "n.zip"), WARDS_OF, NAMES, WEEK, today="2027-01-01")
     assert doc["measured_week"] == {"monday": "2027-01-11", "saturday": "2027-01-16", "sunday": "2027-01-17"}
     w1 = doc["wards"]["W1"]
     mon = w1["days"]["monday"]
@@ -55,9 +58,31 @@ def test_a_week_counted_as_a_passenger_lives_it(tmp_path):
     assert sat["departures"] == 1 and sat["night"] == 1, "03:00 on Saturday is the night bus"
     assert sat["last"] == "03:00", "a 03:00 bus ends the passenger's day, not starts it"
     assert doc["wards"]["W2"]["stops"] == 0, "a ward reached only by trips' last calls has no departures"
+    assert w1["stop_list"] == ["S1", "S2"] and doc["wards"]["W2"]["stop_list"] == [], \
+        "each ward names the stops it counted, which the ward card's shelter figures are taken over"
 
 
 def test_a_ward_with_no_buses_is_listed_with_none(tmp_path):
-    doc = build(network(tmp_path / "n.zip"), WARDS_OF, NAMES, date(2027, 1, 11))
+    doc = build(network(tmp_path / "n.zip"), WARDS_OF, NAMES, WEEK)
     w3 = doc["wards"]["W3"]
     assert w3["stops"] == 0 and w3["days"]["monday"]["departures_per_stop"] is None
+
+
+def test_the_week_is_the_one_it_is_given(tmp_path):
+    """The weekly run passes the boundary statistics' own dated days, so the
+    ward figures and that comparison never describe different weeks."""
+    days = {"monday": date(2027, 1, 11), "saturday": date(2027, 1, 16), "sunday": date(2027, 1, 17)}
+    net = {"built_on": "2027-01-10", "source": "BODS South East GTFS", "source_sha256": "ab" * 32}
+    doc = build(network(tmp_path / "n.zip"), WARDS_OF, NAMES, days, network=net)
+    assert doc["measured_week"] == {d: v.isoformat() for d, v in days.items()}
+    assert "built 2027-01-10" in doc["data_version"]["network"]
+
+
+def test_a_week_the_network_does_not_cover_is_refused(tmp_path):
+    """A feed starts on the day it is built: counted for a week before that,
+    every ward reads zero, which must stop the build, not be published."""
+    past = week_from_monday(date(2026, 12, 7))
+    doc = build(network(tmp_path / "n.zip"), WARDS_OF, NAMES, past)
+    with pytest.raises(SystemExit, match="does not cover"):
+        check_coverage(doc, least=1)
+    assert check_coverage(build(network(tmp_path / "n.zip"), WARDS_OF, NAMES, WEEK), least=1) == 1
