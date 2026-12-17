@@ -36,6 +36,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DISTRICTS = {"E07000223": "Adur", "E07000229": "Worthing", "E06000043": "Brighton and Hove"}
+# --sussex: all 13 Sussex districts, for the comparison tool's Sussex wards
+# (docs/plans/COMPARISON_TOOL.md, step 3) and Bus Service Watch's origins
+# (W1.4, from --oa-out).
+SUSSEX = {"E07000223": "Adur", "E07000224": "Arun", "E07000225": "Chichester", "E07000226": "Crawley",
+          "E07000227": "Horsham", "E07000228": "Mid Sussex", "E07000229": "Worthing",
+          "E06000043": "Brighton and Hove", "E07000061": "Eastbourne", "E07000062": "Hastings",
+          "E07000063": "Lewes", "E07000064": "Rother", "E07000065": "Wealden"}
 LOOKUP_URL = ("https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/"
               "OA21_WD25_LAD25_EW_LU_v3/FeatureServer/0/query")
 NOMIS = "https://www.nomisweb.co.uk/api/v01/dataset/{}.data.csv"
@@ -50,10 +57,10 @@ def get(url: str) -> str:
         return resp.read().decode("utf-8-sig")
 
 
-def fetch_lookup() -> dict:
-    """`{OA21 code: WD25 code}` for the three districts, a page at a time."""
+def fetch_lookup(districts: dict = DISTRICTS) -> dict:
+    """`{OA21 code: WD25 code}` for the districts, a page at a time."""
     out, offset = {}, 0
-    where = "LAD25CD IN ({})".format(", ".join(f"'{c}'" for c in DISTRICTS))
+    where = "LAD25CD IN ({})".format(", ".join(f"'{c}'" for c in districts))
     while True:
         q = urllib.parse.urlencode({"where": where, "outFields": "OA21CD,WD25CD", "returnGeometry": "false",
                                     "resultOffset": offset, "resultRecordCount": 1000, "f": "json"})
@@ -71,9 +78,9 @@ def fetch_lookup() -> dict:
 NOMIS_PAGE = 25000
 
 
-def fetch_table(dataset: str, column: str) -> str:
+def fetch_table(dataset: str, column: str, districts: dict = DISTRICTS) -> str:
     """The whole table as one CSV, a page at a time."""
-    geography = ",".join(f"{code}TYPE150" for code in DISTRICTS)
+    geography = ",".join(f"{code}TYPE150" for code in districts)
     header, rows, offset = None, [], 0
     while True:
         q = urllib.parse.urlencode({"geography": geography, "measures": 20100, "recordoffset": offset,
@@ -88,6 +95,31 @@ def fetch_table(dataset: str, column: str) -> str:
             break
         offset += len(page)
     return "\n".join([header or ""] + rows) + "\n"
+
+
+def by_output_area(lookup: dict, cars_csv: str, age_csv: str) -> str:
+    """The same counts per output area, as CSV, for Bus Service Watch's
+    origins (W1.4): each output area with its ward."""
+    oas = defaultdict(lambda: {"households": 0, "households_no_car": 0, "residents": 0, "residents_65_plus": 0})
+    for row in csv.DictReader(io.StringIO(cars_csv)):
+        name, n = row["C2021_CARS_5_NAME"], int(row["OBS_VALUE"])
+        if name.startswith("Total"):
+            oas[row["GEOGRAPHY_CODE"]]["households"] += n
+        elif name.startswith("No cars"):
+            oas[row["GEOGRAPHY_CODE"]]["households_no_car"] += n
+    for row in csv.DictReader(io.StringIO(age_csv)):
+        name, n = row["C2021_AGE_19_NAME"], int(row["OBS_VALUE"])
+        if name == "Total":
+            oas[row["GEOGRAPHY_CODE"]]["residents"] += n
+        elif name in OLDER:
+            oas[row["GEOGRAPHY_CODE"]]["residents_65_plus"] += n
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["oa", "ward", "households", "households_no_car", "residents", "residents_65_plus"])
+    for oa in sorted(oas):
+        c = oas[oa]
+        w.writerow([oa, lookup.get(oa, ""), c["households"], c["households_no_car"], c["residents"], c["residents_65_plus"]])
+    return out.getvalue()
 
 
 def build(lookup: dict, cars_csv: str, age_csv: str, generated_on: str) -> dict:
@@ -139,10 +171,13 @@ def main() -> int:
     ap.add_argument("--lookup-json")
     ap.add_argument("--cars-csv")
     ap.add_argument("--age-csv")
+    ap.add_argument("--sussex", action="store_true", help="all 13 Sussex districts, not the three on the map")
+    ap.add_argument("--oa-out", help="also write the counts per output area, as CSV")
     args = ap.parse_args()
-    lookup = json.loads(Path(args.lookup_json).read_text()) if args.lookup_json else fetch_lookup()
-    cars = Path(args.cars_csv).read_text() if args.cars_csv else fetch_table(CARS, "c2021_cars_5")
-    age = Path(args.age_csv).read_text() if args.age_csv else fetch_table(AGE, "c2021_age_19")
+    districts = SUSSEX if args.sussex else DISTRICTS
+    lookup = json.loads(Path(args.lookup_json).read_text()) if args.lookup_json else fetch_lookup(districts)
+    cars = Path(args.cars_csv).read_text() if args.cars_csv else fetch_table(CARS, "c2021_cars_5", districts)
+    age = Path(args.age_csv).read_text() if args.age_csv else fetch_table(AGE, "c2021_age_19", districts)
     result = build(lookup, cars, age, date.today().isoformat())
     # Every output area in the lookup must have both tables, or a page was lost.
     for name, text in (("cars", cars), ("age", age)):
@@ -154,7 +189,11 @@ def main() -> int:
     if len(result["wards"]) < 40:
         print(f"ERROR: only {len(result['wards'])} wards; refusing to publish", file=sys.stderr)
         return 1
+    if args.sussex:
+        result["_comment"] = result["_comment"].replace("for Route view's Areas card", "for all 13 Sussex districts")
     Path(args.out).write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    if args.oa_out:
+        Path(args.oa_out).write_text(by_output_area(lookup, cars, age), encoding="utf-8")
     print(f"Wrote {args.out}: {len(result['wards'])} wards from {len(lookup)} output areas")
     return 0
 

@@ -1,0 +1,1610 @@
+{
+ "_comment": "Census 2021 by May 2025 ward, for all 13 Sussex districts: households with no car or van, and residents aged 65 and over. Output areas summed by the ONS best-fit lookup. Built once by scripts/build_ward_census.py.",
+ "generated_on": "2026-12-17",
+ "census_day": "2021-03-21",
+ "sources": [
+  {
+   "name": "Census 2021, TS045 Car or van availability (Nomis NM_2063_1)",
+   "url": "https://www.nomisweb.co.uk/datasets/c2021ts045"
+  },
+  {
+   "name": "Census 2021, TS007A Age by five-year age bands (Nomis NM_2020_1)",
+   "url": "https://www.nomisweb.co.uk/datasets/c2021ts007a"
+  },
+  {
+   "name": "ONS, Output Area (2021) to Ward (May 2025) best-fit lookup",
+   "url": "https://geoportal.statistics.gov.uk/"
+  }
+ ],
+ "licence": "Open Government Licence v3.0",
+ "attribution": "Office for National Statistics, Census 2021. Source: ONS licensed under the Open Government Licence v3.0.",
+ "caveats": [
+  "Each output area is counted wholly in one ward (best fit), so a ward's figures can differ slightly from any published for it directly."
+ ],
+ "wards": {
+  "E05007562": {
+   "households": 1661,
+   "households_no_car": 166,
+   "residents": 4031,
+   "residents_65_plus": 1031
+  },
+  "E05007563": {
+   "households": 2061,
+   "households_no_car": 467,
+   "residents": 4445,
+   "residents_65_plus": 1261
+  },
+  "E05007564": {
+   "households": 1898,
+   "households_no_car": 266,
+   "residents": 4481,
+   "residents_65_plus": 1081
+  },
+  "E05007565": {
+   "households": 1883,
+   "households_no_car": 444,
+   "residents": 4836,
+   "residents_65_plus": 821
+  },
+  "E05007566": {
+   "households": 1786,
+   "households_no_car": 268,
+   "residents": 4466,
+   "residents_65_plus": 983
+  },
+  "E05007567": {
+   "households": 1726,
+   "households_no_car": 188,
+   "residents": 4516,
+   "residents_65_plus": 1039
+  },
+  "E05007568": {
+   "households": 2074,
+   "households_no_car": 250,
+   "residents": 4669,
+   "residents_65_plus": 1014
+  },
+  "E05007569": {
+   "households": 1823,
+   "households_no_car": 361,
+   "residents": 4467,
+   "residents_65_plus": 933
+  },
+  "E05007570": {
+   "households": 1872,
+   "households_no_car": 343,
+   "residents": 4401,
+   "residents_65_plus": 1122
+  },
+  "E05007571": {
+   "households": 2302,
+   "households_no_car": 590,
+   "residents": 5240,
+   "residents_65_plus": 1145
+  },
+  "E05007572": {
+   "households": 1818,
+   "households_no_car": 335,
+   "residents": 4113,
+   "residents_65_plus": 1221
+  },
+  "E05007573": {
+   "households": 1801,
+   "households_no_car": 414,
+   "residents": 4269,
+   "residents_65_plus": 859
+  },
+  "E05007574": {
+   "households": 2009,
+   "households_no_car": 379,
+   "residents": 4610,
+   "residents_65_plus": 1017
+  },
+  "E05007575": {
+   "households": 2953,
+   "households_no_car": 634,
+   "residents": 5981,
+   "residents_65_plus": 1735
+  },
+  "E05007694": {
+   "households": 3788,
+   "households_no_car": 697,
+   "residents": 9306,
+   "residents_65_plus": 1424
+  },
+  "E05007695": {
+   "households": 3990,
+   "households_no_car": 718,
+   "residents": 9435,
+   "residents_65_plus": 1856
+  },
+  "E05007696": {
+   "households": 5458,
+   "households_no_car": 2284,
+   "residents": 10572,
+   "residents_65_plus": 1976
+  },
+  "E05007697": {
+   "households": 2634,
+   "households_no_car": 467,
+   "residents": 5841,
+   "residents_65_plus": 1568
+  },
+  "E05007698": {
+   "households": 3969,
+   "households_no_car": 854,
+   "residents": 9393,
+   "residents_65_plus": 1472
+  },
+  "E05007699": {
+   "households": 3837,
+   "households_no_car": 609,
+   "residents": 8410,
+   "residents_65_plus": 2963
+  },
+  "E05007700": {
+   "households": 4520,
+   "households_no_car": 1613,
+   "residents": 8732,
+   "residents_65_plus": 2380
+  },
+  "E05007701": {
+   "households": 3888,
+   "households_no_car": 733,
+   "residents": 8252,
+   "residents_65_plus": 2330
+  },
+  "E05007702": {
+   "households": 2794,
+   "households_no_car": 336,
+   "residents": 7495,
+   "residents_65_plus": 776
+  },
+  "E05007703": {
+   "households": 3309,
+   "households_no_car": 320,
+   "residents": 7980,
+   "residents_65_plus": 2369
+  },
+  "E05007704": {
+   "households": 3887,
+   "households_no_car": 508,
+   "residents": 9068,
+   "residents_65_plus": 2666
+  },
+  "E05007705": {
+   "households": 3776,
+   "households_no_car": 1013,
+   "residents": 8419,
+   "residents_65_plus": 1609
+  },
+  "E05007706": {
+   "households": 3658,
+   "households_no_car": 648,
+   "residents": 8468,
+   "residents_65_plus": 1579
+  },
+  "E05009800": {
+   "households": 2451,
+   "households_no_car": 316,
+   "residents": 5162,
+   "residents_65_plus": 2328
+  },
+  "E05009801": {
+   "households": 2853,
+   "households_no_car": 344,
+   "residents": 6286,
+   "residents_65_plus": 2242
+  },
+  "E05009802": {
+   "households": 4603,
+   "households_no_car": 377,
+   "residents": 10836,
+   "residents_65_plus": 2909
+  },
+  "E05009803": {
+   "households": 3652,
+   "households_no_car": 409,
+   "residents": 8358,
+   "residents_65_plus": 2696
+  },
+  "E05009804": {
+   "households": 3808,
+   "households_no_car": 356,
+   "residents": 9205,
+   "residents_65_plus": 2191
+  },
+  "E05009805": {
+   "households": 2186,
+   "households_no_car": 384,
+   "residents": 4704,
+   "residents_65_plus": 1590
+  },
+  "E05009806": {
+   "households": 4253,
+   "households_no_car": 642,
+   "residents": 10257,
+   "residents_65_plus": 1986
+  },
+  "E05009807": {
+   "households": 2625,
+   "households_no_car": 310,
+   "residents": 6317,
+   "residents_65_plus": 1201
+  },
+  "E05009808": {
+   "households": 4637,
+   "households_no_car": 788,
+   "residents": 11780,
+   "residents_65_plus": 1699
+  },
+  "E05009809": {
+   "households": 3677,
+   "households_no_car": 584,
+   "residents": 7786,
+   "residents_65_plus": 3281
+  },
+  "E05009810": {
+   "households": 2540,
+   "households_no_car": 249,
+   "residents": 6042,
+   "residents_65_plus": 1759
+  },
+  "E05009811": {
+   "households": 2686,
+   "households_no_car": 362,
+   "residents": 6276,
+   "residents_65_plus": 1867
+  },
+  "E05009812": {
+   "households": 2357,
+   "households_no_car": 292,
+   "residents": 4844,
+   "residents_65_plus": 2262
+  },
+  "E05009813": {
+   "households": 2764,
+   "households_no_car": 936,
+   "residents": 6095,
+   "residents_65_plus": 1364
+  },
+  "E05009814": {
+   "households": 3366,
+   "households_no_car": 1157,
+   "residents": 7139,
+   "residents_65_plus": 1497
+  },
+  "E05009815": {
+   "households": 2424,
+   "households_no_car": 358,
+   "residents": 4892,
+   "residents_65_plus": 1952
+  },
+  "E05009816": {
+   "households": 2762,
+   "households_no_car": 626,
+   "residents": 6757,
+   "residents_65_plus": 1182
+  },
+  "E05009817": {
+   "households": 2972,
+   "households_no_car": 451,
+   "residents": 6431,
+   "residents_65_plus": 2443
+  },
+  "E05009818": {
+   "households": 2194,
+   "households_no_car": 548,
+   "residents": 5572,
+   "residents_65_plus": 1169
+  },
+  "E05009819": {
+   "households": 4446,
+   "households_no_car": 1283,
+   "residents": 9469,
+   "residents_65_plus": 2190
+  },
+  "E05009820": {
+   "households": 2700,
+   "households_no_car": 533,
+   "residents": 5387,
+   "residents_65_plus": 2325
+  },
+  "E05009821": {
+   "households": 3951,
+   "households_no_car": 660,
+   "residents": 8344,
+   "residents_65_plus": 3085
+  },
+  "E05009822": {
+   "households": 2724,
+   "households_no_car": 280,
+   "residents": 6921,
+   "residents_65_plus": 1629
+  },
+  "E05011201": {
+   "households": 2173,
+   "households_no_car": 260,
+   "residents": 5544,
+   "residents_65_plus": 1097
+  },
+  "E05011202": {
+   "households": 2197,
+   "households_no_car": 565,
+   "residents": 5493,
+   "residents_65_plus": 1073
+  },
+  "E05011203": {
+   "households": 2495,
+   "households_no_car": 763,
+   "residents": 5426,
+   "residents_65_plus": 1142
+  },
+  "E05011204": {
+   "households": 3580,
+   "households_no_car": 1678,
+   "residents": 6887,
+   "residents_65_plus": 1062
+  },
+  "E05011205": {
+   "households": 3986,
+   "households_no_car": 2024,
+   "residents": 6917,
+   "residents_65_plus": 1237
+  },
+  "E05011206": {
+   "households": 2167,
+   "households_no_car": 300,
+   "residents": 5103,
+   "residents_65_plus": 1248
+  },
+  "E05011207": {
+   "households": 3201,
+   "households_no_car": 1151,
+   "residents": 6742,
+   "residents_65_plus": 1077
+  },
+  "E05011208": {
+   "households": 2219,
+   "households_no_car": 550,
+   "residents": 5803,
+   "residents_65_plus": 826
+  },
+  "E05011209": {
+   "households": 2345,
+   "households_no_car": 496,
+   "residents": 5466,
+   "residents_65_plus": 1572
+  },
+  "E05011210": {
+   "households": 2429,
+   "households_no_car": 659,
+   "residents": 5266,
+   "residents_65_plus": 1288
+  },
+  "E05011211": {
+   "households": 2360,
+   "households_no_car": 534,
+   "residents": 5664,
+   "residents_65_plus": 1111
+  },
+  "E05011212": {
+   "households": 2113,
+   "households_no_car": 409,
+   "residents": 4781,
+   "residents_65_plus": 1643
+  },
+  "E05011213": {
+   "households": 2460,
+   "households_no_car": 614,
+   "residents": 5796,
+   "residents_65_plus": 1286
+  },
+  "E05011214": {
+   "households": 2220,
+   "households_no_car": 747,
+   "residents": 5289,
+   "residents_65_plus": 652
+  },
+  "E05011215": {
+   "households": 2001,
+   "households_no_car": 287,
+   "residents": 4940,
+   "residents_65_plus": 945
+  },
+  "E05011216": {
+   "households": 2488,
+   "households_no_car": 756,
+   "residents": 5894,
+   "residents_65_plus": 1152
+  },
+  "E05011574": {
+   "households": 6705,
+   "households_no_car": 2725,
+   "residents": 14426,
+   "residents_65_plus": 2021
+  },
+  "E05011575": {
+   "households": 4362,
+   "households_no_car": 1118,
+   "residents": 10772,
+   "residents_65_plus": 1909
+  },
+  "E05011576": {
+   "households": 4352,
+   "households_no_car": 887,
+   "residents": 10633,
+   "residents_65_plus": 2107
+  },
+  "E05011577": {
+   "households": 5721,
+   "households_no_car": 2111,
+   "residents": 10912,
+   "residents_65_plus": 4193
+  },
+  "E05011578": {
+   "households": 4495,
+   "households_no_car": 782,
+   "residents": 11166,
+   "residents_65_plus": 2306
+  },
+  "E05011579": {
+   "households": 4200,
+   "households_no_car": 750,
+   "residents": 9363,
+   "residents_65_plus": 3145
+  },
+  "E05011580": {
+   "households": 4787,
+   "households_no_car": 975,
+   "residents": 11585,
+   "residents_65_plus": 2512
+  },
+  "E05011581": {
+   "households": 5491,
+   "households_no_car": 873,
+   "residents": 11891,
+   "residents_65_plus": 3597
+  },
+  "E05011582": {
+   "households": 5496,
+   "households_no_car": 1876,
+   "residents": 10945,
+   "residents_65_plus": 3119
+  },
+  "E05011583": {
+   "households": 2082,
+   "households_no_car": 126,
+   "residents": 5201,
+   "residents_65_plus": 1135
+  },
+  "E05011584": {
+   "households": 1057,
+   "households_no_car": 128,
+   "residents": 2552,
+   "residents_65_plus": 1139
+  },
+  "E05011585": {
+   "households": 3170,
+   "households_no_car": 547,
+   "residents": 7398,
+   "residents_65_plus": 1804
+  },
+  "E05011586": {
+   "households": 838,
+   "households_no_car": 60,
+   "residents": 1899,
+   "residents_65_plus": 585
+  },
+  "E05011587": {
+   "households": 2381,
+   "households_no_car": 735,
+   "residents": 4844,
+   "residents_65_plus": 1108
+  },
+  "E05011588": {
+   "households": 1772,
+   "households_no_car": 537,
+   "residents": 3965,
+   "residents_65_plus": 804
+  },
+  "E05011589": {
+   "households": 3249,
+   "households_no_car": 678,
+   "residents": 7917,
+   "residents_65_plus": 1749
+  },
+  "E05011590": {
+   "households": 1989,
+   "households_no_car": 323,
+   "residents": 4870,
+   "residents_65_plus": 1034
+  },
+  "E05011591": {
+   "households": 3407,
+   "households_no_car": 964,
+   "residents": 7808,
+   "residents_65_plus": 1415
+  },
+  "E05011592": {
+   "households": 1042,
+   "households_no_car": 66,
+   "residents": 2443,
+   "residents_65_plus": 717
+  },
+  "E05011593": {
+   "households": 2784,
+   "households_no_car": 402,
+   "residents": 6511,
+   "residents_65_plus": 1887
+  },
+  "E05011594": {
+   "households": 2345,
+   "households_no_car": 447,
+   "residents": 5375,
+   "residents_65_plus": 1330
+  },
+  "E05011595": {
+   "households": 2131,
+   "households_no_car": 359,
+   "residents": 5190,
+   "residents_65_plus": 1084
+  },
+  "E05011596": {
+   "households": 2306,
+   "households_no_car": 573,
+   "residents": 4874,
+   "residents_65_plus": 1372
+  },
+  "E05011597": {
+   "households": 874,
+   "households_no_car": 69,
+   "residents": 2236,
+   "residents_65_plus": 524
+  },
+  "E05011598": {
+   "households": 2607,
+   "households_no_car": 771,
+   "residents": 5017,
+   "residents_65_plus": 1591
+  },
+  "E05011599": {
+   "households": 2133,
+   "households_no_car": 323,
+   "residents": 4784,
+   "residents_65_plus": 1780
+  },
+  "E05011600": {
+   "households": 2206,
+   "households_no_car": 312,
+   "residents": 5189,
+   "residents_65_plus": 1509
+  },
+  "E05011601": {
+   "households": 2076,
+   "households_no_car": 450,
+   "residents": 4383,
+   "residents_65_plus": 1622
+  },
+  "E05011602": {
+   "households": 2084,
+   "households_no_car": 283,
+   "residents": 4476,
+   "residents_65_plus": 1815
+  },
+  "E05011603": {
+   "households": 1171,
+   "households_no_car": 59,
+   "residents": 2955,
+   "residents_65_plus": 458
+  },
+  "E05011604": {
+   "households": 2935,
+   "households_no_car": 1043,
+   "residents": 5608,
+   "residents_65_plus": 1469
+  },
+  "E05011605": {
+   "households": 2122,
+   "households_no_car": 354,
+   "residents": 4178,
+   "residents_65_plus": 2182
+  },
+  "E05011606": {
+   "households": 2301,
+   "households_no_car": 359,
+   "residents": 4732,
+   "residents_65_plus": 2087
+  },
+  "E05011607": {
+   "households": 1890,
+   "households_no_car": 345,
+   "residents": 4189,
+   "residents_65_plus": 1265
+  },
+  "E05011608": {
+   "households": 2245,
+   "households_no_car": 358,
+   "residents": 5122,
+   "residents_65_plus": 1540
+  },
+  "E05011609": {
+   "households": 2643,
+   "households_no_car": 797,
+   "residents": 4897,
+   "residents_65_plus": 2049
+  },
+  "E05011610": {
+   "households": 2543,
+   "households_no_car": 609,
+   "residents": 6111,
+   "residents_65_plus": 1273
+  },
+  "E05011611": {
+   "households": 2291,
+   "households_no_car": 255,
+   "residents": 4968,
+   "residents_65_plus": 2196
+  },
+  "E05011612": {
+   "households": 2098,
+   "households_no_car": 320,
+   "residents": 4770,
+   "residents_65_plus": 1388
+  },
+  "E05011613": {
+   "households": 958,
+   "households_no_car": 72,
+   "residents": 2194,
+   "residents_65_plus": 810
+  },
+  "E05011614": {
+   "households": 1858,
+   "households_no_car": 116,
+   "residents": 4557,
+   "residents_65_plus": 1295
+  },
+  "E05011615": {
+   "households": 990,
+   "households_no_car": 57,
+   "residents": 2495,
+   "residents_65_plus": 709
+  },
+  "E05011616": {
+   "households": 2186,
+   "households_no_car": 292,
+   "residents": 4760,
+   "residents_65_plus": 1585
+  },
+  "E05011617": {
+   "households": 2239,
+   "households_no_car": 164,
+   "residents": 5313,
+   "residents_65_plus": 1352
+  },
+  "E05011618": {
+   "households": 1973,
+   "households_no_car": 278,
+   "residents": 4605,
+   "residents_65_plus": 1295
+  },
+  "E05011619": {
+   "households": 2230,
+   "households_no_car": 183,
+   "residents": 5011,
+   "residents_65_plus": 1662
+  },
+  "E05011620": {
+   "households": 1049,
+   "households_no_car": 107,
+   "residents": 2721,
+   "residents_65_plus": 682
+  },
+  "E05011621": {
+   "households": 2386,
+   "households_no_car": 506,
+   "residents": 4947,
+   "residents_65_plus": 1517
+  },
+  "E05011622": {
+   "households": 2256,
+   "households_no_car": 198,
+   "residents": 5314,
+   "residents_65_plus": 1651
+  },
+  "E05011623": {
+   "households": 1033,
+   "households_no_car": 131,
+   "residents": 2487,
+   "residents_65_plus": 575
+  },
+  "E05011624": {
+   "households": 1886,
+   "households_no_car": 202,
+   "residents": 4114,
+   "residents_65_plus": 1632
+  },
+  "E05011625": {
+   "households": 1263,
+   "households_no_car": 115,
+   "residents": 2970,
+   "residents_65_plus": 1047
+  },
+  "E05011626": {
+   "households": 1569,
+   "households_no_car": 108,
+   "residents": 3885,
+   "residents_65_plus": 1126
+  },
+  "E05011627": {
+   "households": 1374,
+   "households_no_car": 58,
+   "residents": 3326,
+   "residents_65_plus": 936
+  },
+  "E05011628": {
+   "households": 1888,
+   "households_no_car": 310,
+   "residents": 4141,
+   "residents_65_plus": 1235
+  },
+  "E05011629": {
+   "households": 1755,
+   "households_no_car": 180,
+   "residents": 4318,
+   "residents_65_plus": 808
+  },
+  "E05011630": {
+   "households": 1341,
+   "households_no_car": 145,
+   "residents": 3283,
+   "residents_65_plus": 898
+  },
+  "E05011631": {
+   "households": 1401,
+   "households_no_car": 98,
+   "residents": 3804,
+   "residents_65_plus": 731
+  },
+  "E05011632": {
+   "households": 1281,
+   "households_no_car": 105,
+   "residents": 3239,
+   "residents_65_plus": 789
+  },
+  "E05011633": {
+   "households": 1269,
+   "households_no_car": 105,
+   "residents": 2930,
+   "residents_65_plus": 1132
+  },
+  "E05011634": {
+   "households": 1582,
+   "households_no_car": 76,
+   "residents": 3890,
+   "residents_65_plus": 973
+  },
+  "E05011635": {
+   "households": 1743,
+   "households_no_car": 177,
+   "residents": 4141,
+   "residents_65_plus": 1029
+  },
+  "E05011636": {
+   "households": 1330,
+   "households_no_car": 96,
+   "residents": 3242,
+   "residents_65_plus": 926
+  },
+  "E05011637": {
+   "households": 2948,
+   "households_no_car": 229,
+   "residents": 6942,
+   "residents_65_plus": 1777
+  },
+  "E05011638": {
+   "households": 1373,
+   "households_no_car": 89,
+   "residents": 3255,
+   "residents_65_plus": 896
+  },
+  "E05011639": {
+   "households": 1622,
+   "households_no_car": 336,
+   "residents": 3539,
+   "residents_65_plus": 1055
+  },
+  "E05011640": {
+   "households": 2026,
+   "households_no_car": 435,
+   "residents": 4784,
+   "residents_65_plus": 932
+  },
+  "E05011641": {
+   "households": 1184,
+   "households_no_car": 80,
+   "residents": 2912,
+   "residents_65_plus": 665
+  },
+  "E05011642": {
+   "households": 1587,
+   "households_no_car": 167,
+   "residents": 3737,
+   "residents_65_plus": 860
+  },
+  "E05011643": {
+   "households": 1441,
+   "households_no_car": 190,
+   "residents": 3339,
+   "residents_65_plus": 1015
+  },
+  "E05011644": {
+   "households": 1854,
+   "households_no_car": 346,
+   "residents": 4231,
+   "residents_65_plus": 1128
+  },
+  "E05011645": {
+   "households": 1336,
+   "households_no_car": 73,
+   "residents": 3275,
+   "residents_65_plus": 849
+  },
+  "E05011646": {
+   "households": 1858,
+   "households_no_car": 263,
+   "residents": 3923,
+   "residents_65_plus": 1077
+  },
+  "E05011647": {
+   "households": 1738,
+   "households_no_car": 123,
+   "residents": 4171,
+   "residents_65_plus": 954
+  },
+  "E05011648": {
+   "households": 1956,
+   "households_no_car": 116,
+   "residents": 5000,
+   "residents_65_plus": 915
+  },
+  "E05011649": {
+   "households": 3039,
+   "households_no_car": 254,
+   "residents": 6920,
+   "residents_65_plus": 2110
+  },
+  "E05011650": {
+   "households": 2894,
+   "households_no_car": 167,
+   "residents": 6904,
+   "residents_65_plus": 1949
+  },
+  "E05011651": {
+   "households": 1503,
+   "households_no_car": 198,
+   "residents": 3311,
+   "residents_65_plus": 1112
+  },
+  "E05011652": {
+   "households": 1519,
+   "households_no_car": 94,
+   "residents": 3642,
+   "residents_65_plus": 1144
+  },
+  "E05011653": {
+   "households": 1543,
+   "households_no_car": 116,
+   "residents": 3652,
+   "residents_65_plus": 1035
+  },
+  "E05011654": {
+   "households": 1449,
+   "households_no_car": 199,
+   "residents": 2891,
+   "residents_65_plus": 1146
+  },
+  "E05011655": {
+   "households": 2024,
+   "households_no_car": 198,
+   "residents": 5093,
+   "residents_65_plus": 888
+  },
+  "E05011656": {
+   "households": 1806,
+   "households_no_car": 375,
+   "residents": 3867,
+   "residents_65_plus": 1123
+  },
+  "E05011657": {
+   "households": 1608,
+   "households_no_car": 283,
+   "residents": 3446,
+   "residents_65_plus": 1157
+  },
+  "E05011658": {
+   "households": 1416,
+   "households_no_car": 108,
+   "residents": 2990,
+   "residents_65_plus": 1288
+  },
+  "E05011659": {
+   "households": 1442,
+   "households_no_car": 82,
+   "residents": 3683,
+   "residents_65_plus": 656
+  },
+  "E05011660": {
+   "households": 1396,
+   "households_no_car": 175,
+   "residents": 3224,
+   "residents_65_plus": 679
+  },
+  "E05011661": {
+   "households": 2565,
+   "households_no_car": 368,
+   "residents": 5728,
+   "residents_65_plus": 1376
+  },
+  "E05011662": {
+   "households": 1343,
+   "households_no_car": 234,
+   "residents": 3130,
+   "residents_65_plus": 629
+  },
+  "E05011663": {
+   "households": 1232,
+   "households_no_car": 69,
+   "residents": 3149,
+   "residents_65_plus": 549
+  },
+  "E05011664": {
+   "households": 1514,
+   "households_no_car": 205,
+   "residents": 3265,
+   "residents_65_plus": 1197
+  },
+  "E05011665": {
+   "households": 1199,
+   "households_no_car": 54,
+   "residents": 2956,
+   "residents_65_plus": 665
+  },
+  "E05011666": {
+   "households": 1529,
+   "households_no_car": 652,
+   "residents": 2941,
+   "residents_65_plus": 857
+  },
+  "E05011667": {
+   "households": 2979,
+   "households_no_car": 885,
+   "residents": 6567,
+   "residents_65_plus": 1161
+  },
+  "E05011668": {
+   "households": 2829,
+   "households_no_car": 469,
+   "residents": 6646,
+   "residents_65_plus": 1806
+  },
+  "E05011669": {
+   "households": 3076,
+   "households_no_car": 711,
+   "residents": 6866,
+   "residents_65_plus": 1288
+  },
+  "E05011670": {
+   "households": 2846,
+   "households_no_car": 597,
+   "residents": 6381,
+   "residents_65_plus": 1830
+  },
+  "E05011671": {
+   "households": 1340,
+   "households_no_car": 101,
+   "residents": 2942,
+   "residents_65_plus": 888
+  },
+  "E05011672": {
+   "households": 2682,
+   "households_no_car": 196,
+   "residents": 6788,
+   "residents_65_plus": 1610
+  },
+  "E05011673": {
+   "households": 1384,
+   "households_no_car": 77,
+   "residents": 3347,
+   "residents_65_plus": 1017
+  },
+  "E05011674": {
+   "households": 1542,
+   "households_no_car": 136,
+   "residents": 3470,
+   "residents_65_plus": 883
+  },
+  "E05011675": {
+   "households": 4579,
+   "households_no_car": 400,
+   "residents": 10933,
+   "residents_65_plus": 2971
+  },
+  "E05011676": {
+   "households": 1521,
+   "households_no_car": 125,
+   "residents": 3627,
+   "residents_65_plus": 991
+  },
+  "E05011677": {
+   "households": 1430,
+   "households_no_car": 129,
+   "residents": 3250,
+   "residents_65_plus": 939
+  },
+  "E05011678": {
+   "households": 2952,
+   "households_no_car": 158,
+   "residents": 7168,
+   "residents_65_plus": 1821
+  },
+  "E05011679": {
+   "households": 3478,
+   "households_no_car": 445,
+   "residents": 7319,
+   "residents_65_plus": 2191
+  },
+  "E05011680": {
+   "households": 3350,
+   "households_no_car": 343,
+   "residents": 8143,
+   "residents_65_plus": 1551
+  },
+  "E05011681": {
+   "households": 1616,
+   "households_no_car": 189,
+   "residents": 3541,
+   "residents_65_plus": 1109
+  },
+  "E05011682": {
+   "households": 2910,
+   "households_no_car": 469,
+   "residents": 6325,
+   "residents_65_plus": 2382
+  },
+  "E05011683": {
+   "households": 2680,
+   "households_no_car": 422,
+   "residents": 5896,
+   "residents_65_plus": 2039
+  },
+  "E05011684": {
+   "households": 3153,
+   "households_no_car": 412,
+   "residents": 8108,
+   "residents_65_plus": 1932
+  },
+  "E05011685": {
+   "households": 4702,
+   "households_no_car": 578,
+   "residents": 10327,
+   "residents_65_plus": 3466
+  },
+  "E05011686": {
+   "households": 1531,
+   "households_no_car": 131,
+   "residents": 3458,
+   "residents_65_plus": 909
+  },
+  "E05011812": {
+   "households": 4410,
+   "households_no_car": 452,
+   "residents": 10627,
+   "residents_65_plus": 1946
+  },
+  "E05011813": {
+   "households": 2273,
+   "households_no_car": 188,
+   "residents": 5351,
+   "residents_65_plus": 1524
+  },
+  "E05011814": {
+   "households": 2503,
+   "households_no_car": 225,
+   "residents": 6350,
+   "residents_65_plus": 712
+  },
+  "E05011815": {
+   "households": 2434,
+   "households_no_car": 141,
+   "residents": 5999,
+   "residents_65_plus": 922
+  },
+  "E05011816": {
+   "households": 2255,
+   "households_no_car": 111,
+   "residents": 5446,
+   "residents_65_plus": 1343
+  },
+  "E05011817": {
+   "households": 4864,
+   "households_no_car": 1043,
+   "residents": 10386,
+   "residents_65_plus": 2084
+  },
+  "E05011818": {
+   "households": 3673,
+   "households_no_car": 597,
+   "residents": 8928,
+   "residents_65_plus": 1735
+  },
+  "E05011819": {
+   "households": 2666,
+   "households_no_car": 294,
+   "residents": 5964,
+   "residents_65_plus": 1718
+  },
+  "E05011820": {
+   "households": 2385,
+   "households_no_car": 198,
+   "residents": 5921,
+   "residents_65_plus": 1033
+  },
+  "E05011821": {
+   "households": 2697,
+   "households_no_car": 355,
+   "residents": 6303,
+   "residents_65_plus": 1370
+  },
+  "E05011822": {
+   "households": 2291,
+   "households_no_car": 173,
+   "residents": 5756,
+   "residents_65_plus": 1356
+  },
+  "E05011823": {
+   "households": 1234,
+   "households_no_car": 62,
+   "residents": 3070,
+   "residents_65_plus": 805
+  },
+  "E05011824": {
+   "households": 3308,
+   "households_no_car": 319,
+   "residents": 7385,
+   "residents_65_plus": 2009
+  },
+  "E05011825": {
+   "households": 2673,
+   "households_no_car": 363,
+   "residents": 6199,
+   "residents_65_plus": 1547
+  },
+  "E05011826": {
+   "households": 3109,
+   "households_no_car": 599,
+   "residents": 6544,
+   "residents_65_plus": 1192
+  },
+  "E05011827": {
+   "households": 1164,
+   "households_no_car": 67,
+   "residents": 2964,
+   "residents_65_plus": 737
+  },
+  "E05011828": {
+   "households": 2287,
+   "households_no_car": 139,
+   "residents": 6547,
+   "residents_65_plus": 906
+  },
+  "E05011829": {
+   "households": 2754,
+   "households_no_car": 220,
+   "residents": 6635,
+   "residents_65_plus": 1260
+  },
+  "E05011830": {
+   "households": 2771,
+   "households_no_car": 317,
+   "residents": 6106,
+   "residents_65_plus": 1941
+  },
+  "E05011831": {
+   "households": 4236,
+   "households_no_car": 494,
+   "residents": 9377,
+   "residents_65_plus": 3085
+  },
+  "E05011832": {
+   "households": 2723,
+   "households_no_car": 487,
+   "residents": 6182,
+   "residents_65_plus": 1527
+  },
+  "E05011833": {
+   "households": 3668,
+   "households_no_car": 171,
+   "residents": 8714,
+   "residents_65_plus": 2679
+  },
+  "E05012914": {
+   "households": 3944,
+   "households_no_car": 800,
+   "residents": 11255,
+   "residents_65_plus": 967
+  },
+  "E05012915": {
+   "households": 4117,
+   "households_no_car": 1000,
+   "residents": 10451,
+   "residents_65_plus": 1076
+  },
+  "E05012916": {
+   "households": 2367,
+   "households_no_car": 456,
+   "residents": 6001,
+   "residents_65_plus": 1362
+  },
+  "E05012917": {
+   "households": 2489,
+   "households_no_car": 451,
+   "residents": 6549,
+   "residents_65_plus": 1153
+  },
+  "E05012918": {
+   "households": 4039,
+   "households_no_car": 734,
+   "residents": 10581,
+   "residents_65_plus": 1616
+  },
+  "E05012919": {
+   "households": 3152,
+   "households_no_car": 743,
+   "residents": 9105,
+   "residents_65_plus": 1058
+  },
+  "E05012920": {
+   "households": 3661,
+   "households_no_car": 329,
+   "residents": 9348,
+   "residents_65_plus": 890
+  },
+  "E05012921": {
+   "households": 4654,
+   "households_no_car": 1386,
+   "residents": 11562,
+   "residents_65_plus": 1460
+  },
+  "E05012922": {
+   "households": 3630,
+   "households_no_car": 456,
+   "residents": 9482,
+   "residents_65_plus": 1229
+  },
+  "E05012923": {
+   "households": 3328,
+   "households_no_car": 428,
+   "residents": 8385,
+   "residents_65_plus": 1397
+  },
+  "E05012924": {
+   "households": 3775,
+   "households_no_car": 1008,
+   "residents": 9617,
+   "residents_65_plus": 1429
+  },
+  "E05012925": {
+   "households": 3900,
+   "households_no_car": 1060,
+   "residents": 9653,
+   "residents_65_plus": 1146
+  },
+  "E05012926": {
+   "households": 2444,
+   "households_no_car": 529,
+   "residents": 6520,
+   "residents_65_plus": 969
+  },
+  "E05014708": {
+   "households": 2484,
+   "households_no_car": 213,
+   "residents": 6206,
+   "residents_65_plus": 1433
+  },
+  "E05014709": {
+   "households": 1044,
+   "households_no_car": 76,
+   "residents": 2674,
+   "residents_65_plus": 681
+  },
+  "E05014710": {
+   "households": 2164,
+   "households_no_car": 154,
+   "residents": 5415,
+   "residents_65_plus": 742
+  },
+  "E05014711": {
+   "households": 2247,
+   "households_no_car": 302,
+   "residents": 5448,
+   "residents_65_plus": 1429
+  },
+  "E05014712": {
+   "households": 2019,
+   "households_no_car": 349,
+   "residents": 4717,
+   "residents_65_plus": 1150
+  },
+  "E05014713": {
+   "households": 2782,
+   "households_no_car": 594,
+   "residents": 6283,
+   "residents_65_plus": 1302
+  },
+  "E05014714": {
+   "households": 2611,
+   "households_no_car": 310,
+   "residents": 6439,
+   "residents_65_plus": 1029
+  },
+  "E05014715": {
+   "households": 1640,
+   "households_no_car": 270,
+   "residents": 4183,
+   "residents_65_plus": 703
+  },
+  "E05014716": {
+   "households": 1985,
+   "households_no_car": 147,
+   "residents": 5007,
+   "residents_65_plus": 1131
+  },
+  "E05014717": {
+   "households": 2336,
+   "households_no_car": 154,
+   "residents": 5904,
+   "residents_65_plus": 1376
+  },
+  "E05014718": {
+   "households": 2713,
+   "households_no_car": 186,
+   "residents": 6782,
+   "residents_65_plus": 1492
+  },
+  "E05014719": {
+   "households": 1236,
+   "households_no_car": 57,
+   "residents": 3193,
+   "residents_65_plus": 654
+  },
+  "E05014720": {
+   "households": 2838,
+   "households_no_car": 288,
+   "residents": 6908,
+   "residents_65_plus": 1207
+  },
+  "E05014721": {
+   "households": 1546,
+   "households_no_car": 165,
+   "residents": 3803,
+   "residents_65_plus": 805
+  },
+  "E05014722": {
+   "households": 1580,
+   "households_no_car": 218,
+   "residents": 3703,
+   "residents_65_plus": 1056
+  },
+  "E05014723": {
+   "households": 2495,
+   "households_no_car": 282,
+   "residents": 6033,
+   "residents_65_plus": 1441
+  },
+  "E05014724": {
+   "households": 3054,
+   "households_no_car": 654,
+   "residents": 6439,
+   "residents_65_plus": 1125
+  },
+  "E05014725": {
+   "households": 1292,
+   "households_no_car": 98,
+   "residents": 3075,
+   "residents_65_plus": 386
+  },
+  "E05014726": {
+   "households": 3583,
+   "households_no_car": 491,
+   "residents": 8504,
+   "residents_65_plus": 2058
+  },
+  "E05014727": {
+   "households": 2978,
+   "households_no_car": 466,
+   "residents": 6908,
+   "residents_65_plus": 1034
+  },
+  "E05014728": {
+   "households": 3314,
+   "households_no_car": 739,
+   "residents": 7642,
+   "residents_65_plus": 1375
+  },
+  "E05014729": {
+   "households": 2672,
+   "households_no_car": 295,
+   "residents": 6346,
+   "residents_65_plus": 1151
+  },
+  "E05014730": {
+   "households": 2928,
+   "households_no_car": 371,
+   "residents": 6925,
+   "residents_65_plus": 1265
+  },
+  "E05014731": {
+   "households": 1658,
+   "households_no_car": 240,
+   "residents": 3895,
+   "residents_65_plus": 677
+  },
+  "E05014732": {
+   "households": 2630,
+   "households_no_car": 241,
+   "residents": 6690,
+   "residents_65_plus": 1415
+  },
+  "E05014733": {
+   "households": 2856,
+   "households_no_car": 323,
+   "residents": 6795,
+   "residents_65_plus": 1925
+  },
+  "E05014734": {
+   "households": 2632,
+   "households_no_car": 155,
+   "residents": 6601,
+   "residents_65_plus": 1450
+  },
+  "E05015398": {
+   "households": 5809,
+   "households_no_car": 3133,
+   "residents": 10088,
+   "residents_65_plus": 954
+  },
+  "E05015399": {
+   "households": 5976,
+   "households_no_car": 2883,
+   "residents": 10715,
+   "residents_65_plus": 1343
+  },
+  "E05015400": {
+   "households": 2082,
+   "households_no_car": 659,
+   "residents": 10103,
+   "residents_65_plus": 750
+  },
+  "E05015401": {
+   "households": 7090,
+   "households_no_car": 2955,
+   "residents": 14291,
+   "residents_65_plus": 2165
+  },
+  "E05015402": {
+   "households": 5993,
+   "households_no_car": 1456,
+   "residents": 15210,
+   "residents_65_plus": 2642
+  },
+  "E05015403": {
+   "households": 6569,
+   "households_no_car": 2788,
+   "residents": 16009,
+   "residents_65_plus": 1174
+  },
+  "E05015404": {
+   "households": 5976,
+   "households_no_car": 1621,
+   "residents": 15435,
+   "residents_65_plus": 1948
+  },
+  "E05015405": {
+   "households": 6514,
+   "households_no_car": 3674,
+   "residents": 11534,
+   "residents_65_plus": 1597
+  },
+  "E05015406": {
+   "households": 5492,
+   "households_no_car": 2134,
+   "residents": 15009,
+   "residents_65_plus": 1476
+  },
+  "E05015407": {
+   "households": 4127,
+   "households_no_car": 791,
+   "residents": 10121,
+   "residents_65_plus": 1637
+  },
+  "E05015408": {
+   "households": 6241,
+   "households_no_car": 1182,
+   "residents": 15391,
+   "residents_65_plus": 3059
+  },
+  "E05015409": {
+   "households": 7057,
+   "households_no_car": 2493,
+   "residents": 15577,
+   "residents_65_plus": 1833
+  },
+  "E05015410": {
+   "households": 4724,
+   "households_no_car": 2403,
+   "residents": 10318,
+   "residents_65_plus": 1349
+  },
+  "E05015411": {
+   "households": 5541,
+   "households_no_car": 3610,
+   "residents": 9933,
+   "residents_65_plus": 976
+  },
+  "E05015412": {
+   "households": 4642,
+   "households_no_car": 890,
+   "residents": 10161,
+   "residents_65_plus": 2938
+  },
+  "E05015413": {
+   "households": 3811,
+   "households_no_car": 1707,
+   "residents": 8770,
+   "residents_65_plus": 678
+  },
+  "E05015414": {
+   "households": 4063,
+   "households_no_car": 1087,
+   "residents": 9902,
+   "residents_65_plus": 1513
+  },
+  "E05015415": {
+   "households": 5571,
+   "households_no_car": 3622,
+   "residents": 10593,
+   "residents_65_plus": 835
+  },
+  "E05015416": {
+   "households": 4472,
+   "households_no_car": 1500,
+   "residents": 9916,
+   "residents_65_plus": 1440
+  },
+  "E05015417": {
+   "households": 6109,
+   "households_no_car": 680,
+   "residents": 15875,
+   "residents_65_plus": 3098
+  },
+  "E05015418": {
+   "households": 5287,
+   "households_no_car": 2244,
+   "residents": 12206,
+   "residents_65_plus": 1808
+  },
+  "E05015419": {
+   "households": 4327,
+   "households_no_car": 1176,
+   "residents": 10199,
+   "residents_65_plus": 1696
+  },
+  "E05015420": {
+   "households": 3914,
+   "households_no_car": 778,
+   "residents": 9765,
+   "residents_65_plus": 2112
+  }
+ }
+}
