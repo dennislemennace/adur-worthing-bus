@@ -38,8 +38,17 @@ AREAS = ROOT / "data" / "comparison_areas.json"
 # two sides are like for like: same kind of place, same distance from the sea,
 # same latitude range. Widening it would fold in Brighton's dense centre and
 # Worthing's suburbs and prove nothing except that cities differ from suburbs.
-LINE_LON   = -0.216          # the boundary through Portslade
+LINE_LON   = -0.216          # the middle of the band, through Portslade
 BAND_LON   = 0.057           # ~4 km at this latitude
+
+# Which side of the boundary a stop is on is decided by the council that owns
+# it, from the first four characters of its NaPTAN ATCO code, never by which
+# side of LINE_LON it sits. The boundary is not a meridian: it bends west round
+# Portslade Village and Mile Oak, and until 16 December 2026 a longitude split
+# put those 43 Brighton & Hove stops on the West Sussex side, which credited
+# West Sussex with Brighton & Hove's buses (64.9 against 99.9 per stop, 65%,
+# where the same build split by council gives 45.6 against 103.1, 44%).
+COUNCIL_SIDE = {"4400": "west", "1490": "east"}
 LAT_MIN    = 50.818
 LAT_MAX    = 50.855
 NIGHT_FROM = 23 * 3600       # "late" for the late-service comparison
@@ -186,12 +195,12 @@ def bucket_stops(con: sqlite3.Connection, areas: dict) -> tuple:
     members = {}
     counts = {"band": Counter(), "places": Counter()}
 
-    for sid, lat, lon in con.execute("SELECT sid, lat, lon FROM stops"):
+    for sid, stop_id, lat, lon in con.execute("SELECT sid, stop_id, lat, lon FROM stops"):
         if lat is None or lon is None:
             continue
         found = []
-        if LAT_MIN <= lat <= LAT_MAX and abs(lon - LINE_LON) <= BAND_LON:
-            side = "west" if lon < LINE_LON else "east"
+        side = COUNCIL_SIDE.get((stop_id or "")[:4])
+        if side and LAT_MIN <= lat <= LAT_MAX and abs(lon - LINE_LON) <= BAND_LON:
             found.append(("band", side))
             counts["band"][side] += 1
         for area in areas["areas"]:
@@ -520,8 +529,8 @@ def main() -> None:
         "method": {
             "summary": (
                 "Stops in a 4 km band either side of the council boundary, along "
-                "the same coastal strip, bucketed east or west of the line and "
-                "compared per stop."),
+                "the same coastal strip, each counted on the side of the council "
+                "that owns it and compared per stop."),
             "week": (
                 "The coming week, unless its Monday runs fewer routes in the band "
                 "than the busiest of the three Mondays after it, as in half term, "
@@ -531,6 +540,7 @@ def main() -> None:
             "passed_over": [m.isoformat() for m in PASSED_OVER],
             "band": {
                 "line_lon": LINE_LON,
+                "council_by_atco_prefix": {"4400": "West Sussex", "1490": "Brighton & Hove"},
                 "half_width_lon_deg": BAND_LON,
                 "approx_half_width_km": 4,
                 "lat_min": LAT_MIN,
@@ -539,7 +549,12 @@ def main() -> None:
             "steps": [
                 "Select stops with latitude between the band's lat_min and lat_max "
                 "and longitude within half_width_lon_deg of line_lon.",
-                "Bucket each stop west or east of line_lon.",
+                "Bucket each stop by the council that owns it, read from the "
+                "first four characters of its NaPTAN ATCO code: 4400 West Sussex "
+                "(west), 1490 Brighton & Hove (east). A stop with any other code "
+                "is left out. line_lon only centres the band: the boundary bends "
+                "west round Portslade Village and Mile Oak, so a stop's longitude "
+                "does not say which council it is in.",
                 "Join stop_times to trips to calendar; keep a trip only if its "
                 "service runs on the dated day being measured: its "
                 "calendar window must cover that date, and calendar_dates "
@@ -601,6 +616,24 @@ def main() -> None:
                     "Figures published before that date under-counted the Brighton "
                     "side, so the gap they showed was smaller than the real one."),
                 "applies_to": ["band", "places", "night"],
+            },
+            {
+                "text": (
+                    "Until 16 December 2026 the band put each stop on the side of a "
+                    "longitude line through Portslade, not in its own council. The "
+                    "boundary bends west round Portslade Village, Portslade and "
+                    "Mile Oak, so 43 Brighton & Hove stops were counted as West "
+                    "Sussex. On the timetable of 6 December that gave 64.9 weekday "
+                    "departures per stop west against 99.9 east (65%); split by "
+                    "council, the same timetable gives 45.6 against 103.1 (44%)."),
+                "direction": "understates",
+                "effect": (
+                    "Band figures published before that date gave West Sussex "
+                    "credit for Brighton & Hove's buses, so the gap they showed "
+                    "was smaller than the real one. The Lancing, Portslade and "
+                    "night figures select stops by ONS boundary and were not "
+                    "affected."),
+                "applies_to": ["band"],
             },
             {
                 "text": (

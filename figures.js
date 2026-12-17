@@ -47,7 +47,7 @@ function boundaryFigures(e) {
   const source = { sourceUrl: "data/boundary_evidence.json", sourceLabel: "The generated evidence file" };
   const caveat = "Counts scheduled buses, not buses that ran; being near a council boundary is not on its own proof the boundary caused the gap. Rebuilt every week.";
   const out = [{
-    id: "band", claim: "West of the Brighton & Hove boundary, each stop gets about two thirds of the buses.",
+    id: "band", claim: "West of the Brighton & Hove boundary, each stop gets fewer than half the buses.",
     value: `<strong>${day.west.departures_per_stop}</strong> weekday departures per stop west of the line, against
       <strong>${day.east.departures_per_stop}</strong> east: <strong>${fPct(day.west.departures_per_stop, day.east.departures_per_stop)}%</strong>
       (${fNum(day.west.stops)} and ${fNum(day.east.stops)} stops). Saturday routes: ${sat.west.routes} against ${sat.east.routes}.`,

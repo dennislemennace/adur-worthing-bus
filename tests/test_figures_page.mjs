@@ -25,7 +25,7 @@ test("the hand-written claims still fit the generated evidence", () => {
   const [band, places, night] = fn("boundaryFigures")(EVIDENCE);
   const m = EVIDENCE.days.monday, p = EVIDENCE.places.days.monday;
   const bandShare = m.west.departures_per_stop / m.east.departures_per_stop;
-  assert.ok(bandShare > 0.6 && bandShare < 0.72, `"about two thirds" no longer fits ${bandShare.toFixed(2)}`);
+  assert.ok(bandShare > 0.35 && bandShare < 0.5, `"fewer than half" no longer fits ${bandShare.toFixed(2)}`);
   const placeShare = p.west.departures_per_stop / p.east.departures_per_stop;
   assert.ok(placeShare > 0.2 && placeShare < 0.31, `"a quarter" no longer fits ${placeShare.toFixed(2)}`);
   const n = EVIDENCE.night.nights.weeknight.by_area;

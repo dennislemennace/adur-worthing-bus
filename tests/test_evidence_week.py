@@ -63,9 +63,9 @@ def _timetable(half_term):
     """)
     # One stop either side of the line, inside the band, and one in each place.
     con.executemany("INSERT INTO stops VALUES (?,?,?,?,?)",
-                    [(1, "W", "West", 50.83, -0.24), (2, "E", "East", 50.83, -0.19),
-                     (3, "L", "Lancing", *_inside("lancing")),
-                     (4, "P", "South Portslade", *_inside("south-portslade"))])
+                    [(1, "4400AD0001", "West", 50.83, -0.24), (2, "149000000002", "East", 50.83, -0.19),
+                     (3, "4400AD0003", "Lancing", *_inside("lancing")),
+                     (4, "149000000004", "South Portslade", *_inside("south-portslade"))])
     con.executemany("INSERT INTO routes VALUES (?,?,?,?,?)",
                     [(1, "R700", "700", "", "SCSO"), (2, "R602", "602", "", "SCSO")])
     # The 700 runs every day; the 602 is a school bus, off in half term.
