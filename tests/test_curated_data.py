@@ -1307,16 +1307,18 @@ def test_the_comparison_file_says_what_each_figure_divides_and_when():
     each carries its unit, what it counts and divides by, its method, and the
     week, and the file says which way each known bias runs
     (.claude/skills/evidence-provenance). Built by scripts/build_comparisons.py
-    in the same run as the ward figures, so the two describe the same week."""
+    from the Sussex ward figures in the same run as Route view's ward cards, so
+    all three describe the same week."""
     import json
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
     doc = json.loads((root / "data/comparisons.json").read_text())
     loc = json.loads((root / "data/localities.json").read_text())
+    sussex = json.loads((root / "data/regional/ward_buses_sussex.json").read_text())
     for key in ("generated_on", "as_of", "data_version", "caveats", "measures", "areas"):
         assert doc.get(key), f"comparisons.json lacks {key}"
-    assert doc["as_of"] == loc["measured_week"]["monday"], \
-        "comparisons.json describes a different week from data/localities.json"
+    assert doc["as_of"] == sussex["measured_week"]["monday"] == loc["measured_week"]["monday"], \
+        "comparisons.json, the Sussex ward figures and the ward cards describe different weeks"
     assert all(c.get("text") and c.get("direction") for c in doc["caveats"]), \
         "a caveat that does not say which way its bias runs"
     by_level = {}
@@ -1328,14 +1330,14 @@ def test_the_comparison_file_says_what_each_figure_divides_and_when():
             assert m.get("numerator"), f"{m['id']} does not say what it counts"
         for level in m["levels"]:
             by_level.setdefault(level, set()).add(m["id"])
-    codes = {w["code"] for w in loc["wards"]}
+    codes = set(sussex["wards"])
     for a in doc["areas"]:
         assert a["level"] in ("ward", "district", "council", "comparator"), a["id"]
         assert set(a["values"]) == by_level[a["level"]], f"{a['id']} has values for a different set of measures"
         if a["level"] in ("ward", "district"):
             assert a["wards"] >= 1, a["id"]
         if a["level"] == "ward":
-            assert a["id"] in codes, f"{a['id']} is not a ward in data/localities.json"
+            assert a["id"] in codes, f"{a['id']} is not a ward in data/regional/ward_buses_sussex.json"
 
 
 
@@ -1776,3 +1778,29 @@ def test_an_end_measured_from_the_buses_carries_its_evidence():
         assert all(re.fullmatch(r"[0-9a-f]{64}", i["sha256"]) for i in manifest["inputs"])
         assert sorted({i["data_version"] for i in manifest["inputs"]}) == sorted(ev["data_version"]), \
             f"{e['id']}: the builds named differ from the inputs'"
+
+
+def test_the_sussex_ward_figures_say_how_and_for_which_week():
+    """data/regional/ward_buses_sussex.json (scripts/regional/build_ward_buses.py)
+    is where every ward's bus figures come from, for Route view's cards and
+    compare.html alike: it names its week, method, caveats and network, and
+    each ward lists the stops it counted (.claude/skills/evidence-provenance)."""
+    import json
+    import re
+    from datetime import date
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    doc = json.loads((root / "data/regional/ward_buses_sussex.json").read_text())
+    for key in ("generated_on", "measured_week", "method", "caveats", "wards"):
+        assert doc.get(key), f"ward_buses_sussex.json lacks {key}"
+    week = {d: date.fromisoformat(v) for d, v in doc["measured_week"].items()}
+    assert [week[d].weekday() for d in ("monday", "saturday", "sunday")] == [0, 5, 6]
+    assert "network" in (doc.get("data_version") or {}), "say which build of the Sussex network it counted"
+    assert len(doc["wards"]) >= 260, "every Sussex ward"
+    for code, w in doc["wards"].items():
+        assert re.fullmatch(r"E05\d{6}", code) and w["name"] and w["district"], code
+        assert w["stops"] == len(w["stop_list"]), f"{w['name']}: its stop count is not its list of stops"
+        assert all(re.match(r"(440|149|140)", s) for s in w["stop_list"]), w["name"]
+        for d in ("monday", "saturday", "sunday"):
+            day = w["days"][d]
+            assert day["routes"] == len(day["route_list"]), (w["name"], d)

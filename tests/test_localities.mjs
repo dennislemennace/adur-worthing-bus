@@ -26,7 +26,9 @@ test("a ward's card gives each day's figures, its caveat and its councillors, es
   for (const label of ["Weekday", "Saturday", "Sunday", "Buses per stop", "First and last", "Through the night"]) {
     assert.match(html, new RegExp(label), label);
   }
-  if (!w.inside) assert.match(html, /outside the area this site covers/);
+  // The figures are whole routes now (17 December 2026): a ward reaching past
+  // the map's edge is counted in full, so its card must not say otherwise.
+  assert.doesNotMatch(html, /outside the area this site covers|not counted here/);
   assert.match(html, /Scheduled departures, not buses that ran/);
 });
 

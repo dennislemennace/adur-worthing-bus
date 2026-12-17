@@ -66,7 +66,9 @@ test("the table names every figure's unit, ranks as 'highest', marks partial are
   }
   assert.match(html, /highest of \d+ districts/);
   assert.doesNotMatch(html, /best|worst/i, "a rank is a position, not a verdict");
-  if (chosen.some(a => a.partial)) assert.match(html, /partly outside the area covered/);
+  // A district is all of its wards now (17 December 2026), never "the wards covered".
+  assert.match(html, new RegExp(`all ${chosen[1].wards} wards`));
+  assert.doesNotMatch(html, /covered|partly outside/);
   assert.doesNotMatch(html, /NaN|undefined/);
 });
 

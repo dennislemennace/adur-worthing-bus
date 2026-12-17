@@ -1,7 +1,9 @@
 # The Sussex bus network and stop lists (Bus Service Watch W1.1, Stop Report
 # S1.4), rebuilt each week straight after the timetable, so both describe the
 # same BODS feed. The network (75 MB) is a release asset, never committed; the
-# stop lists are small and go to data/ for Pages (LIMITS.md).
+# stop lists are small and go to data/ for Pages (LIMITS.md). Every ward's
+# buses are counted from it, and Route view's ward cards and the compare page
+# are rebuilt from those counts, so the two always match.
 name: Sussex network
 
 on:
@@ -43,10 +45,27 @@ jobs:
           python -u scripts/regional/build_stops.py \
             || echo "::warning::NaPTAN or the ONS did not answer; keeping last week's stop lists"
 
+      # Every Sussex ward's buses, for the week the timetable run's statistics
+      # measured (data/boundary_evidence.json), then Route view's ward cards
+      # and the compare page from them. If any of the three fails, all three
+      # keep last week's files together rather than disagree with each other.
+      - name: Count every ward's buses, then rebuild the ward cards and comparisons
+        run: |
+          if python -u scripts/regional/build_ward_buses.py \
+             && python -u scripts/build_localities.py \
+             && python -u scripts/build_comparisons.py; then
+            echo "Ward figures rebuilt."
+          else
+            echo "::warning::Ward figures not rebuilt; keeping last week's ward figures, cards and comparisons together"
+            git checkout -- data/regional/ward_buses_sussex.json data/localities.json data/comparisons.json
+          fi
+
       - name: Check them
         run: |
-          python -m pytest -q tests/test_regional_network.py tests/test_regional_stops.py
-          python -m pytest -q tests/test_curated_data.py -k "sussex_stop_lists or stop_report"
+          python -m pytest -q tests/test_regional_network.py tests/test_regional_stops.py \
+            tests/test_regional_ward_buses.py tests/test_localities.py tests/test_comparisons_build.py
+          python -m pytest -q tests/test_curated_data.py \
+            -k "sussex_stop_lists or stop_report or sussex_ward_figures or comparison_file"
 
       # --clobber replaces the assets on the existing release, so the download
       # address never 404s; --latest=false keeps it from becoming the
@@ -67,14 +86,16 @@ jobs:
               --title "Sussex network $(date -u +%Y-%m-%d)" --notes "$NOTES" --latest=false
           fi
 
-      - name: Commit the stop lists
+      - name: Commit the stop lists and ward figures
         run: |
-          if git diff --quiet -- data/stop_report/stops; then
-            echo "Stop lists unchanged."
+          FILES="data/stop_report/stops/440.json data/stop_report/stops/149.json data/stop_report/stops/140.json
+                 data/regional/ward_buses_sussex.json data/localities.json data/comparisons.json"
+          if git diff --quiet -- $FILES; then
+            echo "Stop lists and ward figures unchanged."
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/stop_report/stops/440.json data/stop_report/stops/149.json data/stop_report/stops/140.json
-          git commit -m "Refresh the Sussex stop lists from the $(date -u +%Y-%m-%d) network"
+          git add $FILES
+          git commit -m "Refresh the Sussex stop lists and ward figures from the $(date -u +%Y-%m-%d) network"
           git push

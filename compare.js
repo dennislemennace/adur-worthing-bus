@@ -72,7 +72,7 @@ function ordinal(n) {
 }
 
 function compareAreaTitle(a) {
-  if (a.level === "district") return `${a.name}: the ${a.wards} wards this site covers`;
+  if (a.level === "district") return `${a.name}: all ${a.wards} wards`;
   if (a.level === "council") return `${a.name}: the whole council area (DfT)`;
   if (a.level === "comparator") return `${a.name}: for comparison (DfT)`;
   return `${a.name}, ${a.district}`;
@@ -109,10 +109,9 @@ function compareBarsHtml(m, chosen) {
 }
 
 function compareTableHtml(doc, chosen) {
-  const where = a => a.level === "district" ? `${a.wards} wards covered`
+  const where = a => a.level === "district" ? `all ${a.wards} wards`
     : a.level === "council" ? "whole council area" : a.level === "comparator" ? "for comparison" : a.district;
-  const head = chosen.map(a => `<th scope="col">${cEsc(a.name)}<span class="sub">${cEsc(where(a))}</span>${a.partial
-    ? `<span class="sub partial">partly outside the area covered</span>` : ""}</th>`).join("");
+  const head = chosen.map(a => `<th scope="col">${cEsc(a.name)}<span class="sub">${cEsc(where(a))}</span></th>`).join("");
   const rows = compareMeasures(doc, chosen).map(m => `<tr><th scope="row">${cEsc(m.label)}<span class="sub">${cEsc(m.unit)}</span></th>${
     chosen.map(a => {
       if (!measuredFor(m, a)) return `<td>–<span class="sub">${cEsc(`not measured for a ${LEVEL_WORD[a.level] || a.level}`)}</span></td>`;
@@ -160,7 +159,7 @@ function comparePickerHtml(doc, ids) {
       <select id="compare-pick"${full ? " disabled" : ""}>
         ${councils.length ? `<optgroup label="Councils: DfT bus statistics">${councils.map(opt).join("")}</optgroup>` : ""}
         ${comparators.length ? `<optgroup label="For comparison: DfT">${comparators.map(opt).join("")}</optgroup>` : ""}
-        ${districts.length ? `<optgroup label="Districts: the wards this site covers">${districts.map(opt).join("")}</optgroup>` : ""}
+        ${districts.length ? `<optgroup label="Districts and boroughs: all their wards">${districts.map(opt).join("")}</optgroup>` : ""}
         ${Object.keys(byDistrict).sort().map(d => `<optgroup label="${cEsc(`${d} wards`)}">${byDistrict[d].map(opt).join("")}</optgroup>`).join("")}
       </select>
       <button type="submit"${full ? " disabled" : ""}>Add</button>

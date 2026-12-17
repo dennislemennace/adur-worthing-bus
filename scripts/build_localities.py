@@ -14,34 +14,37 @@ boundaries are the ONS's "Wards (May 2025) UK BGC V2" (generalised to 20 m,
 clipped to the coast; Open Government Licence), the edition
 data/comparison_areas.json and the representatives already use.
 
-The service figures follow scripts/build_evidence.py, for the same dated week
-(data/boundary_evidence.json `measured_week`), so a ward's figure and the
-boundary comparison never describe different weeks:
+The bus figures are copied, never recounted, from
+data/regional/ward_buses_sussex.json (scripts/regional/build_ward_buses.py):
+whole routes from the Sussex network, for the week the boundary statistics
+measure. The comparison page reads the same file, so a ward's card and its row
+on compare.html always match (owner's decision, 17 December 2026; until then
+the card counted routes trimmed to the map). How they are counted:
 
-* departures are scheduled stop calls on that date, by each trip's calendar
-  and its exceptions, not buses seen;
+* departures are scheduled stop calls on the dated day, by each trip's
+  calendar and its exceptions, not buses seen; a trip's last call is an
+  arrival, not a departure;
 * a ward's stops are the stops inside it with at least one departure that
-  week; departures per stop divide by those.
+  week; departures per stop divide by those, and the shelter and step-free
+  shares are taken over the same stops;
+* a day runs from 04:00 to 04:00, as a passenger lives it, so a night bus at
+  02:30 is the end of the evening; buses between half past midnight and half
+  past four are counted on their own (`night`).
 
-The timetable holds the stops in the area the site covers, so only wards
-centred in that area are included (Rottingdean and Woodingdean, east of it,
-would show no buses at all). A ward that reaches beyond it can be
-under-counted, and says so (`inside` is false).
+The map shows the wards centred in the area the site covers (`inside` says
+whether all of the ward is). Their figures are complete either way: a route
+that never reaches the coast still counts at the stops it calls at.
 
-A day runs from 04:00 to 04:00, as a passenger lives it: "first" is the first
-departure from 04:00 and "last" the last before 04:00 the next morning, so a
-night bus at 02:30 is the end of the evening, not the start of the day. Buses
-between half past midnight and half past four are counted on their own
-(`night`).
+Run weekly by .github/workflows/sussex-network.yml, straight after the ward
+figures are counted.
 
-    python scripts/build_localities.py [--db data/timetable.sqlite]
-                                       [--wards-geojson saved.geojson]
-                                       [--out data/localities.json]
+    python scripts/build_localities.py
+        [--buses data/regional/ward_buses_sussex.json]
+        [--wards-geojson saved.geojson] [--out data/localities.json]
 """
 
 import argparse
 import json
-import sqlite3
 import sys
 import urllib.parse
 import urllib.request
@@ -55,15 +58,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from api.main import (                                 # noqa: E402
     BBOX_MIN_LAT, BBOX_MAX_LAT, BBOX_MIN_LON, BBOX_MAX_LON,
 )
-from build_evidence import in_rings, service_runner     # noqa: E402
 
 WARDS_URL = ("https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/"
              "WD_MAY_2025_UK_BGC_V2/FeatureServer/0/query")
 DISTRICTS = ("Adur", "Worthing", "Brighton and Hove")
 DAYS = ("monday", "saturday", "sunday")
-LATE_FROM = 23 * 3600
-DAY_STARTS = 4 * 3600
-NIGHT = (int(0.5 * 3600), int(4.5 * 3600))
 # Fewer wards than this means the ONS answered with something else.
 MIN_WARDS = 40
 SOURCE = {
@@ -74,12 +73,13 @@ SOURCE = {
     "attribution": "Contains OS data © Crown copyright and database right 2025. "
                    "Contains National Statistics data © Crown copyright and database right 2025.",
 }
+# The card prints the second of these under its figures: keep it about stops.
 CAVEATS = [
     "Scheduled departures from the published timetable for one dated week, not buses that ran.",
     "A ward's stops are those inside it with at least one departure that week; a stop on the line "
     "between two wards counts in the one its point falls in.",
-    "Only wards centred in the area this site covers are shown. Its timetable holds the stops in "
-    "that area, so a ward reaching beyond it can be under-counted; such a ward is marked.",
+    "Whole routes: every bus calling at a stop in the ward counts, wherever its route starts or ends.",
+    "Long-distance coaches outside the BODS bus feed, such as FlixBus, are not counted.",
     "A day runs from 04:00 to 04:00: the first bus is the first from 04:00, the last the last "
     "before 04:00 the next morning.",
     "Shelter and step-free access are as recorded in OpenStreetMap, which does not yet describe "
@@ -110,7 +110,7 @@ def previous_wards(path: Path) -> dict:
 
 
 def ward_rings(geometry: dict) -> list:
-    """Every ring, as [lon, lat], for `in_rings`' even-odd test."""
+    """Every ring, as [lon, lat]."""
     if geometry["type"] == "Polygon":
         return geometry["coordinates"]
     return [ring for poly in geometry["coordinates"] for ring in poly]
@@ -124,72 +124,6 @@ def centred_inside(rings: list) -> bool:
     return BBOX_MIN_LON <= x <= BBOX_MAX_LON and BBOX_MIN_LAT <= y <= BBOX_MAX_LAT
 
 
-def clock(secs: int) -> str:
-    secs %= 86400
-    return f"{secs // 3600:02d}:{secs % 3600 // 60:02d}"
-
-
-def measure(con: sqlite3.Connection, wards: list, week: dict) -> tuple:
-    """(`{ward code: {day: figures}}`, `{ward code: [served stop ids]}`)."""
-    boxes = {}
-    for w in wards:
-        xs = [x for ring in w["rings"] for x, _ in ring]
-        ys = [y for ring in w["rings"] for _, y in ring]
-        boxes[w["code"]] = (min(xs), min(ys), max(xs), max(ys))
-    ward_of, stop_id = {}, {}
-    for sid, atco, lat, lon in con.execute("SELECT sid, stop_id, lat, lon FROM stops"):
-        if lat is None or lon is None:
-            continue
-        for w in wards:
-            x0, y0, x1, y1 = boxes[w["code"]]
-            if x0 <= lon <= x1 and y0 <= lat <= y1 and in_rings(w["rings"], lon, lat):
-                ward_of[sid] = w["code"]
-                stop_id[sid] = atco
-                break
-    runs = service_runner(con, week)
-    trip = {tid: (rid, service_id) for tid, rid, service_id in con.execute("SELECT tid, rid, service_id FROM trips")}
-    short = {rid: s for rid, s in con.execute("SELECT rid, short_name FROM routes")}
-    acc = {w["code"]: {d: {"departures": 0, "late": 0, "night": 0, "routes": set(), "stops": set(),
-                           "first": None, "last": None} for d in DAYS} for w in wards}
-    for sid, tid, dep in con.execute("SELECT sid, tid, dep_secs FROM stop_times"):
-        code = ward_of.get(sid)
-        if code is None or dep is None:
-            continue
-        rid, service_id = trip.get(tid, (None, ""))
-        for day in DAYS:
-            if not runs(service_id, day):
-                continue
-            a = acc[code][day]
-            a["departures"] += 1
-            a["stops"].add(sid)
-            if short.get(rid):
-                a["routes"].add(short[rid])
-            if dep >= LATE_FROM:
-                a["late"] += 1
-            if NIGHT[0] <= dep % 86400 < NIGHT[1]:
-                a["night"] += 1
-            # On a 04:00-to-04:00 day: GTFS writes 00:30 tonight as 24:30, and
-            # an 03:55 on the service day itself belongs to the night before.
-            day_secs = (dep - DAY_STARTS) % 86400
-            a["first"] = day_secs if a["first"] is None else min(a["first"], day_secs)
-            a["last"] = day_secs if a["last"] is None else max(a["last"], day_secs)
-    served = {code: sorted({stop_id[s] for d in DAYS for s in acc[code][d]["stops"]}) for code in acc}
-    out = {}
-    for code, days in acc.items():
-        n = len(served[code])
-        out[code] = {day: {
-            "departures": a["departures"],
-            "departures_per_stop": round(a["departures"] / n, 1) if n else None,
-            "routes": len(a["routes"]),
-            "route_list": sorted(a["routes"]),
-            "first": clock(a["first"] + DAY_STARTS) if a["first"] is not None else None,
-            "last": clock(a["last"] + DAY_STARTS) if a["last"] is not None else None,
-            "departures_after_2300": a["late"],
-            "night": a["night"],
-        } for day, a in days.items()}
-    return out, served
-
-
 def access_shares(stops: list, osm: dict) -> dict:
     """How many of these stops have a shelter, and step-free access, recorded."""
     rows = [osm.get(s) or {} for s in stops]
@@ -201,8 +135,8 @@ def access_shares(stops: list, osm: dict) -> dict:
     }
 
 
-def build(wards_geojson: dict, con: sqlite3.Connection, week: dict, osm: dict, reps: dict,
-          generated_on: str) -> dict:
+def build(wards_geojson: dict, buses: dict, osm: dict, reps: dict, generated_on: str) -> dict:
+    """`buses`: data/regional/ward_buses_sussex.json, whose figures each ward copies."""
     wards = []
     for f in wards_geojson.get("features") or []:
         p = f.get("properties") or {}
@@ -214,7 +148,10 @@ def build(wards_geojson: dict, con: sqlite3.Connection, week: dict, osm: dict, r
         wards.append({"code": p["WD25CD"], "name": p["WD25NM"], "district": p["LAD25NM"],
                       "rings": rings})
     wards.sort(key=lambda w: (w["district"], w["name"]))
-    stats, served = measure(con, wards, week)
+    counted = buses.get("wards") or {}
+    missing = [w["name"] for w in wards if w["code"] not in counted]
+    if missing:
+        raise ValueError(f"no bus figures for {', '.join(missing)} in the Sussex ward figures")
     out = []
     for w in wards:
         xs = [x for ring in w["rings"] for x, _ in ring]
@@ -225,9 +162,9 @@ def build(wards_geojson: dict, con: sqlite3.Connection, week: dict, osm: dict, r
         out.append({
             "code": w["code"], "name": w["name"], "district": w["district"],
             "inside": inside,
-            "stops": len(served[w["code"]]),
-            "days": stats[w["code"]],
-            "access": access_shares(served[w["code"]], osm),
+            "stops": counted[w["code"]]["stops"],
+            "days": counted[w["code"]]["days"],
+            "access": access_shares(counted[w["code"]]["stop_list"], osm),
             "councillors": {"council": rep.get("council", ""),
                             "members": [{"name": m.get("name", ""), "party": m.get("party", ""),
                                          "url": m.get("url", "")} for m in rep.get("members") or []]},
@@ -238,7 +175,10 @@ def build(wards_geojson: dict, con: sqlite3.Connection, week: dict, osm: dict, r
         "_comment": ("Every ward of Adur, Worthing and Brighton & Hove with its scheduled bus service, "
                      "for Route view's Areas layer. Built weekly by scripts/build_localities.py."),
         "generated_on": generated_on,
-        "measured_week": {d: week[d].isoformat() for d in DAYS},
+        "measured_week": {d: buses["measured_week"][d] for d in DAYS},
+        "buses_source": {"file": "data/regional/ward_buses_sussex.json",
+                         "generated_on": buses.get("generated_on", ""),
+                         **(buses.get("data_version") or {})},
         "source": SOURCE,
         "councillors_source": {"generated_on": reps.get("generated_on", ""),
                                "file": "data/representatives.json"},
@@ -250,8 +190,7 @@ def build(wards_geojson: dict, con: sqlite3.Connection, week: dict, osm: dict, r
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--db", default=str(ROOT / "data" / "timetable.sqlite"))
-    ap.add_argument("--evidence", default=str(ROOT / "data" / "boundary_evidence.json"))
+    ap.add_argument("--buses", default=str(ROOT / "data" / "regional" / "ward_buses_sussex.json"))
     ap.add_argument("--osm", default=str(ROOT / "data" / "stop_osm.json"))
     ap.add_argument("--representatives", default=str(ROOT / "data" / "representatives.json"))
     ap.add_argument("--wards-geojson", help="read the ward boundaries from a file instead of the ONS")
@@ -266,12 +205,10 @@ def main() -> int:
             return 1
         print(f"WARNING: ward boundaries unavailable ({err}); using last week's", file=sys.stderr)
         wards = previous_wards(Path(args.out))
-    evidence = json.loads(Path(args.evidence).read_text())
-    week = {d: date.fromisoformat(v) for d, v in evidence["measured_week"].items()}
+    buses = json.loads(Path(args.buses).read_text())
     osm = json.loads(Path(args.osm).read_text()).get("stops") or {}
     reps = json.loads(Path(args.representatives).read_text())
-    con = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
-    result = build(wards, con, week, osm, reps, date.today().isoformat())
+    result = build(wards, buses, osm, reps, date.today().isoformat())
     if result["count"] < MIN_WARDS:
         print(f"ERROR: only {result['count']} wards; refusing to publish", file=sys.stderr)
         return 1

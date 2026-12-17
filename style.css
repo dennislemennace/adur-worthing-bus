@@ -5248,7 +5248,6 @@ body[data-view="tickets"] .leaflet-marker-icon.stop-marker-icon {
 .route-area-card h3 { margin: 0; font-size: var(--font-size-md); }
 .route-area-card p { margin: 0; }
 .route-area-where, .route-area-note { color: var(--color-text-muted); }
-.route-area-caveat { color: var(--color-text); }
 .route-area-card a, .route-areas-body a { color: var(--color-link); }
 .route-area-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .route-area-table th, .route-area-table td { padding: 3px 4px; text-align: right; border-bottom: 1px solid var(--color-border); }
