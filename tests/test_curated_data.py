@@ -1344,6 +1344,33 @@ def test_the_dft_bus_statistics_say_where_they_came_from():
         assert all(v > 0 for v in a["journeys_per_head"].values()) and "2020" in a["journeys_per_head"]
         assert a["journeys_millions"] > 0 and a["vehicle_miles_millions"] > 0 and 0 <= a["supported_share"] <= 1
 
+
+def test_the_sussex_stop_lists_are_whole_placed_and_small():
+    """data/stop_report/stops/*.json (scripts/regional/build_stops.py): one file
+    per ATCO area, every row in the order of 'fields', nearly every stop placed
+    in a Sussex district, and each file small enough for a phone (LIMITS.md)."""
+    import gzip
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "data" / "stop_report" / "stops"
+    districts = {"Adur", "Arun", "Chichester", "Crawley", "Horsham", "Mid Sussex", "Worthing",
+                 "Brighton and Hove", "Eastbourne", "Hastings", "Lewes", "Rother", "Wealden"}
+    for prefix, area in (("440", "West Sussex"), ("149", "Brighton & Hove"), ("140", "East Sussex")):
+        path = root / f"{prefix}.json"
+        doc = json.loads(path.read_text())
+        assert doc["area"] == area and doc["atco_prefix"] == prefix and doc["source"]["licence"]
+        fields = doc["fields"]
+        assert fields[:3] == ["atco", "naptan", "name"] and len(fields) == 13
+        rows = doc["stops"]
+        assert len(rows) > 500, f"{area}: only {len(rows)} stops"
+        assert all(len(r) == len(fields) and r[0].startswith(prefix) for r in rows)
+        d = fields.index("district")
+        assert all(r[d] in districts | {""} for r in rows)
+        assert sum(1 for r in rows if r[d]) >= 0.99 * len(rows), f"{area}: too many stops outside every district"
+        ops = fields.index("operators")
+        assert all(0 <= i < len(doc["operators"]) for r in rows for i in r[ops])
+        assert len(gzip.compress(path.read_bytes())) < 250_000, f"{area}: over 250 KB compressed"
+
 def test_stop_report_says_where_every_address_came_from():
     """Stop Report (docs/plans/STOP_REPORT.md) sends people's reports to the
     address these files name, so every address carries the page it was read
