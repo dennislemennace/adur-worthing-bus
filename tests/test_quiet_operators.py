@@ -8,7 +8,7 @@ a "DummyOperator" bus that someone's test data had put in the feed.
 Run with:  pytest
 """
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -93,7 +93,13 @@ def test_the_timetable_counts_an_operators_trips_started_in_the_last_hour():
     tt = Timetable(DB)
     if not tt.ok():
         pytest.skip("timetable did not open")
-    # A weekday lunchtime: Brighton & Hove start dozens of journeys an hour.
-    noon = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
+    # A weekday lunchtime the timetable covers: Brighton & Hove start dozens
+    # of journeys an hour. A fixed date (2 December) stopped working once the
+    # weekly timetable moved past it, so it is the next ordinary weekday from
+    # today, skipping Christmas to New Year's Day.
+    day = datetime.now(timezone.utc).date()
+    while day.weekday() >= 5 or (day.month, day.day) >= (12, 24) or (day.month, day.day) <= (1, 1):
+        day += timedelta(days=1)
+    noon = datetime(day.year, day.month, day.day, 12, 0, tzinfo=timezone.utc)
     assert tt.trips_started("BHBC", noon, 3600) > 20
     assert tt.trips_started("NOSUCH", noon, 3600) == 0
