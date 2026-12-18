@@ -21,24 +21,28 @@
       "evidence_claims": [
         {
           "quoted": "65",
+          "phrase": "Lancing has 65 bus stops averaging 34.1 departures each",
           "source": "boundary_evidence.json",
           "path": "places.west.stops",
           "unit": "bus stops"
         },
         {
           "quoted": "34.1",
+          "phrase": "Lancing has 65 bus stops averaging 34.1 departures each",
           "source": "boundary_evidence.json",
           "path": "places.days.monday.west.departures_per_stop",
           "unit": "scheduled departures per stop, one weekday"
         },
         {
           "quoted": "43",
+          "phrase": "has 43 stops averaging 121.7",
           "source": "boundary_evidence.json",
           "path": "places.east.stops",
           "unit": "bus stops"
         },
         {
           "quoted": "121.7",
+          "phrase": "has 43 stops averaging 121.7",
           "source": "boundary_evidence.json",
           "path": "places.days.monday.east.departures_per_stop",
           "unit": "scheduled departures per stop, one weekday"

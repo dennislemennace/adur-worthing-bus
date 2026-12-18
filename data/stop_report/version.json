@@ -9,8 +9,8 @@
    "as_of": "2026-12-17"
   },
   "responsibility.json": {
-   "bytes": 3596,
-   "sha256": "dc3d649c07297d922b41682650bae0db191352e373a8ba751459cf55d7a198ae",
+   "bytes": 3624,
+   "sha256": "ea7607b2812bf3369a4cfcbe849b7f6622f56afdfbb0a32250fee0572c81ac38",
    "as_of": "2026-12-17"
   },
   "elements.json": {
@@ -26,17 +26,17 @@
   "stops/440.json": {
    "bytes": 632114,
    "sha256": "7a0900de379273b467c7cd28f6418a4eef96e714201feeb40c9b3370e25559ca",
-   "as_of": null
+   "as_of": "2026-12-18"
   },
   "stops/149.json": {
    "bytes": 191580,
    "sha256": "ab5d2aa4b83d3d226f265502dbeedc1363e265f3cb7bc0732ea4f4187162b9e2",
-   "as_of": null
+   "as_of": "2026-12-18"
   },
   "stops/140.json": {
    "bytes": 424342,
    "sha256": "85490ddac7776da7562213a385a85f77cf01e5e459d2ecaaeac1c3ab442f03f0",
-   "as_of": null
+   "as_of": "2026-12-18"
   }
  }
 }

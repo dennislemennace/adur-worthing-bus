@@ -1177,13 +1177,19 @@ def test_objective_prose_matches_the_evidence_it_cites():
             # same conclusion in its own words: stopping at the first failure
             # turns a data check into a guessing game about how many more there
             # are, and the count is itself the finding.
+            # The figure is bound to the words around it (`phrase`): with the
+            # number alone, swapping two of them kept both in the text and
+            # every check green.
+            phrase = claim.get("phrase") or ""
             if str(node) != claim["quoted"]:
                 drifted.append(f"{obj['id']}: {claim['path']} — prose quotes "
                                f"{claim['quoted']}, evidence now says {node}")
-            elif claim["quoted"] not in obj["description"]:
+            elif not phrase or claim["quoted"] not in phrase:
+                drifted.append(f"{obj['id']}: {claim['path']} names no phrase holding {claim['quoted']}")
+            elif phrase not in obj["description"]:
                 drifted.append(f"{obj['id']}: claims {claim['quoted']} for "
                                f"{claim['path']} but the description no longer "
-                               f"contains it")
+                               f"says \"{phrase}\"")
             checked += 1
 
     assert not drifted, (
@@ -1431,6 +1437,12 @@ def test_stop_report_says_where_every_address_came_from():
             assert r["contact"] is None or r["contact"] in ids, f"{area['area']}: {r['element']} points at a missing contact"
             assert r["contact"] or r["fallback"] or r["party_type"] == "operator", \
                 f"{area['area']}: {r['element']} reaches nobody"
+            assert r.get("also_to") in (None, "operator") or r["also_to"] in ids, \
+                f"{area['area']}: {r['element']} also goes to a missing contact"
+            assert r.get("fallback") in (None, "district"), f"{area['area']}: {r['element']}'s fallback is unknown"
+        for district, cid in (area.get("district_contacts") or {}).items():
+            assert cid in ids, f"{area['area']}: {district}'s contact {cid} is missing"
+        assert area.get("emergency_contact") in (None, *ids), f"{area['area']}: emergency contact is missing"
 
     # The reporter describes the problem in their own words; the questions
     # only decide who gets it, and the starter phrases and ticks only help.
@@ -1837,6 +1849,11 @@ def test_stop_report_version_file_matches_what_it_describes():
         data = (root / "data/stop_report" / name).read_bytes()
         assert meta["sha256"] == hashlib.sha256(data).hexdigest() and meta["bytes"] == len(data), \
             f"version.json is stale for {name}: run scripts/regional/build_stop_report_version.py"
+        # Each file's date is the newest it records: a stop list's built_on
+        # counts, which used to be skipped and left every stop list undated.
+        own = json.loads(data)
+        if isinstance(own, dict) and own.get("built_on"):
+            assert meta["as_of"] == own["built_on"][:10], f"{name}'s date is not its built_on"
 
 
 def test_bus_service_watch_origins_say_how_and_add_up():

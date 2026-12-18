@@ -2,10 +2,13 @@
  "_comment": "Stop Report's shared test cases: for a stop and the problems chosen, which body gets each email, by which method, about which problems, with what subject. The web version and the Android app's domain tests must both pass every case. Checked against the rules by tests/test_stop_report_vectors.py. Recipients are contact ids in contacts.json; 'operator' waits for operators.json.",
  "rules": {
   "order": "One email per body, in the order each body's first problem was chosen.",
-  "summary": "The parts this body looks after, never the reporter's words: one to three named ('shelter', 'shelter and seat', 'pole, sign and timetable'), each from its label without a leading \"The \", lower case; four or more as '<n> problems'. A problem's 'problem' is the reporter's own words (optional) and is not used in the subject.",
+  "summary": "The parts this body looks after, never the reporter's words: one to three named ('shelter', 'shelter and seat', 'pole, sign and timetable'), each from its label without a leading \"The \", \"A\" or \"An\", lower case; four or more as '<n> problems'. A problem's 'problem' is the reporter's own words (optional) and is not used in the subject.",
   "subject": "templates.json's subject with {problem_summary}, {stop_name}, {atco_code} and {locality} filled in.",
-  "method": "email if the contact has an email address, else web_form if it has a form, else phone. 'operator' until operators.json exists.",
-  "owner_unknown_line": "Shown when a shelter's owner is not known and the report goes to the district instead (the rule's fallback)."
+  "method": "email if the contact has an email address (a blank field is none), else web_form if it has a form, else phone. 'operator' until operators.json exists.",
+  "owner_unknown_line": "Shown when a shelter's owner is not known and the report goes to the district instead (the rule's fallback).",
+  "requests": "A request (a new stop, a new shelter) is routed and named like a fault, from elements.json's requests.",
+  "also_to": "A rule's also_to adds the same problem to that recipient's message too (a new stop also needs the bus company's backing).",
+  "uncovered": "A part with no rule in the area is listed in the case's 'uncovered' (default none), in the order chosen; the parts that are covered are still routed. A report is never refused for one part."
  },
  "cases": [
   {
@@ -189,6 +192,121 @@
      ],
      "owner_unknown_line": false,
      "subject": "Bus stop report (sign on the pole and timetable): High Street (4400AD0204), Shoreham-by-Sea"
+    }
+   ]
+  },
+  {
+   "id": "worthing-shelter-and-seat",
+   "area": "West Sussex",
+   "stop": {
+    "name": "Marine Parade",
+    "atco": "4400WO0090",
+    "naptan": "wsxgpwda",
+    "indicator": "Stop A",
+    "bearing": "west",
+    "street": "Marine Parade",
+    "locality": "Worthing",
+    "district": "Worthing",
+    "lat": 50.8098,
+    "lon": -0.3715
+   },
+   "problems": [
+    {
+     "element": "shelter",
+     "description": "The roof leaks onto the seat."
+    },
+    {
+     "element": "seat",
+     "description": "Seat is broken."
+    }
+   ],
+   "expected": [
+    {
+     "to": "adur-worthing-engineers",
+     "method": "email",
+     "problems": [
+      "shelter"
+     ],
+     "owner_unknown_line": true,
+     "subject": "Bus stop report (shelter): Marine Parade (4400WO0090), Worthing"
+    }
+   ],
+   "uncovered": [
+    "seat"
+   ]
+  },
+  {
+   "id": "a-new-stop-asks-the-county-and-the-bus-company",
+   "area": "West Sussex",
+   "stop": {
+    "name": "High Street",
+    "atco": "4400AD0204",
+    "naptan": "wsxgpgad",
+    "indicator": "Stop A",
+    "bearing": "west",
+    "street": "High Street",
+    "locality": "Shoreham-by-Sea",
+    "district": "Adur",
+    "lat": 50.8323,
+    "lon": -0.2731
+   },
+   "problems": [
+    {
+     "element": "new_stop",
+     "description": "A stop by the new houses would save a long walk."
+    }
+   ],
+   "expected": [
+    {
+     "to": "wscc-bus-stops",
+     "method": "email",
+     "problems": [
+      "new_stop"
+     ],
+     "owner_unknown_line": false,
+     "subject": "Bus stop report (new bus stop): High Street (4400AD0204), Shoreham-by-Sea"
+    },
+    {
+     "to": "operator",
+     "method": "operator",
+     "problems": [
+      "new_stop"
+     ],
+     "owner_unknown_line": false,
+     "subject": "Bus stop report (new bus stop): High Street (4400AD0204), Shoreham-by-Sea"
+    }
+   ]
+  },
+  {
+   "id": "a-new-shelter-goes-to-the-district",
+   "area": "West Sussex",
+   "stop": {
+    "name": "Marine Parade",
+    "atco": "4400WO0090",
+    "naptan": "wsxgpwda",
+    "indicator": "Stop A",
+    "bearing": "west",
+    "street": "Marine Parade",
+    "locality": "Worthing",
+    "district": "Worthing",
+    "lat": 50.8098,
+    "lon": -0.3715
+   },
+   "problems": [
+    {
+     "element": "new_shelter",
+     "description": "Exposed stop on the seafront."
+    }
+   ],
+   "expected": [
+    {
+     "to": "adur-worthing-engineers",
+     "method": "email",
+     "problems": [
+      "new_shelter"
+     ],
+     "owner_unknown_line": true,
+     "subject": "Bus stop report (new shelter): Marine Parade (4400WO0090), Worthing"
     }
    ]
   }

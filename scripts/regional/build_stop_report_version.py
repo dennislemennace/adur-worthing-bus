@@ -30,7 +30,7 @@ def _dates(node) -> list[str]:
     out = []
     if isinstance(node, dict):
         for k, v in node.items():
-            if k in ("checked_on", "generated_on") and isinstance(v, str) and len(v) >= 10:
+            if k in ("checked_on", "generated_on", "built_on") and isinstance(v, str) and len(v) >= 10:
                 out.append(v[:10])
             else:
                 out.extend(_dates(v))

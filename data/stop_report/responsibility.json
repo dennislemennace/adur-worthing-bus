@@ -55,6 +55,7 @@
      "element": "new_stop",
      "party_type": "county",
      "contact": "wscc-bus-stops",
+     "also_to": "operator",
      "fallback": null,
      "note": "\"you will first need to gain the backing of the bus company that runs that route\": a second email goes to the operator."
     },
