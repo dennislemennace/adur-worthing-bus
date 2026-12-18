@@ -212,3 +212,37 @@ def test_a_feed_without_the_error_is_left_alone():
                  "routes": {"R": {"noc": "BHBC"}}, "trips": {"T": {"route_id": "R", "service_id": "ONE"}}}
     assert tc.apply(timetable, [entry]) == []
     assert fixed["ONE"] == {"20261201": "0", "20261224": "0"}
+
+
+def _weekdays(start="20261124", end="20270824", pattern="1111100"):
+    days = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+    return {**dict(zip(days, pattern)), "start_date": start, "end_date": end}
+
+
+def test_ordinary_runs_of_removed_days_are_not_evidence_of_the_new_years_eve_error():
+    """The signature counted calendars whose 1 December removal sits in a run
+    of removed days, which the mover itself leaves alone: three such calendars
+    passed the signature and moved a fourth service's only 1 December journey."""
+    import timetable_corrections as tc
+    entry = next(e for e in tc.load() if e["kind"] == "move_exception")
+    run = {"20261130": "0", "20261201": "0", "20261202": "0", "20261224": "0"}
+    dates = {"R1": dict(run), "R2": dict(run), "R3": dict(run), "ONE": {"20261201": "1"}}
+    calendar = {sid: _weekdays() for sid in ("R1", "R2", "R3")}
+    assert tc.signature(calendar, dates, entry) == (0, 0)
+    timetable = {"calendar": calendar, "calendar_dates": dates,
+                 "routes": {"R": {"noc": "BHBC"}}, "trips": {"T": {"route_id": "R", "service_id": "ONE"}},
+                 "stop_times": {}}
+    assert tc.apply(timetable, [entry]) == []
+    assert dates["ONE"] == {"20261201": "1"}, "a real one-day service stays on its day"
+
+
+def test_a_christmas_service_that_already_runs_on_another_day_is_not_restored():
+    """An explicit running day outside the weekly calendar's dates still counts:
+    a Friday-only 25 December calendar that adds the 26th already runs."""
+    import timetable_corrections as tc
+    entry = next(e for e in tc.load() if e["kind"] == "restore_only_day")
+    calendar = {"X": _weekdays("20261220", "20261226", "0000100")}
+    dates = {"X": {"20261225": "0", "20261226": "1"}}
+    calendar["X"]["end_date"] = "20261225"
+    assert tc.restore_only_day(calendar, dates, entry) == []
+    assert dates["X"]["20261225"] == "0"

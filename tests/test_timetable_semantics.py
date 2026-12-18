@@ -871,7 +871,18 @@ def test_a_published_holiday_gap_does_not_refuse_the_build(tmp_path):
     candidate.commit()
     start = date(2026, 12, 25)
     failures, warnings = check_timetable.coverage_failures(candidate, start, served)
-    assert failures == [] and not [w for w in warnings if w.startswith("SCSO")]
+    assert failures == [], "an expected gap doesn't refuse the build"
+    lost = [w for w in warnings if w.startswith("SCSO route 700")]
+    assert lost and "2027-01-01" in lost[0], \
+        "but losing a day the served timetable runs is said, never silent"
+    same = _operators_db(tmp_path / "same.sqlite", end_date="20270101")
+    same.execute("INSERT INTO routes VALUES (3, 'R1', '1', '', 'SCSO')")
+    same.execute("INSERT INTO trips VALUES (3, 'T1S', 3, 'SC1', '', '', '')")
+    same.execute("INSERT INTO calendar VALUES ('SC1', 1,1,1,1,1,1,1, '20261004', '20270704')")
+    same.execute("INSERT INTO calendar_dates VALUES ('SC', '20270101', 2)")
+    same.commit()
+    _, warnings = check_timetable.coverage_failures(candidate, start, same)
+    assert not [w for w in warnings if w.startswith("SCSO")], "a gap both share and that is expected is quiet"
     candidate.execute("INSERT INTO calendar_dates VALUES ('SC', '20261231', 2)")
     failures, _ = check_timetable.coverage_failures(candidate, start, served)
     assert failures and "SCSO route 700" in failures[0] and "2026-12-31" in failures[0]

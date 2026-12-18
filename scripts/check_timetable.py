@@ -103,24 +103,37 @@ def coverage_failures(con, start: date, served_con=None) -> tuple:
     November 2026 BODS's New Year's Eve fault left 1 December empty in the
     candidate and in the live timetable alike, and refusing the candidate kept
     the site on an older timetable with the same gap. A shared gap is a warning;
-    the nightly watch (`coverage_notices`) keeps its issue open."""
-    gaps = forward_coverage(con, start)
-    live = forward_coverage(served_con, start) if served_con is not None else None
-    worse = regressions(gaps, live) if live is not None else {k: v for k, v in gaps.items() if v}
+    the nightly watch (`coverage_notices`) keeps its issue open.
+
+    Days in EXPECTED_GAPS are compared too, from the raw coverage: losing one
+    the served timetable runs is a warning, never silent, and never a failure
+    (the operator's own data leaves those days out)."""
+    raw = forward_coverage(con, start, expected={})
+    live = forward_coverage(served_con, start, expected={}) if served_con is not None else None
+    worse = regressions(raw, live) if live is not None else {k: v for k, v in raw.items() if v}
     failures, warnings = [], []
-    for key, missing in gaps.items():
+    for key, gaps in raw.items():
         name = key if isinstance(key, str) else f"{key[0]} route {key[1]}"
-        print(f"{name}: runs on {COVERAGE_DAYS - len(missing)} of the next {COVERAGE_DAYS} days")
-        if key in worse:
-            new = worse[key]
+        expected = EXPECTED_GAPS.get(key, set())
+        missing = [d for d in gaps if d not in expected]
+        print(f"{name}: runs on {COVERAGE_DAYS - len(missing)} of the next {COVERAGE_DAYS} days"
+              + (f" ({len(gaps) - len(missing)} expected gap)" if len(gaps) != len(missing) else ""))
+        new = worse.get(key, [])
+        new_unexpected = [d for d in new if d not in expected]
+        new_expected = [d for d in new if d in expected] if live is not None else []
+        if new_unexpected:
             failures.append(
-                f"{name} has no trips on {len(new)} of the next {COVERAGE_DAYS} days "
-                f"(first {new[0].isoformat()})"
+                f"{name} has no trips on {len(new_unexpected)} of the next {COVERAGE_DAYS} days "
+                f"(first {new_unexpected[0].isoformat()})"
                 + (" that the timetable being served covers" if live is not None else
                    ": an operator missing from the feed, or calendars that have run out"))
-        elif missing:
-            warnings.append(f"{name} has no trips on {len(missing)} of the next {COVERAGE_DAYS} days "
-                            f"(first {missing[0].isoformat()}), the same as the timetable being served")
+        if new_expected:
+            warnings.append(f"{name} has no trips on {', '.join(d.isoformat() for d in new_expected)}, "
+                            "which the timetable being served runs (an expected gap, so not refused)")
+        shared = [d for d in missing if d not in new]
+        if shared:
+            warnings.append(f"{name} has no trips on {len(shared)} of the next {COVERAGE_DAYS} days "
+                            f"(first {shared[0].isoformat()}), the same as the timetable being served")
     return failures, warnings
 
 

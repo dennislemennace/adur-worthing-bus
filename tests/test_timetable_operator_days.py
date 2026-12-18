@@ -157,3 +157,40 @@ def test_the_board_names_an_operator_that_normally_serves_the_stop_even_with_no_
     assert note["timetable_correction"]["summary"].startswith("Stagecoach")
     assert main._correction_note(TT(), date(2026, 12, 24), [], [{"service": "7", "operator": "BHBC"}]) == {}
     assert main._correction_note(TT(), date(2026, 12, 24), []) == {}
+
+
+def test_a_twin_calendar_never_takes_an_id_already_in_use():
+    """The copy for held-back routes was named service~entry. A calendar already
+    using that name, on another route, was overwritten and lost its own days."""
+    tt = _timetable()
+    clash = "SSUN~scso-boxing"
+    tt["routes"]["S10"] = {"noc": "SCSO", "short_name": "10"}
+    tt["trips"]["c1"] = {"route_id": "S10", "service_id": clash}
+    tt["calendar"][clash] = _cal("20261127", "20270827")
+    tt["calendar_dates"][clash] = {"20270104": "1"}
+    tc.apply(tt, [SCSO_BOXING])
+    assert tt["calendar_dates"][clash] == {"20270104": "1"}, "the other route's calendar is untouched"
+    assert tt["trips"]["c1"]["service_id"] == clash
+    night = tt["trips"]["n1"]["service_id"]
+    assert night not in ("SSUN", clash) and not _runs(tt, night, "20261226")
+
+
+def test_a_day_already_partly_in_the_data_gets_no_second_copy_of_its_journeys():
+    """At exactly the stand-down share the rule stays on, and used to add every
+    journey of the reference day, so one already in the data for the day ran
+    twice (two buses at 25:00)."""
+    tt = {"routes": {"R7": {"noc": "SCSO", "short_name": "700"}},
+          "trips": {f"s{i}": {"route_id": "R7", "service_id": "SAT"} for i in range(4)},
+          "calendar": {"SAT": _cal("20261127", "20270827", saturday="1")},
+          "calendar_dates": {"EVE": {"20261231": "1"}},
+          "stop_times": {"STOP_A": [(6 * 3600 + i * 3600, f"s{i}", 1) for i in range(3)] + [(25 * 3600, "s3", 1)]}}
+    tt["trips"]["e1"] = {"route_id": "R7", "service_id": "EVE"}
+    tt["stop_times"]["STOP_A"].append((25 * 3600, "e1", 1))
+    entry = {"id": "nye", "kind": "run_like", "noc": "SCSO", "date": "20261231", "like_date": "20270102",
+             "only_routes": ["700"], "max_share": 0.25, "summary": "s", "url": "u"}
+    tc.apply(tt, [entry])
+    at_25 = [tid for secs, tid, *_ in tt["stop_times"]["STOP_A"] if secs == 25 * 3600
+             and _runs(tt, tt["trips"][tid]["service_id"], "20261231")]
+    assert len(at_25) == 1, f"two buses at 25:00 on New Year's Eve: {at_25}"
+    on_day = [t for t, trip in tt["trips"].items() if _runs(tt, trip["service_id"], "20261231")]
+    assert sorted(on_day) == ["e1", "s0", "s1", "s2"], "the three missing journeys are added, no more"

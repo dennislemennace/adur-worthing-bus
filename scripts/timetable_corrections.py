@@ -109,6 +109,7 @@ def signature(calendar: dict, calendar_dates: dict, entry: dict) -> tuple:
     sig = entry["signature"]
     wrong, right, pair = entry["from_date"], entry["to_date"], sig["pair_date"]
     school = sig.get("school_dates", [])
+    before, after = _stamp(_day(wrong) - timedelta(days=1)), _stamp(_day(wrong) + timedelta(days=1))
     with_wrong = with_right = 0
     for sid, exc in calendar_dates.items():
         cal = calendar.get(sid)
@@ -117,7 +118,9 @@ def signature(calendar: dict, calendar_dates: dict, entry: dict) -> tuple:
         kind = exc.get(pair)
         if kind is None:
             continue
-        if exc.get(wrong) == kind:
+        # A removal in a run of removed days is an ordinary break, which the
+        # mover leaves alone; it is no evidence of the error either.
+        if exc.get(wrong) == kind and exc.get(before) != kind and exc.get(after) != kind:
             with_wrong += 1
         if exc.get(right) == kind and not any(exc.get(s) == kind for s in school):
             with_right += 1
@@ -169,6 +172,8 @@ def restore_only_day(calendar: dict, calendar_dates: dict, entry: dict) -> list:
         days = (end - start).days + 1
         if days < 1 or days > span:
             continue
+        if any(v == "1" for v in exc.values()):
+            continue        # it runs on a day of its own, inside its dates or not
         runs = False
         for i in range(days):
             d = start + timedelta(days=i)
@@ -272,9 +277,30 @@ def run_like(timetable: dict, entry: dict) -> list:
     only = set(entry["only_routes"]) if entry.get("only_routes") else None
     route = timetable["routes"]
 
+    # A journey the operator's data already runs on the day (same route, first
+    # stop and time) is not added again: at the stand-down share some are
+    # already there, and copying the whole reference day ran them twice.
+    first = {}
+    for stop_id, entries in (timetable.get("stop_times") or {}).items():
+        for secs, tid, seq, *_ in entries:
+            if tid not in first or seq < first[tid][0]:
+                first[tid] = (seq, stop_id, secs)
+
+    def journey(tid):
+        f = first.get(tid)
+        return (trips[tid].get("route_id", ""), f[1], f[2]) if f else None
+
+    already = {journey(t) for t, trip in trips.items()
+               if (route.get(trip.get("route_id", "")) or {}).get("noc") == noc
+               and _runs(calendar.get(trip.get("service_id", "")), calendar_dates.get(trip.get("service_id", ""), {}), day)
+               and journey(t) is not None}
+
     def is_held(tid):
         name = (route.get(trips[tid].get("route_id", "")) or {}).get("short_name")
-        return name in held_back or (only is not None and name not in only)
+        return (name in held_back or (only is not None and name not in only)
+                or journey(tid) in already)
+
+    used = set(calendar) | set(calendar_dates) | {t.get("service_id", "") for t in trips.values()}
 
     by_service = defaultdict(list)
     for tid, trip in trips.items():
@@ -290,7 +316,12 @@ def run_like(timetable: dict, entry: dict) -> list:
         if len(held) == len(tids):
             continue
         if held:
-            twin = f"{sid}~{entry['id']}"
+            # A fresh name: one already in use would overwrite another
+            # service's calendar.
+            twin, n = f"{sid}~{entry['id']}", 2
+            while twin in used:
+                twin, n = f"{sid}~{entry['id']}~{n}", n + 1
+            used.add(twin)
             if sid in calendar:
                 calendar[twin] = dict(calendar[sid])
             calendar_dates[twin] = dict(exc)
