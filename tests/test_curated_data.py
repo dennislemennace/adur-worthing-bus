@@ -1324,8 +1324,10 @@ def test_the_comparison_file_says_what_each_figure_divides_and_when():
     sussex = json.loads((root / "data/regional/ward_buses_sussex.json").read_text())
     for key in ("generated_on", "as_of", "data_version", "caveats", "measures", "areas"):
         assert doc.get(key), f"comparisons.json lacks {key}"
-    assert doc["as_of"] == sussex["measured_week"]["monday"] == loc["measured_week"]["monday"], \
+    assert doc["measured_week"]["monday"] == sussex["measured_week"]["monday"] == loc["measured_week"]["monday"], \
         "comparisons.json, the Sussex ward figures and the ward cards describe different weeks"
+    # as_of is when the figures were worked out, never a future service day.
+    assert doc["as_of"] == doc["generated_on"], "as_of is the build date; the week is measured_week"
     assert all(c.get("text") and c.get("direction") for c in doc["caveats"]), \
         "a caveat that does not say which way its bias runs"
     by_level = {}

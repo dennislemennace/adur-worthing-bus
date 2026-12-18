@@ -106,3 +106,13 @@ test("councils and wards side by side: each row only where it is measured, compa
   const body = fn("compareBodyHtml")(DOC, ["council-west-sussex", ward.id], []);
   assert.doesNotMatch(body, /<figure class="bars">/, "one value per chart is not a comparison");
 });
+
+test("council figures say which DfT release and when it was read, and every caveat says which way it leans", () => {
+  const pick = ids => ids.map(id => DOC.areas.find(a => a.id === id));
+  const html = fn("compareTableHtml")(DOC, pick(["council-west-sussex", "council-east-sussex"]));
+  assert.match(html, /read \d{1,2} [A-Z][a-z]+ \d{4}|read \d{4}-\d{2}-\d{2}/, "the DfT read date was cut off");
+  const method = fn("compareMethodHtml")(DOC);
+  assert.match(method, /DfT bus statistics/, "the council figures' source is not credited");
+  assert.ok(DOC.caveats.every(c => !/^see the text$/i.test(c.direction)), "a caveat leaving its lean to the reader");
+  assert.ok(DOC.measured_week && DOC.measured_week.monday, "the week measured, apart from when it was worked out");
+});

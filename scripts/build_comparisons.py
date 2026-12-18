@@ -262,7 +262,10 @@ def build(buses: dict, census_doc: dict, today: str | None = None, dft: dict | N
                      "by hand. Schema checked by tests/test_curated_data.py; figures by "
                      "tests/test_comparisons_build.py."),
         "generated_on": today or date.today().isoformat(),
-        "as_of": week.get("monday") or buses.get("generated_on"),
+        # When the figures were worked out; the week they describe is apart
+        # from it, and can be a future week (a feed covers the weeks ahead).
+        "as_of": today or date.today().isoformat(),
+        "measured_week": week,
         "data_version": {
             "timetable": (f"published timetable for the week of {week.get('monday')} (Saturday {week.get('saturday')}, "
                           f"Sunday {week.get('sunday')}), whole routes, ward figures built {buses.get('generated_on')}"
@@ -278,7 +281,9 @@ def build(buses: dict, census_doc: dict, today: str | None = None, dft: dict | N
             **({"dft": {"file": "data/dft_bus_by_authority.json", "source_url": (dft.get("source") or {}).get("source_url"),
                         "licence": (dft.get("source") or {}).get("licence")}} if dft else {}),
         },
-        "caveats": CAVEATS + [{"text": f"Council figures: {c}", "direction": "see the text"} for c in dft.get("caveats", [])],
+        "caveats": CAVEATS + [{"text": f"Council figures: {c}",
+                               "direction": "indeterminate: it could favour any of the councils compared"}
+                              for c in dft.get("caveats", [])],
         "measures": MEASURES + (COUNCIL_MEASURES if dft else []),
         "areas": areas,
     }
@@ -297,7 +302,7 @@ def main() -> None:
     wards = sum(1 for a in doc["areas"] if a["level"] == "ward")
     councils = sum(1 for a in doc["areas"] if a["level"] in COUNCIL_LEVELS)
     print(f"comparisons: {wards} wards, {len(doc['areas']) - wards - councils} districts, {councils} councils and comparators, "
-          f"week of {doc['as_of']} -> {args.out}")
+          f"week of {doc['measured_week'].get('monday')} -> {args.out}")
 
 
 if __name__ == "__main__":

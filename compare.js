@@ -121,8 +121,11 @@ function compareTableHtml(doc, chosen) {
     }).join("")}</tr>`).join("");
   const councils = chosen.some(a => a.level === "council" || a.level === "comparator");
   const wards = chosen.some(a => a.level === "ward" || a.level === "district");
-  const when = [wards ? `Buses in the week of ${cDate(doc.as_of)}; people at Census 2021` : "",
-    councils && doc.data_version.dft ? doc.data_version.dft.replace(/, read .*$/, "") : ""].filter(Boolean).join(". ");
+  // The week measured, not when it was worked out; and the DfT release with
+  // the day it was read.
+  const week = (doc.measured_week && doc.measured_week.monday) || doc.as_of;
+  const when = [wards ? `Buses in the week of ${cDate(week)}; people at Census 2021` : "",
+    councils && doc.data_version.dft ? doc.data_version.dft : ""].filter(Boolean).join(". ");
   // The caption is said by a screen reader and shown above the box: inside a
   // table wider than a phone it was cut off at the edge.
   return `<p class="table-note" aria-hidden="true">${cEsc(when)}</p>
@@ -138,7 +141,8 @@ function compareMethodHtml(doc) {
     <h2>What could make these wrong</h2>
     <ul class="caveats">${doc.caveats.map(c => `<li>${cEsc(c.text)} <span class="lean">Which way it leans:
       ${cEsc(c.direction)}.</span></li>`).join("")}</ul>
-    <p class="source">Data: ${cEsc(doc.data_version.timetable)}; ${cEsc(doc.data_version.census)}. Worked out on
+    <p class="source">Data: ${cEsc(doc.data_version.timetable)}; ${cEsc(doc.data_version.census)}${
+      doc.data_version.dft ? `; ${cEsc(doc.data_version.dft)}` : ""}. Worked out on
       ${cEsc(cDate(doc.generated_on))} by <a href="https://github.com/dennislemennace/adur-worthing-bus/blob/main/scripts/build_comparisons.py">scripts/build_comparisons.py</a>
       from the published timetable and the census. The figures themselves:
       <a href="data/comparisons.json">data/comparisons.json</a>.</p>`;
