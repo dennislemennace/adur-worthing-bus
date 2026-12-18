@@ -1,0 +1,42 @@
+{
+ "_comment": "What Stop Report's data files are now, for the app to fetch only what changed. Written by scripts/regional/build_stop_report_version.py; do not edit by hand.",
+ "schema_version": 1,
+ "generated_on": "2026-12-18",
+ "files": {
+  "contacts.json": {
+   "bytes": 6615,
+   "sha256": "c2fd9ab46b34b3b4116533ecedddaad65ebc961624837a07bd2cb9c25672e0ac",
+   "as_of": "2026-12-17"
+  },
+  "responsibility.json": {
+   "bytes": 3658,
+   "sha256": "86c2dc8825fc60caecc49b0f83b8d9e1602255a9981e0ad8076d62b9fc513774",
+   "as_of": "2026-12-17"
+  },
+  "elements.json": {
+   "bytes": 3216,
+   "sha256": "6d04efe10ff7b52818c3dee3beeffbe90b4fd2bacfa082507db6c4dd09d7ffb8",
+   "as_of": null
+  },
+  "templates.json": {
+   "bytes": 1655,
+   "sha256": "7261023b6472a8619eca751f827de5777baa93005001d36ac69980a71e5950d6",
+   "as_of": null
+  },
+  "stops/440.json": {
+   "bytes": 632114,
+   "sha256": "6718ca8be8e5b705018697c77f36b3925b0922bc858ee1b6b8007794385443d0",
+   "as_of": null
+  },
+  "stops/149.json": {
+   "bytes": 191580,
+   "sha256": "cb60341e13b6ae278c86a79a5d2a94a1abed1482dec7a2673e7e1760b3b1c80e",
+   "as_of": null
+  },
+  "stops/140.json": {
+   "bytes": 424342,
+   "sha256": "5f324fc329899fd3294d9002386d272f27dd4f90f37d3086981d77f853e39766",
+   "as_of": null
+  }
+ }
+}

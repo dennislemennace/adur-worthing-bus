@@ -1,6 +1,6 @@
 # Express shortcuts: the two examples, worked (27 November 2026)
 
-Batch 6 of `docs/PLAN_2026-11-26.md`. You gave two examples: the 6 and the
+You gave two examples: the 6 and the
 1X, and the 46 and the 2. Both were worked from the served timetable (build of
 26 November, weekday Wednesday 2 December 2026), journeys on the stretch the
 two routes share, in the same direction.

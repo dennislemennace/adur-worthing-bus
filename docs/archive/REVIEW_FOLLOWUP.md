@@ -1,4 +1,4 @@
-# Review follow-up — Claude's working-tree changes
+# Review follow-up — working-tree changes
 
 ## Subsequent timetable release — 8 September 2026
 
@@ -52,7 +52,7 @@ It serves the local frontend and proxies API calls to the **deployed Render API*
 - Node frontend/Worker suites: **242 passed**, approximately 0.29 seconds.
 - Current timetable semantic gate: **failed**; 1,360,684 stop-time rows, **zero** preserving times at or beyond 24:00.
 - Small isolated probes reproduced the station-search error, two remaining departure omissions, Worker fail-open behaviour and insufficient database/readiness checks.
-- The full browser suite was **not rerun**. Claude's reported 188 browser checks are not independently recertified here, and the visual adjustments below are described as code changes, not a new visual sign-off.
+- The full browser suite was **not rerun**. The 188 browser checks reported earlier are not independently recertified here, and the visual adjustments below are described as code changes, not a new visual sign-off.
 
 Local test versions were Python **3.14.6** and Node **24.15.0**. They differ from the newly configured CI versions; this matters below.
 
@@ -160,7 +160,7 @@ The two headline examples are improved, but the broader acceptance/route-validit
 
 ## Design follow-through
 
-The mobile failure-label override and wider desktop reading columns are present in `style.css:2882` and the final reading-view media query. That confirms Claude made those changes; it does not replace visual review.
+The mobile failure-label override and wider desktop reading columns are present in `style.css:2882` and the final reading-view media query. That confirms those changes were made; it does not replace visual review.
 
 The new search styles use undefined `--surface`, `--border` and `--accent` variables (`style.css:5326`, `style.css:5365`), instead of the project's `--color-*` tokens. In particular they fall back to white surfaces even in dark mode. Correct these and include the new search states in the next focused visual check.
 

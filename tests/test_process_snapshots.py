@@ -479,7 +479,7 @@ def test_a_bus_running_two_journeys_keeps_both(tt):
 # ── Provenance ──────────────────────────────────────────────
 
 def test_the_figures_say_which_timetable_produced_them(tmp_path, tt):
-    # Required by the evidence-provenance skill: the timetable is rebuilt
+    # Required by docs/EVIDENCE_PROVENANCE.md: the timetable is rebuilt
     # weekly, so a figure that cannot name its data cannot be reproduced.
     db = tmp_path / "timetable.sqlite"
     db.write_bytes(b"not a database")
@@ -490,7 +490,7 @@ def test_the_figures_say_which_timetable_produced_them(tmp_path, tt):
 
 
 def test_both_outputs_carry_their_provenance(tt, tmp_path):
-    # The house rule (.claude/skills/evidence-provenance): a derived figure
+    # The house rule (docs/EVIDENCE_PROVENANCE.md): a derived figure
     # ships with its method, its data version, when it was computed and what
     # would make it wrong. The review found all four missing from the payload.
     snaps = tmp_path / "raw"

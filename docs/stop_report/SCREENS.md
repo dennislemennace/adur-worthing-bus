@@ -1,8 +1,7 @@
-# Stop Report: screens (S0.6, text wireframes)
+# Stop Report: screens (text wireframes)
 
-Every screen of the Android app (S2) in words, for the owner to approve. The
-web version (S3) follows the same flow. Written 17 December 2026 from
-`docs/plans/STOP_REPORT.md`, sections 3 to 6.
+Every screen of the Android app in words, for the owner to approve. The
+web version follows the same flow. Written 17 December 2026.
 
 Throughout:
 - 48 dp targets;
@@ -105,4 +104,4 @@ Throughout:
 ## Open questions for the owner
 1. Should screen 9 offer "also report on FixMyStreet" for council-owned parts,
    if the councils use it (`docs/stop_report/CURATION.md`)?
-2. Final name and icon (plan, section 13, question 1).
+2. Final name and icon.

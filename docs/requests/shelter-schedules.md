@@ -1,7 +1,7 @@
 # Draft: asking each Sussex district and borough who owns its bus shelters
 
 For the owner to send (not sent by anyone yet). Written 17 December 2026 for
-Stop Report (`docs/plans/STOP_REPORT.md`, S0.1; `docs/stop_report/CURATION.md`).
+Stop Report (`docs/stop_report/CURATION.md`).
 One email to each body below, to its general enquiries or highways address.
 This is a request for help, not a Freedom of Information request. If no reply
 comes in 20 working days, the same questions can go to WhatDoTheyKnow as one.

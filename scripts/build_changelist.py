@@ -39,7 +39,7 @@ FIELD, RECORD = "\x1f", "\x1e"
 BULLET = re.compile(r"^[-*] +")
 # Lines never posted: an email address anywhere, or a trailer such as
 # Co-authored-by or Signed-off-by.
-PRIVATE = re.compile(r"\S+@\S+\.\w|^[A-Za-z][\w-]*-by:|^Claude-Session:", re.IGNORECASE)
+PRIVATE = re.compile(r"\S+@\S+\.\w|^[A-Za-z][\w-]*-by:|^[A-Za-z][\w-]*-Session:", re.IGNORECASE)
 MENTION = re.compile(r"(?<![\w`])@([A-Za-z0-9][\w-]*)")
 
 

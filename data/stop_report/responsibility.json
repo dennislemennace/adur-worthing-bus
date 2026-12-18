@@ -1,5 +1,5 @@
 {
- "_comment": "Stop Report (docs/plans/STOP_REPORT.md, S0.1): for an area and a part of a stop, who is responsible. DRAFT: West Sussex only, from the county's own page; every other area and every part not listed here is research still to do (docs/stop_report/CURATION.md). Schema checked by tests/test_curated_data.py.",
+ "_comment": "Stop Report: for an area and a part of a stop, who is responsible. DRAFT: West Sussex only, from the county's own page; every other area and every part not listed here is research still to do (docs/stop_report/CURATION.md). Schema checked by tests/test_curated_data.py.",
  "status": "draft",
  "areas": [
   {

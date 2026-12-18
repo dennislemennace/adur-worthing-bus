@@ -1,10 +1,10 @@
-"""A Connection Scan route-finder for Bus Service Watch (engine (b), W0.4).
+"""A Connection Scan route-finder for Bus Service Watch (engine (b) in docs/snls/SPIKE.md).
 
 Earliest arrival from a set of starting stops, over one service day's
 connections (one bus going from one stop to the next), with short walks
 between nearby stops. A scenario removes routes by id; nothing else changes.
 
-Deliberately simple, so the W0.4 spike can time it and check it against r5py:
+Deliberately simple, so the engine trial can time it and check it against r5py:
 - walking links are straight-line distance x 1.3 at 4.8 km/h, up to
   MAX_WALK_M, one hop (r5py walks the OpenStreetMap network instead);
 - no minimum change time at a stop;

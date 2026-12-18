@@ -1,5 +1,5 @@
 {
-  "_comment": "Administrative areas the site compares directly either side of the council boundary. An area marked night_only is used by the night comparison and nowhere else. Polygons are stored rather than fetched so the evidence build is reproducible offline and the figures cannot silently move when a remote service changes. Rings follow the ArcGIS convention; membership is decided by the even-odd rule across all rings, so an enclosed hole counts as outside. See scripts/build_evidence.py and .claude/skills/evidence-provenance.",
+  "_comment": "Administrative areas the site compares directly either side of the council boundary. An area marked night_only is used by the night comparison and nowhere else. Polygons are stored rather than fetched so the evidence build is reproducible offline and the figures cannot silently move when a remote service changes. Rings follow the ArcGIS convention; membership is decided by the even-odd rule across all rings, so an enclosed hole counts as outside. See scripts/build_evidence.py and docs/EVIDENCE_PROVENANCE.md.",
   "source": {
     "name": "ONS Open Geography Portal",
     "datasets": [

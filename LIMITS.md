@@ -103,12 +103,11 @@ background rather than on the request that happens to come next.
   endpoint stays as the fallback. Keep the file under 250 KB gzipped: the
   lines are thinned to 4 m, and a change that thickens them should be a
   deliberate one.
-- Pages serves `data/comparisons.json` (17 December 2026; ~34 KB, ~5 KB
-  gzipped), the compare page's figures, rebuilt weekly by
-  `scripts/build_comparisons.py` from local files only (no external call).
-  Fetched only by `compare.html`. It grows to every Sussex ward once the
-  regional build lands (docs/plans/COMPARISON_TOOL.md, step 3): re-measure it
-  then, and split it by district if it passes ~250 KB gzipped.
+- Pages serves `data/comparisons.json` (169 KB, 21 KB gzipped, for all 264
+  Sussex wards since 17 December 2026), the compare page's figures, rebuilt
+  weekly by `scripts/build_comparisons.py` in the Sussex network run, from
+  local files only (no external call). Fetched only by `compare.html`. Split
+  it by district if it passes ~250 KB gzipped.
 - Pages serves `brand/og-card.png` (142 KB), the preview picture that link
   unfurlers (Reddit, Facebook, WhatsApp, Slack) fetch once per shared address
   and cache. Not loaded by visitors' browsers.
@@ -543,7 +542,7 @@ flag — the schema is a map of the surface.
   requests a run. The site never calls National Rail; the stops are saved in
   `data/rail_replacement_stops.json`.
 
-## The Sussex network and stop lists — by hand for now, weekly later
+## The Sussex network, stop lists and ward figures — weekly
 
 - `scripts/regional/build_network.py` downloads the same BODS South East GTFS
   the weekly timetable build does (354 MB on 17 December 2026) and writes the
@@ -562,6 +561,12 @@ flag — the schema is a map of the surface.
   It publishes the network to the rolling release `sussex-network-latest`
   (with its SHA-256) and commits the stop lists when they change; each
   carries its build date, so expect one small commit a week.
+- The same run counts every Sussex ward's buses
+  (`data/regional/ward_buses_sussex.json`, about 285 KB, never fetched by a
+  page) and rebuilds `data/localities.json` (85 KB) and `data/comparisons.json`
+  (169 KB, 21 KB compressed) from it, and writes `data/stop_report/version.json`
+  (2 KB), which the Stop Report app fetches at most once a day. Local files
+  only, apart from one ONS request for ward names: no extra quota.
 
 ## DfT bus statistics — councils on the compare page, by hand, yearly
 
@@ -787,7 +792,7 @@ Added 23 September 2026, measured on that day's timetable rather than estimated.
   publication bundle. No new upload path, no new request. On 23 September it held
   2,824 scheduled trips over 197 route patterns and 1,135 run-time profiles:
   **about 236 KB gzipped a day**, roughly 15–20% on top of the observation file
-  itself. (The plan estimated 30–50 KB; run times vary far more per trip than
+  itself. (30–50 KB was expected; run times vary far more per trip than
   assumed, so profiles barely deduplicate. Delta encoding would save about 20%
   and was declined: plain offsets are easier to audit.) At that rate a year of
   recorded timetables is under 90 MB of release storage. Publication refuses a
@@ -815,3 +820,16 @@ Added 23 September 2026, measured on that day's timetable rather than estimated.
   and is labelled approximate. Filling those from OSRM would mean hundreds of
   requests a night against a public demo server's fair-use terms, so it is not
   done.
+
+## Bus Service Watch origins — by hand, once
+
+`scripts/snls/origins.py` places every Sussex output area (5,573) and says who
+lives there. One run, 18 December 2026, about 20 seconds: 28 POSTed queries to
+the ONS Output Areas (2021) boundary layer (attributes only, no shapes), two
+Nomis tables for the Sussex output areas (TS007B under-16 bands, ~17,000 rows;
+TS038, 5,573 rows) and one for the 13 district totals, plus the English Indices
+of Deprivation 2025 File 7 CSV from GOV.UK (9.9 MB, saved under `build/snls/`).
+No keys, no accounts. The rows (`build/snls/origins.csv`, ~800 KB) stay out of
+git; `data/snls/origins_summary.json` (small) is committed. Rerun only when an
+input changes (a new Census, new IoD, or the centroid file).
+

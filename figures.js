@@ -1,8 +1,7 @@
 /* Key figures: figures.html
  *
  * The site's headline numbers on one page, each with its denominator, how it
- * was made, when, and what would make it wrong (.claude/skills/
- * evidence-provenance). The boundary and identification figures are read
+ * was made, when, and what would make it wrong (docs/EVIDENCE_PROVENANCE.md). The boundary and identification figures are read
  * from the files the pipeline publishes, so they cannot drift from the site;
  * the two replay results quote their write-ups and say when they were made.
  */

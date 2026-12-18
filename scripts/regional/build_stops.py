@@ -2,7 +2,7 @@
 """Write data/stop_report/stops/{440,149,140}.json: every Sussex bus stop with
 its routes, operators, NaPTAN details, ward and district.
 
-Stop Report S1.1 (docs/plans/STOP_REPORT.md): the app finds a stop and words
+Stop Report: the app finds a stop and words
 its emails from these ("High Street (Stop A, buses heading west)"), and routes
 shelter reports by district. The comparison tool's Sussex wards (step 3) use
 the same ward assignment. One file per ATCO area, so the web page loads only
@@ -126,7 +126,7 @@ def build(gtfs: Path, naptan_text: str, wards: dict, today: str | None = None) -
                          n.get("street", ""), n.get("locality", ""), district, ward, round(s["lat"], 5), round(s["lon"], 5),
                          sorted(s["routes"], key=lambda r: (len(r), r)), sorted(op_index[o] for o in s["ops"] if o)])
         files[prefix] = {
-            "_comment": (f"Every {area} bus stop with a bus in the Sussex network, for Stop Report (S1.1). Written by "
+            "_comment": (f"Every {area} bus stop with a bus in the Sussex network, for Stop Report. Written by "
                          "scripts/regional/build_stops.py; do not edit by hand. Each stop is a row in the order of 'fields'; "
                          "'operators' holds indexes into the operator list. Schema checked by tests/test_curated_data.py."),
             "built_on": today or date.today().isoformat(), "area": area, "atco_prefix": prefix,

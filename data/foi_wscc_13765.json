@@ -1,5 +1,5 @@
 {
-  "_comment": "Figures worked out from West Sussex County Council's reply to FOI/13765, for the Network Updates article 'foi-west-sussex-reply-bus-funding'. Inputs are typed in from the reply, its spreadsheet and the sources named on each block. `figures` is written by scripts/build_foi_figures.py and checked by tests/test_curated_data.py, which also checks that the article quotes them as worked out. Caveat directions are relative to Adur's shortfall. See .claude/skills/evidence-provenance.",
+  "_comment": "Figures worked out from West Sussex County Council's reply to FOI/13765, for the Network Updates article 'foi-west-sussex-reply-bus-funding'. Inputs are typed in from the reply, its spreadsheet and the sources named on each block. `figures` is written by scripts/build_foi_figures.py and checked by tests/test_curated_data.py, which also checks that the article quotes them as worked out. Caveat directions are relative to Adur's shortfall. See docs/EVIDENCE_PROVENANCE.md.",
   "id": "wscc-foi-13765-bsip",
   "headline": "Adur received £2.87 per resident from West Sussex's BSIP spending on real-time displays, against £5.84 in Worthing and £4.62 across the county.",
   "as_of": "2026-10-27",

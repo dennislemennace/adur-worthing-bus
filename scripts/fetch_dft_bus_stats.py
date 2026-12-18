@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Write data/dft_bus_by_authority.json: DfT's published bus statistics for the
-Sussex councils and their comparators, for the compare page's council level
-(docs/plans/COMPARISON_TOOL.md, step 2).
+Sussex councils and their comparators, for the compare page's council level.
 
 By hand, about once a year when DfT publishes its annual bus statistics (the
 tables were last updated on GOV.UK on 9 December 2026). Reads three tables:

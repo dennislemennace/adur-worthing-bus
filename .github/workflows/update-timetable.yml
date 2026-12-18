@@ -263,7 +263,7 @@ jobs:
         if: always()
         run: python scripts/check_freshness.py --notices "$NOTICES" || true
 
-      # Known vulnerabilities in the API's pinned packages (audit problem 13).
+      # Known vulnerabilities in the API's pinned packages.
       # A warning and an issue, not a failed check: CI gates deploys, and an
       # advisory published overnight must not hold up an urgent fix.
       # Dependabot's weekly pull request is what fixes it.

@@ -37,8 +37,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DISTRICTS = {"E07000223": "Adur", "E07000229": "Worthing", "E06000043": "Brighton and Hove"}
 # --sussex: all 13 Sussex districts, for the comparison tool's Sussex wards
-# (docs/plans/COMPARISON_TOOL.md, step 3) and Bus Service Watch's origins
-# (W1.4, from --oa-out).
+# and Bus Service Watch's origins (from --oa-out).
 SUSSEX = {"E07000223": "Adur", "E07000224": "Arun", "E07000225": "Chichester", "E07000226": "Crawley",
           "E07000227": "Horsham", "E07000228": "Mid Sussex", "E07000229": "Worthing",
           "E06000043": "Brighton and Hove", "E07000061": "Eastbourne", "E07000062": "Hastings",
@@ -99,7 +98,7 @@ def fetch_table(dataset: str, column: str, districts: dict = DISTRICTS) -> str:
 
 def by_output_area(lookup: dict, cars_csv: str, age_csv: str) -> str:
     """The same counts per output area, as CSV, for Bus Service Watch's
-    origins (W1.4): each output area with its ward."""
+    origins: each output area with its ward."""
     oas = defaultdict(lambda: {"households": 0, "households_no_car": 0, "residents": 0, "residents_65_plus": 0})
     for row in csv.DictReader(io.StringIO(cars_csv)):
         name, n = row["C2021_CARS_5_NAME"], int(row["OBS_VALUE"])

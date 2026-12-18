@@ -653,7 +653,7 @@ def test_journey_presets_schema():
 def _known_stop_ids():
     """The stops the timetable knows: from the database when it is here, else
     from data/stops.json, which the weekly rebuild writes from that database.
-    So the check runs in CI too, instead of skipping there (audit problem 8)."""
+    So the check runs in CI too, instead of skipping there."""
     db = ROOT / "data" / "timetable.sqlite"
     if db.exists():
         import sqlite3
@@ -723,7 +723,7 @@ def test_journey_time_preset_stops_exist():
 #
 # A cited fare carries source_url and checked_on. A number this site works out
 # for itself has to carry more: the method, the data it came from, when it was
-# computed, and what would make it wrong. See .claude/skills/evidence-provenance.
+# computed, and what would make it wrong. See docs/EVIDENCE_PROVENANCE.md.
 
 def test_boundary_evidence_carries_its_provenance():
     data = _load("boundary_evidence.json")
@@ -1306,7 +1306,7 @@ def test_the_comparison_file_says_what_each_figure_divides_and_when():
     """compare.html (17 December 2026) puts derived figures side by side, so
     each carries its unit, what it counts and divides by, its method, and the
     week, and the file says which way each known bias runs
-    (.claude/skills/evidence-provenance). Built by scripts/build_comparisons.py
+    (docs/EVIDENCE_PROVENANCE.md). Built by scripts/build_comparisons.py
     from the Sussex ward figures in the same run as Route view's ward cards, so
     all three describe the same week."""
     import json
@@ -1392,7 +1392,7 @@ def test_the_sussex_stop_lists_are_whole_placed_and_small():
         assert len(gzip.compress(path.read_bytes())) < 250_000, f"{area}: over 250 KB compressed"
 
 def test_stop_report_says_where_every_address_came_from():
-    """Stop Report (docs/plans/STOP_REPORT.md) sends people's reports to the
+    """Stop Report sends people's reports to the
     address these files name, so every address carries the page it was read
     from and the date, every rule names a part the app offers, and every
     contact a rule points at exists. Schema only: whether an address has gone
@@ -1571,7 +1571,7 @@ def test_stop_osm_carries_its_licence_and_only_known_values():
 # of route support crossing into Brighton & Hove, and what the reply leaves
 # unaccounted for. They live in data/foi_wscc_13765.json with their inputs,
 # sources, method and caveats, and are checked here against both, so the prose
-# and the data cannot drift apart (.claude/skills/evidence-provenance).
+# and the data cannot drift apart (docs/EVIDENCE_PROVENANCE.md).
 FOI_ARTICLE = "foi-west-sussex-reply-bus-funding"
 
 
@@ -1784,7 +1784,7 @@ def test_the_sussex_ward_figures_say_how_and_for_which_week():
     """data/regional/ward_buses_sussex.json (scripts/regional/build_ward_buses.py)
     is where every ward's bus figures come from, for Route view's cards and
     compare.html alike: it names its week, method, caveats and network, and
-    each ward lists the stops it counted (.claude/skills/evidence-provenance)."""
+    each ward lists the stops it counted (docs/EVIDENCE_PROVENANCE.md)."""
     import json
     import re
     from datetime import date
@@ -1804,3 +1804,39 @@ def test_the_sussex_ward_figures_say_how_and_for_which_week():
         for d in ("monday", "saturday", "sunday"):
             day = w["days"][d]
             assert day["routes"] == len(day["route_list"]), (w["name"], d)
+
+
+def test_stop_report_version_file_matches_what_it_describes():
+    """data/stop_report/version.json (scripts/regional/build_stop_report_version.py):
+    the app fetches it at most once a day and downloads only files whose hash
+    has changed, so a hash that no longer
+    matches its file would leave every phone on the old addresses."""
+    import hashlib
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    doc = json.loads((root / "data/stop_report/version.json").read_text())
+    assert doc["schema_version"] >= 1 and doc["generated_on"]
+    names = set(doc["files"])
+    assert {"contacts.json", "responsibility.json", "elements.json", "templates.json",
+            "stops/440.json", "stops/149.json", "stops/140.json"} <= names
+    for name, meta in doc["files"].items():
+        data = (root / "data/stop_report" / name).read_bytes()
+        assert meta["sha256"] == hashlib.sha256(data).hexdigest() and meta["bytes"] == len(data), \
+            f"version.json is stale for {name}: run scripts/regional/build_stop_report_version.py"
+
+
+def test_bus_service_watch_origins_say_how_and_add_up():
+    """data/snls/origins_summary.json (scripts/snls/origins.py): which
+    centroids, method, sources with licences, caveats that say which way they
+    lean, and every district within 0.5% of the Census's own total."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    doc = json.loads((root / "data/snls/origins_summary.json").read_text())
+    for key in ("generated_on", "method", "centroids", "sources", "caveats", "districts"):
+        assert doc.get(key), f"origins_summary.json lacks {key}"
+    assert doc["output_areas"] >= 5000 and len(doc["districts"]) == 13
+    assert all(s.get("licence") and s.get("url") for s in doc["sources"])
+    assert all(c.get("text") and c.get("direction") for c in doc["caveats"])
+    assert all(d["within_half_a_percent"] for d in doc["districts"].values())

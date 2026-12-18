@@ -9,7 +9,7 @@ This is a review, not an implementation or deployment. Findings below remain ope
 ## Scope and method
 
 - Reviewed repository `b9ad422` (`Give route 27 the Coaster livery`) and the public site at `https://worthingbrightonbus.co.uk/`. Public `app.js` matched the local file byte-for-byte during this audit: SHA-256 `4a3aae43a829adb425682bfee7ecd9818186ef9df52b66df65e62ba7f110abd1`.
-- Started with `CODE_CONTEXT_SNAPSHOT.md`, project conventions, `CLAUDE.md`, `LIMITS.md` and existing review material; checked current implementation rather than assuming the snapshot was current.
+- Started with the project conventions, `LIMITS.md` and existing review material; checked current implementation rather than assuming earlier notes were current.
 - Inspected rendered pages, screenshots, browser exceptions, computed styles, layout rectangles, accessibility-tree names, keyboard interactions, request timings and relevant HTML/CSS/JavaScript.
 - Ran the existing browser suite **once**, against the local preview: **196/196 checks passed**. Its five viewport sizes were 390×844, 320×568, 740×360, 768×1024 and 1440×900. Theme and dialog checks were included. Follow-up probes targeted uncovered behaviour rather than repeating that suite.
 - Used Chrome 153 headless with touch/device emulation. Detailed public-site probes used 390×844 CSS pixels, DPR 2; desktop inspection used 1440×900. Browser cache was disabled.

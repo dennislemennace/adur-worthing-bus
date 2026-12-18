@@ -1,5 +1,5 @@
-# The Sussex bus network and stop lists (Bus Service Watch W1.1, Stop Report
-# S1.4), rebuilt each week straight after the timetable, so both describe the
+# The Sussex bus network and stop lists (for Bus Service Watch and Stop
+# Report), rebuilt each week straight after the timetable, so both describe the
 # same BODS feed. The network (75 MB) is a release asset, never committed; the
 # stop lists are small and go to data/ for Pages (LIMITS.md). Every ward's
 # buses are counted from it, and Route view's ward cards and the compare page
@@ -45,6 +45,10 @@ jobs:
           python -u scripts/regional/build_stops.py \
             || echo "::warning::NaPTAN or the ONS did not answer; keeping last week's stop lists"
 
+      # What Stop Report's files are now, so the app fetches only what changed.
+      - name: Describe Stop Report's files for the app
+        run: python -u scripts/regional/build_stop_report_version.py
+
       # Every Sussex ward's buses, for the week the timetable run's statistics
       # measured (data/boundary_evidence.json), then Route view's ward cards
       # and the compare page from them. If any of the three fails, all three
@@ -89,7 +93,7 @@ jobs:
       - name: Commit the stop lists and ward figures
         run: |
           FILES="data/stop_report/stops/440.json data/stop_report/stops/149.json data/stop_report/stops/140.json
-                 data/regional/ward_buses_sussex.json data/localities.json data/comparisons.json"
+                 data/stop_report/version.json data/regional/ward_buses_sussex.json data/localities.json data/comparisons.json"
           if git diff --quiet -- $FILES; then
             echo "Stop lists and ward figures unchanged."
             exit 0

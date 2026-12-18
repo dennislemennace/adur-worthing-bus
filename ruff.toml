@@ -1,4 +1,4 @@
-# A minimal Python linter (audit plan, 28 Nov 2026): only pyflakes, the rules
+# A minimal Python linter (28 Nov 2026): only pyflakes, the rules
 # that find real faults — an undefined name, an import nothing uses, a
 # variable assigned and never read. No style rules and no formatter: the code
 # keeps its hand-aligned layout.

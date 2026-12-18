@@ -1,10 +1,9 @@
-# Bus Service Watch: the engine spike (W0.4, first half)
+# Bus Service Watch: the engine trial
 
 What it costs to answer "who loses what if this service goes", measured
-before anything is built on it (`docs/plans/BUS_SERVICE_WATCH.md`, W0.4;
-decision D-10 in `docs/snls/DECISIONS.md`).
+before anything is built on it (decision D-10 in `docs/snls/DECISIONS.md`).
 
-## The network (W1.1, built 17 December 2026)
+## The network (built 17 December 2026)
 
 `scripts/regional/build_network.py` on the BODS South East GTFS downloaded on
 17 December 2026. It took 2 minutes 50 seconds with the download, on the
@@ -20,7 +19,7 @@ owner's desktop.
 | Buffer box | latitude 50.636 to 51.256, longitude −1.075 to 0.974 |
 
 ATCO area 140 is East Sussex: its stops run from longitude −0.12 to 0.83 and
-include Eastbourne. This settles the plan's open question (D4).
+include Eastbourne. This settles which code East Sussex uses (source D4).
 
 ## Engine (b): Connection Scan, plain Python (`scripts/snls/csa.py`)
 
@@ -98,12 +97,53 @@ walking links at 800 m, to see how much of the difference is method and how
 much is error. If they then agree within 2 minutes for 95% of pairs, engine
 (b) could do more than prune.
 
+## The like-for-like rerun (17 December 2026), and the decision
+
+**The owner approved the combined method on 17 December 2026** and asked for
+this rerun (Actions run 50186593087, `snls-spike.yml` with its new inputs).
+Same day, departure, origins and network as before, with the engines set up
+alike: r5py with a 1-minute departure window (one departure, as engine (b))
+and walking at 4.8 km/h; engine (b) with walking links up to 800 m.
+
+| | First run | Like-for-like |
+|---|---|---|
+| Median difference, either way | 5 min | **0.9 min** |
+| Engine (b) minus r5py, median | +2.4 min | **0.0 min** |
+| Within 5 minutes | 50% | 76% |
+| Within 10 minutes | 77% | 85% |
+| Pairs both reach within 90 minutes | | 52,690 |
+| Reached by one engine only | | 4,223 r5py; 4,399 engine (b) |
+| Origins whose times the 700's removal changes | r5py 20, (b) 22 | r5py 22, (b) 22 |
+| r5py: network build, matrix, scenario build, matrix | 59.6, 3.6, 53.3, 2.7 s | 55.8, 3.1, 49.5, 2.7 s |
+
+Most of the first run's gap was set-up, not error: the departure window and
+the walking speed. What remains is a tail (15% of pairs differ by more than
+10 minutes, and about 8% of journeys one engine finds within 90 minutes and
+the other does not), most likely walking: engine (b) walks a straight line
+times 1.3, r5py the real streets, which round rivers, railways and the Downs
+and also let it walk to a stop engine (b) never links.
+
+That misses the bar set above (2 minutes for 95% of pairs), so **engine (b)
+filters and r5py scores** (D-10):
+
+1. For each service, engine (b) lists the origins whose best journeys use it,
+   **plus a margin**: any origin whose best journey without the service is
+   within 10 minutes of its best journey with it, and any origin within 800 m
+   of one of the service's stops. The margin covers the tail above, where
+   r5py's walking could find a use of the service that engine (b) does not.
+2. r5py runs the baseline for every origin once, and each service's scenario
+   only for its listed origins; every other origin keeps its baseline times.
+3. Before any score is published, the filter is compared with full runs: on 20
+   services, full r5py scenarios against the filtered ones. The filter is
+   kept only if no origin it drops changes by more than a minute in r5py.
+
+
 ## What this does not yet show
 
 - **Origins.** These searches start at stops. The real run starts at output
   area centroids, with walks to every stop within 1.2 km. That means more
   starting stops per search, but the same scan, so the cost should stay within
-  a small factor. Measure it when the origins (W1.4) exist.
+  a small factor. Measure it now the origins exist.
 - **Walking.** Straight-line distances are not the street network. Engine (a)
   walks OpenStreetMap; the comparison on 20 services (D-10) shows how much
   that changes.
@@ -117,5 +157,5 @@ much is error. If they then agree within 2 minutes for 95% of pairs, engine
    on the same day and origins.
 2. Compare the two engines' travel times on 20 services (D-10). Engine (b) is
    used only if it agrees within a tolerance set here first.
-3. A weekly workflow publishes the network as a release asset (W1.1), with
+3. A weekly workflow publishes the network as a release asset, with
    MobilityData's `gtfs-validator` run on it.

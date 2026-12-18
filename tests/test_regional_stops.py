@@ -1,4 +1,4 @@
-"""The Sussex stop lists (scripts/regional/build_stops.py, Stop Report S1.1):
+"""The Sussex stop lists (scripts/regional/build_stops.py, for Stop Report):
 each stop with a bus gets its NaPTAN details, routes, operators, ward and
 district, split by ATCO area."""
 import csv

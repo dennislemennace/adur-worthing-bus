@@ -1,9 +1,4 @@
----
-name: evidence-provenance
-description: How to publish a derived statistic on this advocacy site so it can be checked and defended. Use whenever a number that was computed rather than cited is about to appear in the UI, in data/, in a Network Updates article, or in anything sent to a councillor, officer or journalist.
----
-
-# Publishing a number you worked out yourself
+# Evidence provenance: publishing a number we worked out ourselves
 
 This site already handles *cited* facts well: every fare carries a `source_url`
 and a `checked_on`, and `pytest` refuses a price without them. It has no

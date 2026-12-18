@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""W0.4 spike, engine (b): time the Connection Scan engine on the Sussex network.
+"""Engine trial, engine (b): time the Connection Scan engine on the Sussex network.
 
     python scripts/snls/spike.py [--gtfs build/regional/sussex_bus.gtfs.zip] [--day 2027-01-12]
 

@@ -1,4 +1,4 @@
-"""The small things every page needs (audit problem 18, 27 November 2026):
+"""The small things every page needs (27 November 2026):
 its language, a way for search engines to find it, a page for a wrong
 address, and an accessibility statement people can reach."""
 import re

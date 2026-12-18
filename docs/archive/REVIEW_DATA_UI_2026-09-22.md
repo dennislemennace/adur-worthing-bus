@@ -6,7 +6,7 @@ Reviewed all **56 commits from `fb33311` to `ec9f12c`**, following the [19 Septe
 
 This is a review, with proposed corrections for each issue. Application code, published data and deployment have not been changed.
 
-Follow-up saved: [Claude Code implementation handoff](CLAUDE_HANDOFF_DATA_UI_2026-09-22.md), covering all findings and reference lessons, and [recurring-delay hotspot feasibility](../reliability/DELAY_HOTSPOT_FEASIBILITY_2026-09-22.md), with a reproducible local diagnostic. The handoff also records the persistent local cache of the exact reviewed public inputs.
+Follow-up saved: [recurring-delay hotspot feasibility](../reliability/DELAY_HOTSPOT_FEASIBILITY_2026-09-22.md), with a reproducible local diagnostic.
 
 ## Findings and proposed corrections
 

@@ -1,5 +1,5 @@
 {
- "_comment": "Bus Service Watch scorecard (docs/plans/BUS_SERVICE_WATCH.md W3.1; docs/snls/DECISIONS.md D-08, D-09, D-21, D-22). Fixed on 17 December 2026, before any Sussex service was scored. Never change a value after seeing results: a change is a new version with its own date, and the old one stays published beside it. Read by scripts/snls/score.py; checked by tests/test_snls_score.py.",
+ "_comment": "Bus Service Watch scorecard (docs/snls/DECISIONS.md D-08, D-09, D-21, D-22). Fixed on 17 December 2026, before any Sussex service was scored. Never change a value after seeing results: a change is a new version with its own date, and the old one stays published beside it. Read by scripts/snls/score.py; checked by tests/test_snls_score.py.",
  "version": 1,
  "fixed_on": "2026-12-17",
  "pass_fraction": "0.75",

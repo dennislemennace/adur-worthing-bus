@@ -1,7 +1,6 @@
-# Bus Service Watch: what the guidance and the manual say (W0.1, draft)
+# Bus Service Watch: what the guidance and the manual say (draft)
 
-Transcribed on 17 December 2026 for Bus Service Watch
-(`docs/plans/BUS_SERVICE_WATCH.md`, task W0.1). This is the record that code and
+Transcribed on 17 December 2026 for Bus Service Watch. This is the record that code and
 config must cite. It is **not yet the public method note**: that is written from
 it once the owner signs off the choices in `docs/snls/DECISIONS.md`.
 
@@ -182,7 +181,7 @@ and social value score" (p. 54).
 3. **Patronage is a fifth of the example's score and is not public.** Without
    it the example's maximum is 15, so its threshold of 15 would demand the top
    score on every other metric. Whatever we do, the threshold must be rescaled,
-   and the rescaling published (plan, section 6.7).
+   and the rescaling published.
 4. **Route F's operator** is "Z" on p. 54 and "Y" on p. 55.
 5. **Band edges.** Exactly 1,000 annual passengers falls in no band ("< 1,000",
    then "1,001–5,000"). The table on p. 54 says "Over 20,001" where the band is
@@ -199,6 +198,6 @@ the manual" can mean, so the method must state which reading it takes
 
 - Pp. 56–70: Figure 3 (the process for implementing the measure), the
   mitigation options table, and the example scenarios. They feed the watch's
-  wording (plan, section 7), not the scores.
+  wording, not the scores.
 - Annex A.2 of the manual (the "detailed description of each metric and
   additional metrics", p. 53), for the open-data substitutes in DECISIONS.md.

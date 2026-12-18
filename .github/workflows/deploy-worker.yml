@@ -1,7 +1,7 @@
 name: Deploy the Worker
 
 # The Worker is the recorder, the evidence server and the submission relay,
-# and until now it was deployed by hand from a laptop (audit problem 10):
+# and until now it was deployed by hand from a laptop:
 # production could differ from the tested repository, and nobody could tell.
 # This deploys it from `main` once the Worker's own tests pass.
 #
