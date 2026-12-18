@@ -7543,7 +7543,10 @@ function busMarkerName(vehicle, label) {
 }
 
 function createBusIcon(operatorRef, label, bearing, vehicle = null) {
-  const iconUrl  = vehicle ? iconForVehicle(vehicle, label) : iconForService(operatorRef, label);
+  // On Christmas Day every bus is a sleigh (festive.js); the number, the
+  // direction and the marker's name stay the same.
+  const sleigh = window.WBBFestive?.sleighIconUrl();
+  const iconUrl  = sleigh || (vehicle ? iconForVehicle(vehicle, label) : iconForService(operatorRef, label));
   const transform = iconTransformForBearing(bearing);
 
   let inner;
@@ -7618,7 +7621,9 @@ function updateBusMarkerInPlace(marker, label, bearing) {
     img.style.transform = iconTransformForBearing(bearing);
     // The picture follows the bus: its livery once the fleet list arrives,
     // or a new route's icon when it changes journey.
-    const url = marker._vehicle ? safeUrl(iconForVehicle(marker._vehicle, label)) : null;
+    // On Christmas Day, a sleigh (festive.js), which this used to put back.
+    const sleigh = window.WBBFestive?.sleighIconUrl();
+    const url = sleigh || (marker._vehicle ? safeUrl(iconForVehicle(marker._vehicle, label)) : null);
     if (url && img.getAttribute("src") !== url) img.setAttribute("src", url);
   }
 
@@ -9542,7 +9547,12 @@ function renderDepartures(data) {
 
   // Every row goes into the table and the filter decides which show, so
   // choosing a route can reach its departures beyond the first ten.
-  dom.departuresTbody.innerHTML = gone.join("") + departures.map(dep => buildDepartureRow(dep)).join("");
+  // At midnight on Christmas Eve, one row for the North Pole (festive.js),
+  // put in its place by time and kept apart from the real departures.
+  const rows = departures.map(dep => buildDepartureRow(dep));
+  const timed = departures.map(dep => new Date(dep.expected_departure || dep.aimed_departure).getTime());
+  dom.departuresTbody.innerHTML = gone.join("")
+    + (window.WBBFestive ? window.WBBFestive.withSantaRow(rows, timed) : rows).join("");
   restoreDeparturePlan();
   if (state.destinationNames) fitDestinations(dom.departuresTbody);
   else loadDestinationNames().then(() => fitDestinations(dom.departuresTbody));
