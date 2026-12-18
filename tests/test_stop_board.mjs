@@ -1111,6 +1111,19 @@ test("a bus that has left stays two minutes, saying so, at most two of them", ()
   assert.match(gone.join(""), /<span class="visually-hidden">, due at 14:34, no live position<\/span>/);
 });
 
+test("a late bus that left unseen stays its two minutes from when it was expected, not when it was due", () => {
+  // A 10:00 expected at 10:10 was shown departed at 10:10:30 and pruned at
+  // once: its row expired by the scheduled time.
+  const app = loadApp();
+  const now = Date.parse("2026-12-02T10:10:30Z");
+  const [row] = vm.runInContext("goneRowsFrom", app)([
+    { service: "7", destination: "Marina", departed: true, aimed_departure: "2026-12-02T10:00:00Z",
+      expected_departure: "2026-12-02T10:10:00Z" }], now);
+  assert.ok(row, "the late bus is shown as gone");
+  assert.match(row, /data-gone-at="2026-12-02T10:10:00.000Z"/, "it expires from when it was expected");
+  assert.match(plainText(row), /10:00 · no live position/, "and still says its scheduled time, unconfirmed");
+});
+
 test("the buses on the map are counted as the strip says, and the share is of those timed", () => {
   // 25 November 2026 feedback: headline figures for the live map.
   const app = loadApp();
@@ -1240,4 +1253,19 @@ test("two destinations sharing a place name keep their own names", () => {
   const row = vm.runInContext("buildDepartureRow", app)({ service: "025", operator: "NATX", destination: "Brighton",
     headsign: "Brighton, Station", aimed_departure: "2026-12-02T14:40:00Z" });
   assert.match(row, /data-headsign="Brighton, Station"/, "the row does not carry its headsign");
+});
+
+test("a slow next-times reply can't reopen the block a newer board hid", async () => {
+  const app = loadApp();
+  const host = { hidden: true, innerHTML: "" };
+  app.document.getElementById = (id) => (id === "board-next" ? host : null);
+  vm.runInContext(`state.selectedStop = { atcoCode: "4400AD0204" }; state.boardFilter = "60";`, app);
+  let answer;
+  app.apiFetch = () => new Promise(r => { answer = r; });
+  vm.runInContext("apiFetch = globalThis.apiFetch", app);
+  const pending = app.showBoardNext("60");
+  app.hideBoardNext();                          // a refresh found a 60 and hid the block
+  answer({ departures: [{ aimed_departure: "2026-12-02T15:00:00Z", service: "60" }] });
+  await pending;
+  assert.equal(host.hidden, true, "the old reply unhid the block");
 });

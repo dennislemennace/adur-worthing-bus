@@ -9651,8 +9651,12 @@ function applyBoardFilter() {
 
 const BOARD_NEXT_TTL_MS = 2 * 60 * 1000;
 const boardNextCache = new Map();
+// Bumped by every hide and every new lookup: a reply belongs to the lookup
+// that asked, and a newer board that hid the block outranks it.
+let boardNextGen = 0;
 
 function hideBoardNext() {
+  boardNextGen += 1;
   const host = document.getElementById("board-next");
   if (host) { host.hidden = true; host.innerHTML = ""; }
 }
@@ -9757,7 +9761,8 @@ async function showBoardNext(service) {
   const atco = state.selectedStop && state.selectedStop.atcoCode;
   if (!host || !atco) return;
   const key = `${atco}|${service || ""}`;
-  const current = () => state.selectedStop && state.selectedStop.atcoCode === atco
+  const gen = ++boardNextGen;
+  const current = () => gen === boardNextGen && state.selectedStop && state.selectedStop.atcoCode === atco
     && (state.boardFilter || null) === (service || null);
   const hit = boardNextCache.get(key);
   let data = hit && nowMs() - hit.at < BOARD_NEXT_TTL_MS ? hit.data : null;
@@ -10191,12 +10196,15 @@ const DEPARTED_ROWS = 2;
  *  where a tracked bus was seen past the stop (api/main.py departed_at),
  *  "14:30 · no live position" otherwise. Greyed, above the next bus, and
  *  not counted among the departures (25 November 2026 feedback). */
-function buildGoneRow({ service = "?", operator = "", destination = "", aimed = null, departedAt = null }) {
+function buildGoneRow({ service = "?", operator = "", destination = "", aimed = null, departedAt = null, expected = null }) {
   const colour = getRouteColour(service, operator);
   const textCls = pickTextOn(colour) === "dark" ? "service-badge--dark-text" : "service-badge--light-text";
   const left = departedAt ? new Date(departedAt) : null;
   const sched = aimed ? new Date(aimed) : null;
-  const goneAt = left || sched;
+  // Its two minutes run from when it left, else from when it was expected:
+  // a late bus timed from its scheduled time was pruned the moment it showed.
+  const due = expected ? new Date(expected) : null;
+  const goneAt = left || (due && !isNaN(due) ? due : null) || sched;
   const shown = left ? `Departed ${londonClock(left)}`
     : sched ? `${londonClock(sched)} · no live position` : "Gone";
   const spoken = left ? `departed at ${londonClock(left)}`
@@ -10219,7 +10227,8 @@ function goneRowsFrom(departures, now = nowMs()) {
     .sort((a, b) => a.at - b.at)
     .slice(-DEPARTED_ROWS)
     .map(({ d }) => buildGoneRow({ service: d.service || "?", operator: d.operator || d.operator_ref || "",
-      destination: prettifyName(d.destination) || "", aimed: d.aimed_departure, departedAt: d.departed_at }));
+      destination: prettifyName(d.destination) || "", aimed: d.aimed_departure, departedAt: d.departed_at,
+      expected: d.expected_departure }));
 }
 
 function buildDepartureRow(dep) {
@@ -11874,7 +11883,7 @@ function normaliseA11y(raw) {
     cvd: r.cvd === true,
     stepFree: r.stepFree === true,
     // The live view's language (i18n.js): one the site offers, or English.
-    lang: typeof r.lang === "string" && I18N_LANGUAGES.some(l => l.code === r.lang) ? r.lang : "en",
+    lang: typeof r.lang === "string" && i18nInstalled().some(l => l.code === r.lang) ? r.lang : "en",
   };
 }
 
@@ -11900,7 +11909,7 @@ function syncEnglishOnlyNote() {
 
 /** The picker's options, each language in its own words. Pure. */
 function languageOptionsHtml(selected) {
-  return I18N_LANGUAGES.map(l => `<option value="${escapeAttr(l.code)}" lang="${escapeAttr(l.code)}"${
+  return i18nInstalled().map(l => `<option value="${escapeAttr(l.code)}" lang="${escapeAttr(l.code)}"${
     l.dir === "rtl" ? ' dir="rtl"' : ""}${l.code === selected ? " selected" : ""}>${escapeHtml(l.name)}</option>`).join("");
 }
 
@@ -11995,7 +12004,8 @@ function syncA11yControls() {
   if (stepFree) stepFree.checked = s.stepFree;
   const langGroup = d.querySelector("#a11y-lang-group");
   const lang = d.querySelector("#a11y-lang");
-  if (langGroup) langGroup.hidden = !languagesAvailable();
+  // Hidden while English is the only language installed: a picker of one.
+  if (langGroup) langGroup.hidden = !languagesAvailable() || i18nInstalled().length < 2;
   if (lang) lang.innerHTML = languageOptionsHtml(s.lang);
   const note = d.querySelector("#a11y-lang-note");
   if (note) {
@@ -12563,7 +12573,7 @@ function ageDepartureBoard(now = clockNow()) {
           && !row.classList.contains("departure-row--cancelled") && row.insertAdjacentHTML;
         if (keep) {
           row.insertAdjacentHTML("beforebegin", buildGoneRow({ service: row.dataset.service, operator: row.dataset.operator,
-            destination: row.dataset.dest || "", aimed: row.dataset.aimed || iso }));
+            destination: row.dataset.dest || "", aimed: row.dataset.aimed || iso, expected: iso }));
           const plan = row.nextElementSibling;
           if (plan && plan.classList && plan.classList.contains("departure-plan")) plan.remove();
         }

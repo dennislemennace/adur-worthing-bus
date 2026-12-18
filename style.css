@@ -3558,8 +3558,8 @@ html.dark-mode .stop-cluster-icon {
 .home-card-head, .home-dep {
   width: 100%; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-.home-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm);
-  min-height: 30px; padding: 4px 0; }
+.home-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);
+  min-height: var(--target-min); padding: 4px 0; }
 .home-card-head:hover .home-card-open { text-decoration: underline; }
 .home-card-head:focus-visible, .home-dep:focus-visible { outline: 2px solid var(--color-link); outline-offset: 1px;
   border-radius: var(--radius-sm); }
@@ -3570,7 +3570,7 @@ html.dark-mode .stop-cluster-icon {
 .home-card-note { padding: 4px 0 6px; font-size: var(--font-size-sm); color: var(--color-text-muted); }
 .home-dep {
   display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm);
-  padding: 4px 0; border-top: 1px solid var(--color-border);
+  min-height: var(--target-min); padding: 4px 0; border-top: 1px solid var(--color-border);
 }
 .home-dep > span { min-width: 0; }
 .home-dep .service-badge { width: 42px; height: 30px; display: grid; place-items: center; border-radius: var(--radius-sm);
