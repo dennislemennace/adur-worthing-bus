@@ -122,3 +122,20 @@ test("a translation uses only the placeholders its English has, and carries no m
     }
   }
 });
+
+test("the picker offers only languages whose file is installed, and English when none is", () => {
+  // All seven listed languages pointed at files that did not exist: choosing
+  // Polish fell back to English while Settings still said Polish.
+  const code = readFileSync(join(ROOT, "i18n.js"), "utf8");
+  const ctx = vm.createContext({ console, fetch: async () => ({ ok: false }) });
+  vm.runInContext(code + "\nthis.LANGS = I18N_LANGUAGES; this.installed = i18nInstalled;", ctx);
+  const offered = ctx.installed().map(l => l.code);
+  assert.ok(offered.includes("en"));
+  for (const c of offered.filter(c => c !== "en")) {
+    assert.ok(existsSync(join(DIR, `${c}.json`)), `${c} is offered with no i18n/${c}.json`);
+  }
+  for (const f of FILES) {
+    const c = f.replace(/\.json$/, "");
+    assert.ok(offered.includes(c), `i18n/${f} exists but ${c} is not marked installed`);
+  }
+});

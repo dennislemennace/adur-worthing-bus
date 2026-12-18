@@ -29,6 +29,10 @@ test("nothing stored means every setting at its default", () => {
 });
 
 test("the language is one the site offers, or English", () => {
+  // Only a language whose file is installed is offered or kept: one without
+  // it showed English under its own name.
+  assert.equal(norm({ lang: "pl" }).lang, "en", "a language with no file installed was kept");
+  vm.runInContext("I18N_LANGUAGES.forEach(l => { l.installed = true; })", app);
   assert.equal(norm({ lang: "pl" }).lang, "pl");
   assert.equal(norm({ lang: "zh-Hans" }).lang, "zh-Hans");
   assert.equal(norm({ lang: "xx" }).lang, "en", "an unknown language was kept");
@@ -43,6 +47,8 @@ test("the language is one the site offers, or English", () => {
   assert.match(options, /<option value="ar" lang="ar" dir="rtl">العربية<\/option>/);
   assert.match(options, /<option value="fr" lang="fr" selected>Français<\/option>/);
   assert.equal((options.match(/<option /g) || []).length, 8);
+  vm.runInContext("I18N_LANGUAGES.forEach(l => { l.installed = l.code === 'en'; })", app);
+  assert.equal((vm.runInContext("languageOptionsHtml('en')", app).match(/<option /g) || []).length, 1);
 });
 
 test("a text size that is not one of the offered steps is ignored", () => {

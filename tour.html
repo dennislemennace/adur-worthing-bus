@@ -48,6 +48,7 @@
     }
     .slide.is-current { display: grid; }
     .slide:focus { outline: none; }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .slide-body { display: flex; flex-direction: column; min-width: 0; }
     .slide-kicker { margin: 0 0 1.6cqh; font-size: 2.3cqh; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
     .slide-title { margin: 0 0 2cqh; font-family: Fraunces, Georgia, serif; font-size: 6.4cqh; line-height: 1.15; }
@@ -161,7 +162,8 @@
     <span class="deck-spacer"></span>
     <span class="deck-hint">Arrow keys to move, F for full screen</span>
     <button type="button" class="deck-prev" id="deck-prev" aria-label="Previous slide">‹</button>
-    <span class="deck-counter" id="deck-counter" aria-live="polite"></span>
+    <span class="deck-counter" id="deck-counter"></span>
+    <span class="vh" id="deck-announce" aria-live="polite"></span>
     <button type="button" class="deck-next" id="deck-next" aria-label="Next slide">›</button>
     <button type="button" class="deck-full" id="deck-full">Full screen</button>
     <button type="button" id="deck-print">Print or save as PDF</button>

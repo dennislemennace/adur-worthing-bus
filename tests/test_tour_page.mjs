@@ -61,3 +61,49 @@ test("the slides are kept out of search engines while the tour is a draft", () =
   assert.equal(noindex, Boolean(TOUR.preview_only),
     TOUR.preview_only ? "a draft tour is open to search engines" : "the approved tour still says noindex");
 });
+
+function fakeDeck({ narrow }) {
+  const handlers = {};
+  const el = (extra = {}) => ({ handlers: {}, addEventListener(t, f) { this.handlers[t] = f; },
+    classList: { toggle() {} }, style: {}, textContent: "", focused: false, focus() { this.focused = true; },
+    closest: () => null, offsetParent: narrow ? null : {}, ...extra });
+  const slides = [0, 1, 2].map(i => el({ querySelector: () => ({ textContent: `Slide ${i + 1}` }) }));
+  const ids = { "deck-counter": el(), "deck-progress": el(), "deck-prev": el(), "deck-next": el(),
+                "deck-full": el({ clicked: 0, click() { this.clicked += 1; } }), "deck-print": el(), "deck-announce": el() };
+  const ctx = loadPage();
+  ctx.document = { getElementById: id => ids[id] || null, addEventListener: (t, f) => { handlers[t] = f; },
+                   documentElement: {}, fullscreenElement: null };
+  ctx.history = { replaceState() {} };
+  ctx.location = { hash: "" };
+  ctx.tourDeck({ querySelectorAll: () => slides });
+  const key = (k, target = { closest: () => null }) => {
+    const e = { key: k, target, prevented: false, preventDefault() { this.prevented = true; } };
+    handlers.keydown(e);
+    return e;
+  };
+  return { ids, slides, key };
+}
+
+test("on a phone the scrolling tour leaves reading keys alone", () => {
+  // At 320 px every slide is on one page and the slide buttons are hidden:
+  // PageDown, Space, Home and End were taken over and moved an unseen deck.
+  const { key } = fakeDeck({ narrow: true });
+  for (const k of ["PageDown", " ", "Home", "End", "ArrowRight"]) assert.equal(key(k).prevented, false, k);
+  const wide = fakeDeck({ narrow: false });
+  assert.equal(wide.key("PageDown").prevented, true, "in the slideshow the keys still move the slides");
+});
+
+test("F means full screen only while the deck has focus", () => {
+  const { ids, key } = fakeDeck({ narrow: false });
+  key("f", { closest: () => null });
+  assert.equal(ids["deck-full"].clicked, 0, "a single letter typed anywhere went full screen");
+  key("f", { closest: sel => (sel.includes(".deck") ? {} : null) });
+  assert.equal(ids["deck-full"].clicked, 1);
+});
+
+test("Next keeps focus on its button and says which slide is showing", () => {
+  const { ids, slides } = fakeDeck({ narrow: false });
+  ids["deck-next"].handlers.click();
+  assert.ok(slides.every(s => !s.focused), "focus moved to a slide with no visible outline");
+  assert.match(ids["deck-announce"].textContent, /Slide 2/);
+});

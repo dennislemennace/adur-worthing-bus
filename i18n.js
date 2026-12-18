@@ -24,17 +24,25 @@
 "use strict";
 
 /* Each written in its own language, as the picker shows it. `dir` is the
-   reading direction: Arabic runs right to left. */
+   reading direction: Arabic runs right to left. `installed`: its file,
+   i18n/<code>.json, is in the site. Only installed languages are offered:
+   one without its file showed English under its own name. Set it to true in
+   the same change that adds the file (tests/test_i18n.mjs checks both ways). */
 const I18N_LANGUAGES = [
-  { code: "en", name: "English", dir: "ltr" },
-  { code: "pl", name: "Polski", dir: "ltr" },
-  { code: "ar", name: "العربية", dir: "rtl" },
-  { code: "es", name: "Español", dir: "ltr" },
-  { code: "pt", name: "Português", dir: "ltr" },
-  { code: "fr", name: "Français", dir: "ltr" },
-  { code: "de", name: "Deutsch", dir: "ltr" },
-  { code: "zh-Hans", name: "简体中文", dir: "ltr" },
+  { code: "en", name: "English", dir: "ltr", installed: true },
+  { code: "pl", name: "Polski", dir: "ltr", installed: false },
+  { code: "ar", name: "العربية", dir: "rtl", installed: false },
+  { code: "es", name: "Español", dir: "ltr", installed: false },
+  { code: "pt", name: "Português", dir: "ltr", installed: false },
+  { code: "fr", name: "Français", dir: "ltr", installed: false },
+  { code: "de", name: "Deutsch", dir: "ltr", installed: false },
+  { code: "zh-Hans", name: "简体中文", dir: "ltr", installed: false },
 ];
+
+/** The languages that can be offered: English, and those whose file is in the site. */
+function i18nInstalled() {
+  return I18N_LANGUAGES.filter(l => l.installed);
+}
 
 const i18n = { lang: "en", messages: {}, meta: null, rules: null };
 

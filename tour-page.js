@@ -116,14 +116,26 @@ function tourDeck(root) {
   const slides = [...root.querySelectorAll(".slide")];
   const counter = document.getElementById("deck-counter");
   const progress = document.getElementById("deck-progress");
+  const announce = document.getElementById("deck-announce");
   let at = 0;
-  const show = (i, focus = false) => {
+  // Focus stays on the button pressed (a slide has no visible focus), and the
+  // new slide's title is said aloud instead.
+  const show = (i, say = false) => {
     at = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, j) => s.classList.toggle("is-current", j === at));
     if (counter) counter.textContent = `${at + 1} / ${slides.length}`;
     if (progress) progress.style.width = `${((at + 1) / slides.length) * 100}%`;
     history.replaceState(null, "", `#${at + 1}`);
-    if (focus) slides[at].focus({ preventScroll: true });
+    if (say && announce) {
+      const title = slides[at].querySelector(".slide-title");
+      announce.textContent = `Slide ${at + 1} of ${slides.length}${title ? `: ${title.textContent}` : ""}`;
+    }
+  };
+  // The slideshow only where its buttons show: on a phone every slide is on
+  // one scrolling page, and the reading keys must scroll it.
+  const deckMode = () => {
+    const next = document.getElementById("deck-next");
+    return !!(next && next.offsetParent !== null);
   };
   document.getElementById("deck-prev")?.addEventListener("click", () => show(at - 1, true));
   document.getElementById("deck-next")?.addEventListener("click", () => show(at + 1, true));
@@ -133,15 +145,18 @@ function tourDeck(root) {
   });
   document.getElementById("deck-print")?.addEventListener("click", () => window.print());
   document.addEventListener("keydown", (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || !deckMode()) return;
     if (e.target.closest && e.target.closest("button, a")) {
       if (e.key === " " || e.key === "Enter") return;
     }
-    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(at + 1); }
-    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(at - 1); }
-    else if (e.key === "Home") { e.preventDefault(); show(0); }
-    else if (e.key === "End") { e.preventDefault(); show(slides.length - 1); }
-    else if (e.key === "f" || e.key === "F") document.getElementById("deck-full")?.click();
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(at + 1, true); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(at - 1, true); }
+    else if (e.key === "Home") { e.preventDefault(); show(0, true); }
+    else if (e.key === "End") { e.preventDefault(); show(slides.length - 1, true); }
+    // A single letter only while the deck has focus (WCAG 2.1.4).
+    else if ((e.key === "f" || e.key === "F") && e.target.closest && e.target.closest(".deck, .deck-bar")) {
+      document.getElementById("deck-full")?.click();
+    }
   });
   const start = Number((location.hash || "").slice(1));
   show(Number.isInteger(start) && start > 0 ? start - 1 : 0);
