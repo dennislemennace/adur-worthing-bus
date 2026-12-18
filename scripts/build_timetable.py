@@ -19,6 +19,7 @@ import json
 import logging
 import os
 import sys
+import shutil
 import tempfile
 import time
 import urllib.parse
@@ -118,6 +119,13 @@ def main():
 
     try:
         download_gtfs(GTFS_URL, tmp_path)
+        # The weekly run keeps the feed it built from, so the Sussex network
+        # that follows is built from the same bytes, not a second download
+        # that BODS may have replaced in between.
+        keep = os.environ.get("BODS_GTFS_KEEP")
+        if keep:
+            Path(keep).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(tmp_path, keep)
         timetable = parse_gtfs(tmp_path)
         add_flixbus(timetable)
         add_localities(timetable)

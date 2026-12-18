@@ -27,21 +27,27 @@ def _csv(rows, header):
 def network(path):
     trips = [("R1", "T1", "WK", [("S1", "07:00:00"), ("S2", "07:10:00"), ("S3", "07:20:00")]),
              ("R1", "T2", "WK", [("S1", "23:30:00"), ("S2", "24:40:00")]),       # a late bus into the night
-             ("N9", "T3", "SAT", [("S2", "03:00:00"), ("S1", "03:10:00")])]      # Saturday's early hours
+             ("N9", "T3", "SAT", [("S2", "03:00:00"), ("S1", "03:10:00")]),      # early Saturday: Friday night's
+             ("N9", "T4", "SUN", [("S2", "03:00:00"), ("S1", "03:10:00")]),      # early Sunday: Saturday night's
+             ("N9", "T5", "SAT", [("S1", "26:30:00"), ("S2", "26:40:00")]),      # 02:30 Sunday on Saturday's calendar
+             ("R1", "T6", "WED", [("S4", "10:00:00"), ("S1", "10:10:00")]),     # a stop with buses on Wednesdays only
+             ("R1", "T7", "SUN", [("S1", "10:00:00"), ("S2", "10:10:00")])]     # Sunday daytime
     with zipfile.ZipFile(path, "w") as z:
         z.writestr("routes.txt", _csv([("R1", "1"), ("N9", "N9")], ["route_id", "route_short_name"]))
         z.writestr("trips.txt", _csv([(r, s, t) for r, t, s, _ in trips], ["route_id", "service_id", "trip_id"]))
         z.writestr("stop_times.txt", _csv([(t, tm, tm, s, i + 1) for _, t, _, calls in trips for i, (s, tm) in enumerate(calls)],
                                           ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"]))
         z.writestr("calendar.txt", _csv([("WK", 1, 1, 1, 1, 1, 0, 0, "20270101", "20270331"),
-                                         ("SAT", 0, 0, 0, 0, 0, 1, 0, "20270101", "20270331")],
+                                         ("SAT", 0, 0, 0, 0, 0, 1, 0, "20270101", "20270331"),
+                                         ("SUN", 0, 0, 0, 0, 0, 0, 1, "20270101", "20270331"),
+                                         ("WED", 0, 0, 1, 0, 0, 0, 0, "20270101", "20270331")],
                                         ["service_id", "monday", "tuesday", "wednesday", "thursday", "friday",
                                          "saturday", "sunday", "start_date", "end_date"]))
         z.writestr("calendar_dates.txt", _csv([], ["service_id", "date", "exception_type"]))
     return path
 
 
-WARDS_OF = {"S1": ("W1", "Adur"), "S2": ("W1", "Adur"), "S3": ("W2", "Worthing")}
+WARDS_OF = {"S1": ("W1", "Adur"), "S2": ("W1", "Adur"), "S3": ("W2", "Worthing"), "S4": ("W1", "Adur")}
 NAMES = {"W1": ("Ward one", "Adur"), "W2": ("Ward two", "Worthing"), "W3": ("No buses", "Arun")}
 
 
@@ -51,14 +57,19 @@ def test_a_week_counted_as_a_passenger_lives_it(tmp_path):
     w1 = doc["wards"]["W1"]
     mon = w1["days"]["monday"]
     # S1 07:00, S2 07:10 and S1 23:30 depart; S3 and T2's S2 are last calls.
-    assert mon["departures"] == 3 and w1["stops"] == 2 and mon["departures_per_stop"] == 1.5
+    # The ward's stops are every stop with a departure in the week: S4 has
+    # buses on Wednesdays only, and still counts in the denominator.
+    assert mon["departures"] == 3 and w1["stops"] == 3 and mon["departures_per_stop"] == 1.0
     assert (mon["first"], mon["last"]) == ("07:00", "23:30")
     assert mon["departures_after_2300"] == 1 and mon["night"] == 0
     sat = w1["days"]["saturday"]
-    assert sat["departures"] == 1 and sat["night"] == 1, "03:00 on Saturday is the night bus"
-    assert sat["last"] == "03:00", "a 03:00 bus ends the passenger's day, not starts it"
+    # Saturday's passenger day runs 04:00 Saturday to 04:00 Sunday: Sunday's
+    # 03:00 and Saturday's 26:30 (02:30 Sunday) are in it; Saturday's own 03:00
+    # is the early hours of Saturday, Friday night's.
+    assert sat["departures"] == 2 and sat["night"] == 2
+    assert (sat["first"], sat["last"]) == ("02:30", "03:00"), "a night bus ends the passenger's day, not starts it"
     assert doc["wards"]["W2"]["stops"] == 0, "a ward reached only by trips' last calls has no departures"
-    assert w1["stop_list"] == ["S1", "S2"] and doc["wards"]["W2"]["stop_list"] == [], \
+    assert w1["stop_list"] == ["S1", "S2", "S4"] and doc["wards"]["W2"]["stop_list"] == [], \
         "each ward names the stops it counted, which the ward card's shelter figures are taken over"
 
 
@@ -86,3 +97,14 @@ def test_a_week_the_network_does_not_cover_is_refused(tmp_path):
     with pytest.raises(SystemExit, match="does not cover"):
         check_coverage(doc, least=1)
     assert check_coverage(build(network(tmp_path / "n.zip"), WARDS_OF, NAMES, WEEK), least=1) == 1
+
+
+def test_each_published_day_is_checked_for_coverage_on_its_own(tmp_path):
+    """A feed ending on Monday still passed with 250 wards served on that day,
+    though Saturday and Sunday were wholly outside it."""
+    doc = build(network(tmp_path / "n.zip"), WARDS_OF, NAMES, WEEK)
+    for day in ("saturday", "sunday"):
+        for w in doc["wards"].values():
+            w["days"][day]["departures"] = 0
+    with pytest.raises(SystemExit, match="saturday"):
+        check_coverage(doc, least=1)

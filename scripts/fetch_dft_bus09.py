@@ -73,16 +73,21 @@ def read_ods(data: bytes) -> dict:
     for table in root.iter(_T + "table"):
         rows = []
         for r in table.iter(_T + "table-row"):
-            row = []
+            row, blanks = [], 0
             for c in r:
                 if c.tag not in (_T + "table-cell", _T + "covered-table-cell"):
                     continue
-                # Long runs of empty cells are written once with a repeat count.
+                # Runs of cells are written once with a repeat count. Blanks are
+                # held until a value follows, so a run inside the row keeps every
+                # later value in its own column, and the long run that ends a
+                # row is never expanded.
                 repeat = int(c.get(_T + "number-columns-repeated", "1"))
                 text = _cell(c)
-                row += [text] * (repeat if text else 1)
-            while row and row[-1] == "":
-                row.pop()
+                if not text:
+                    blanks += repeat
+                    continue
+                row += [""] * blanks + [text] * repeat
+                blanks = 0
             if row:
                 rows.append(row)
         sheets[table.get(_T + "name")] = rows

@@ -50,11 +50,23 @@ FIELDS = ["oa", "lsoa", "ward", "district", "lat", "lon", "centroid", "residents
           "ruc21", "ruc21_name"]
 
 
-def sum_by_area(nomis_csv: str) -> dict[str, int]:
-    """`{area code: total}` over every row of a Nomis CSV (GEOGRAPHY_CODE, ..., OBS_VALUE)."""
+def sum_by_area(nomis_csv: str, bands: int | None = None) -> dict[str, int]:
+    """`{area code: total}` over every row of a Nomis CSV (GEOGRAPHY_CODE, ..., OBS_VALUE).
+    With `bands`, each area must have exactly that many distinct categories, none twice: a
+    truncated download would otherwise undercount an area with nothing to say so."""
     out: dict[str, int] = {}
+    seen: dict[str, set] = {}
     for r in csv.DictReader(io.StringIO(nomis_csv)):
-        out[r["GEOGRAPHY_CODE"]] = out.get(r["GEOGRAPHY_CODE"], 0) + int(float(r["OBS_VALUE"]))
+        area = r["GEOGRAPHY_CODE"]
+        category = tuple(v for k, v in r.items() if k not in ("GEOGRAPHY_CODE", "OBS_VALUE"))
+        if category in seen.setdefault(area, set()):
+            raise ValueError(f"{area} has the category {category} twice")
+        seen[area].add(category)
+        out[area] = out.get(area, 0) + int(float(r["OBS_VALUE"]))
+    if bands is not None:
+        short = sorted(a for a, cats in seen.items() if len(cats) != bands)
+        if short:
+            raise ValueError(f"{len(short)} areas lack some of the {bands} categories, among them {', '.join(short[:5])}")
     return out
 
 
@@ -86,9 +98,18 @@ def build_rows(census: list[dict], areas: dict, under_16: dict, disabled: dict, 
     return rows
 
 
-def district_check(rows: list[dict], census_totals: dict[str, float]) -> dict:
+def district_check(rows: list[dict], census_totals: dict[str, float], expected: set | None = None) -> dict:
     """Each district's residents summed from its areas against the Census's own
-    district total; raises if any differs by more than 0.5%."""
+    district total; raises if any differs by more than 0.5%. With `expected`,
+    every one of those districts must have a total and areas: an empty or
+    partial table used to pass with nothing checked."""
+    if expected is not None:
+        if not census_totals:
+            raise ValueError("no totals to check the districts against")
+        missing = sorted(set(expected) - set(census_totals)) + \
+            sorted(d for d in expected if not any(r["district"] == d for r in rows))
+        if missing:
+            raise ValueError(f"no total or no areas for {', '.join(dict.fromkeys(missing))}")
     out, bad = {}, []
     for name, total in sorted(census_totals.items()):
         summed = sum(r["residents"] for r in rows if r["district"] == name)
@@ -101,6 +122,24 @@ def district_check(rows: list[dict], census_totals: dict[str, float]) -> dict:
     if bad:
         raise ValueError(f"residents differ from the Census by more than 0.5% in {', '.join(bad)}")
     return out
+
+
+def centroid_summary(rows: list[dict]) -> tuple:
+    """(what the points are, the caveat for them), by count: one weighted
+    centroid in a file of thousands used to label every area weighted."""
+    weighted = sum(1 for r in rows if r["centroid"] == "population_weighted")
+    boundary = {"text": "Where the ONS population-weighted centroid isn't used, an area sits at a point the ONS "
+                        "boundary file gives, inside the area but not weighted to where people live.",
+                "direction": "small in towns, where areas are a few streets; in large rural areas it can put people "
+                             "further from, or nearer to, a stop than they live"}
+    weighted_caveat = {"text": "Population-weighted centroids: everyone in an area is placed at one point.",
+                       "direction": "small; larger in big rural areas"}
+    if weighted == len(rows):
+        return "population-weighted (ONS)", [weighted_caveat]
+    if weighted == 0:
+        return "the ONS boundary file's point inside each area (not population-weighted)", [boundary]
+    return (f"mixed: {weighted} of {len(rows)} areas population-weighted (ONS), the rest the boundary file's point",
+            [weighted_caveat, boundary])
 
 
 # --- fetching (not under test: each answer is checked by build_rows) ---
@@ -168,16 +207,16 @@ def main() -> None:
     imd_text = Path(a.imd).read_text(encoding="utf-8-sig") if Path(a.imd).exists() else get(IMD_URL)
     print(f"{len(census)} output areas; fetching the ONS areas, two Nomis tables and the district totals")
     rows = build_rows(census, fetch_areas([c["oa"] for c in census]),
-                      sum_by_area(fetch_nomis(AGE_BROAD, "c2021_age_12a", "1...3")),
-                      sum_by_area(fetch_nomis(DISABILITY, "c2021_disability_5", "1001")),
+                      sum_by_area(fetch_nomis(AGE_BROAD, "c2021_age_12a", "1...3"), bands=3),
+                      sum_by_area(fetch_nomis(DISABILITY, "c2021_disability_5", "1001"), bands=1),
                       imd_deciles(imd_text), district_of_ward, centroids)
-    districts = district_check(rows, fetch_district_totals())
+    districts = district_check(rows, fetch_district_totals(), expected=set(SUSSEX.values()))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         w.writerows(rows)
-    kind = "population-weighted (ONS)" if centroids else "the ONS boundary file's point inside each area (not population-weighted)"
+    kind, centroid_caveats = centroid_summary(rows)
     summary = {
         "_comment": "Written by scripts/snls/origins.py; the rows are in build/snls/origins.csv. Do not edit by hand.",
         "generated_on": date.today().isoformat(),
@@ -197,12 +236,7 @@ def main() -> None:
              "url": IMD_URL, "licence": "Open Government Licence v3.0"},
         ],
         "caveats": [
-            {"text": "Until the ONS population-weighted centroids are used, each area sits at a point the ONS boundary "
-                     "file gives, inside the area but not weighted to where people live.",
-             "direction": "small in towns, where areas are a few streets; in large rural areas it can put people "
-                          "further from, or nearer to, a stop than they live"} if not centroids else
-            {"text": "Population-weighted centroids: everyone in an area is placed at one point.",
-             "direction": "small; larger in big rural areas"},
+            *centroid_caveats,
             {"text": "Census 2021 counts people where they lived in March 2021.",
              "direction": "areas that have grown since are under-counted"},
         ],

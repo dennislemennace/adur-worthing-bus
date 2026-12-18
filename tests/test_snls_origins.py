@@ -59,3 +59,32 @@ def test_each_districts_people_add_up_to_the_census():
     assert all(d["within_half_a_percent"] for d in ok.values())
     with pytest.raises(ValueError, match="Horsham"):
         o.district_check(rows, {"Worthing": 250, "Horsham": 122})
+
+
+def test_an_area_missing_an_age_band_is_refused_not_undercounted():
+    """E00000002 has one band of the three up to 15: summed as it stood, its
+    children were undercounted with nothing to say so."""
+    with pytest.raises(ValueError, match="E00000002"):
+        o.sum_by_area(UNDER_16, bands=3)
+    full = UNDER_16 + "E00000001,Aged 5 to 9 years,1\nE00000002,Aged 4 years and under,1\nE00000002,Aged 10 to 15 years,1\n"
+    assert o.sum_by_area(full, bands=3) == {"E00000001": 8, "E00000002": 4}
+    with pytest.raises(ValueError, match="twice"):
+        o.sum_by_area(full + "E00000001,Aged 5 to 9 years,1\n", bands=3)
+
+
+def test_every_sussex_district_must_be_checked():
+    """An empty or partial table of district totals passed with nothing checked."""
+    rows = o.build_rows(CENSUS, AREAS, o.sum_by_area(UNDER_16), o.sum_by_area(DISABLED), o.imd_deciles(IMD),
+                        DISTRICT, {})
+    with pytest.raises(ValueError, match="Horsham"):
+        o.district_check(rows, {"Worthing": 250}, expected={"Worthing", "Horsham"})
+    with pytest.raises(ValueError, match="no totals"):
+        o.district_check(rows, {}, expected={"Worthing", "Horsham"})
+
+
+def test_a_partial_centroid_file_keeps_the_boundary_point_caveat():
+    rows = o.build_rows(CENSUS, AREAS, o.sum_by_area(UNDER_16), o.sum_by_area(DISABLED), o.imd_deciles(IMD),
+                        DISTRICT, centroids={"E00000001": (50.812, -0.371)})
+    kind, caveats = o.centroid_summary(rows)
+    assert "1 of 2" in kind
+    assert any("boundary" in c["text"] for c in caveats), "an area still at a boundary point keeps its caveat"

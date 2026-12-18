@@ -77,7 +77,17 @@ jobs:
           python -m py_compile scripts/build_fleet.py
 
       - name: Build timetable JSON
+        env:
+          BODS_GTFS_KEEP: build/regional/south_east.gtfs.zip
         run: python -u scripts/build_timetable.py
+
+      # The Sussex network is built next from these same bytes (sussex-network.yml).
+      - name: Keep the BODS feed for the Sussex network
+        uses: actions/upload-artifact@v7
+        with:
+          name: bods-south-east-gtfs
+          path: build/regional/south_east.gtfs.zip
+          retention-days: 3
 
       - name: Convert to SQLite
         run: python -u scripts/json_to_sqlite.py

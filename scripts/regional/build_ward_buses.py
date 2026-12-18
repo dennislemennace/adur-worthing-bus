@@ -37,7 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from snls.csa import active_services, secs  # noqa: E402
+from snls.csa import _fill_untimed, _secs_or_none, active_services, secs  # noqa: E402
 
 DAYS = (("monday", 0), ("saturday", 5), ("sunday", 6))
 # Of 264 Sussex wards, every one had buses in January 2027. Far fewer means the
@@ -73,47 +73,73 @@ def week_from_monday(monday: date) -> dict[str, date]:
 
 def build(gtfs: Path, wards_of: dict, names: dict, days: dict[str, date], today: str | None = None,
           network: dict | None = None) -> dict:
-    """`days`: the dated Monday, Saturday and Sunday to count."""
+    """`days`: the dated Monday, Saturday and Sunday to count.
+
+    Each departure is placed on its real date and time (service date plus its
+    GTFS time) and counted on the passenger's day it falls in, 04:00 to 04:00:
+    Saturday's 03:00 is Friday night's, Sunday's 03:00 (or Saturday's 27:00)
+    Saturday night's. A ward's stops are those with a departure on any day of
+    the whole week, not only the three counted."""
     tally: dict[str, dict] = {}
     stops_with_buses: dict[str, set] = {}
+    monday = days["monday"]
+    week = {monday + timedelta(days=i) for i in range(7)}
+    counted = {d: day for day, d in days.items()}
+    # Service days whose times can reach into the week: the day before (late
+    # times past 24:00) to the day after (early hours before 04:00).
+    service_days = [monday + timedelta(days=i) for i in range(-2, 9)]
     with zipfile.ZipFile(gtfs) as z:
         route_name = {r["route_id"]: r.get("route_short_name") or "" for r in _rows(z, "routes.txt")}
-        trips_all = [(r["trip_id"], r["route_id"], r["service_id"]) for r in _rows(z, "trips.txt")]
-        on = {day: active_services(z, d) for day, d in days.items()}
-        trip_days = {}
-        for trip, route, service in trips_all:
-            running = [day for day in on if service in on[day]]
+        on = {d: active_services(z, d) for d in service_days}
+        trip_meta = {}
+        for r in _rows(z, "trips.txt"):
+            running = [d for d in service_days if r["service_id"] in on[d]]
             if running:
-                trip_days[trip] = (route_name.get(route, ""), running)
-        # The last call of each trip is an arrival, not a departure.
-        last_seq: dict[str, int] = {}
-        calls = []
+                trip_meta[r["trip_id"]] = (route_name.get(r["route_id"], ""), running)
+        raw: dict[str, list] = {}
         for r in _rows(z, "stop_times.txt"):
-            t = r["trip_id"]
-            if t not in trip_days:
-                continue
-            seq = int(r["stop_sequence"])
-            last_seq[t] = max(last_seq.get(t, seq), seq)
-            if r["stop_id"] in wards_of and (r["departure_time"] or r["arrival_time"]):
-                calls.append((t, seq, r["stop_id"], secs(r["departure_time"] or r["arrival_time"])))
-    for t, seq, stop, when in calls:
-        if seq == last_seq[t]:
+            if r["trip_id"] in trip_meta:
+                raw.setdefault(r["trip_id"], []).append(
+                    (int(r["stop_sequence"]), _secs_or_none(r.get("arrival_time")), _secs_or_none(r.get("departure_time")),
+                     r["stop_id"], (r.get("pickup_type") or "0").strip() == "1", False))
+        # A frequency-based trip is a bus every headway, each counted.
+        runs: dict[str, list] = {}
+        if "frequencies.txt" in z.namelist():
+            for r in _rows(z, "frequencies.txt"):
+                step = int(r["headway_secs"])
+                if r["trip_id"] in trip_meta and step > 0:
+                    runs.setdefault(r["trip_id"], []).extend(range(secs(r["start_time"]), secs(r["end_time"]), step))
+    for t, calls in raw.items():
+        filled = _fill_untimed(sorted(calls))
+        if not filled:
             continue
-        name, running = trip_days[t]
-        ward, _ = wards_of[stop]
-        stops_with_buses.setdefault(ward, set()).add(stop)
-        for day in running:
-            d = tally.setdefault(ward, {}).setdefault(day, {"departures": 0, "routes": set(), "times": [],
-                                                           "after_2300": 0, "night": 0})
-            d["departures"] += 1
-            d["routes"].add(name)
-            passenger = when if when >= 4 * 3600 else when + 86400  # 04:00 to 04:00
-            d["times"].append(passenger)
-            clock_secs = when % 86400
-            if passenger >= 23 * 3600:
-                d["after_2300"] += 1
-            if 30 * 60 <= clock_secs < 4 * 3600 + 30 * 60:
-                d["night"] += 1
+        name, running = trip_meta[t]
+        shifts = [start - filled[0][2] for start in runs[t]] if t in runs else [0]
+        for k, (_seq, _arr, dep, stop, no_pickup, _do) in enumerate(filled):
+            # The last call is an arrival, and a set-down-only call is no departure.
+            if k == len(filled) - 1 or no_pickup or stop not in wards_of:
+                continue
+            ward, _ = wards_of[stop]
+            for shift in shifts:
+                when = dep + shift
+                for service_day in running:
+                    offset = (when - 4 * 3600) // 86400
+                    passenger_day = service_day + timedelta(days=offset)
+                    if passenger_day in week:
+                        stops_with_buses.setdefault(ward, set()).add(stop)
+                    day = counted.get(passenger_day)
+                    if day is None:
+                        continue
+                    passenger = when - offset * 86400       # 04:00 to 28:00 on its passenger day
+                    d = tally.setdefault(ward, {}).setdefault(day, {"departures": 0, "routes": set(), "times": [],
+                                                                   "after_2300": 0, "night": 0})
+                    d["departures"] += 1
+                    d["routes"].add(name)
+                    d["times"].append(passenger)
+                    if passenger >= 23 * 3600:
+                        d["after_2300"] += 1
+                    if 30 * 60 <= passenger % 86400 < 4 * 3600 + 30 * 60:
+                        d["night"] += 1
     wards = {}
     for code in sorted(set(names) | set(tally)):
         n_stops = len(stops_with_buses.get(code, ()))
@@ -142,8 +168,9 @@ def build(gtfs: Path, wards_of: dict, names: dict, days: dict[str, date], today:
         "data_version": ({"network": (f"Sussex network built {network.get('built_on')} from the {network.get('source')} "
                                       f"(sha256 {str(network.get('source_sha256'))[:12]})")} if network else {}),
         "method": ("A departure is a bus leaving a stop on the dated day, by each trip's calendar and exceptions; a trip's "
-                   "last call is not a departure. A ward's stops are those inside it with a departure that week. A day "
-                   "runs 04:00 to 04:00; night is 00:30 to 04:30."),
+                   "last call, and a call where no one may board, is not a departure. A ward's stops are those inside it "
+                   "with a departure on any day of that week (Monday to Sunday). A day runs 04:00 to 04:00, by the "
+                   "departure's real date and time; night is 00:30 to 04:30."),
         "caveats": ["Scheduled departures for one dated week, not buses that ran.",
                     "Whole routes: every bus calling at a stop in the ward counts, wherever its route starts or ends.",
                     "Long-distance coaches outside the BODS bus feed, such as FlixBus, are not counted, so the few "
@@ -154,13 +181,23 @@ def build(gtfs: Path, wards_of: dict, names: dict, days: dict[str, date], today:
     }
 
 
-def check_coverage(doc: dict, least: int = MIN_SERVED) -> int:
-    """How many wards have buses; raises if too few to be a real week."""
-    served = sum(1 for w in doc["wards"].values() if w["stops"])
-    if served < least:
-        raise SystemExit(f"only {served} of {len(doc['wards'])} wards have buses in the week of "
-                         f"{doc['measured_week']['monday']}: the network does not cover that week; refusing to publish")
-    return served
+# Wards with buses on each counted day, set well below a real week (January
+# 2027: 264 on the Monday, 262 on the Saturday, 252 on the Sunday). Each day
+# is checked on its own: a feed ending on Monday must not pass on Monday alone.
+MIN_SERVED_BY_DAY = {"monday": MIN_SERVED, "saturday": 240, "sunday": 220}
+
+
+def check_coverage(doc: dict, least: int | None = None) -> int:
+    """How many wards have buses on the Monday; raises if any counted day has
+    too few to be a real week. `least` sets one floor for every day."""
+    served = {day: sum(1 for w in doc["wards"].values() if w["days"][day]["departures"])
+              for day in MIN_SERVED_BY_DAY}
+    for day, n in served.items():
+        floor = least if least is not None else MIN_SERVED_BY_DAY[day]
+        if n < floor:
+            raise SystemExit(f"only {n} of {len(doc['wards'])} wards have buses on {day} "
+                             f"{doc['measured_week'][day]}: the network does not cover that week; refusing to publish")
+    return served["monday"]
 
 
 def ward_names(geojson: dict) -> dict:

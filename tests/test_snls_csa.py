@@ -82,3 +82,83 @@ def test_after_midnight_counts_on_its_service_day_and_the_horizon_bounds_the_sca
     assert short[i["E"]] == INF, "a bus leaving after the horizon is not scanned"
     sat = network(tmp_path, day=date(2027, 1, 16))
     assert sat.earliest_arrival({sat.index["A"]: secs("07:59:00")}, secs("07:59:00"))[sat.index["E"]] == secs("08:30:00")
+
+
+# ── Cases the review found, each on its own small network ──────────────────
+
+def _net(tmp_path, stops, calls, frequencies=None, day=date(2027, 1, 12), name="n.zip"):
+    """`calls`: [(trip, stop, arrival, departure, pickup, drop_off)] in order."""
+    p = tmp_path / name
+    trips = sorted({c[0] for c in calls} | {f[0] for f in frequencies or []})
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("stops.txt", _csv([(s, s, la, lo) for s, la, lo in stops], ["stop_id", "stop_name", "stop_lat", "stop_lon"]))
+        z.writestr("routes.txt", _csv([("R", "R", 3)], ["route_id", "route_short_name", "route_type"]))
+        z.writestr("trips.txt", _csv([("R", "WK", t) for t in trips], ["route_id", "service_id", "trip_id"]))
+        seq = {}
+        rows = []
+        for t, s, a, d, pu, do in calls:
+            seq[t] = seq.get(t, 0) + 1
+            rows.append((t, a, d, s, seq[t], pu, do))
+        z.writestr("stop_times.txt", _csv(rows, ["trip_id", "arrival_time", "departure_time", "stop_id",
+                                                 "stop_sequence", "pickup_type", "drop_off_type"]))
+        z.writestr("calendar.txt", _csv([("WK", 1, 1, 1, 1, 1, 1, 1, "20261201", "20270331")],
+                                        ["service_id", "monday", "tuesday", "wednesday", "thursday", "friday",
+                                         "saturday", "sunday", "start_date", "end_date"]))
+        if frequencies is not None:
+            z.writestr("frequencies.txt", _csv(frequencies, ["trip_id", "start_time", "end_time", "headway_secs", "exact_times"]))
+    return Network(p, day)
+
+
+FAR = [("A", 50.80, -0.30), ("B", 50.82, -0.30), ("C", 50.84, -0.30)]          # 2 km apart: no walks
+
+
+def test_calls_at_the_same_minute_are_scanned_in_the_order_the_bus_makes_them(tmp_path):
+    calls = [("T", "A", "08:00:00", "08:00:00", 0, 0), ("T", "B", "08:00:00", "08:00:00", 0, 0),
+             ("T", "C", "08:00:00", "08:00:00", 0, 0)]
+    for order, stops in (("forward", FAR), ("reversed", FAR[::-1])):
+        net = _net(tmp_path, stops, calls, name=f"{order}.zip")
+        best = net.earliest_arrival({net.index["A"]: secs("08:00:00")}, secs("08:00:00"))
+        assert best[net.index["C"]] == secs("08:00:00"), f"C unreached with stops.txt {order}"
+
+
+def test_a_bus_arrival_later_than_a_walk_can_still_start_the_one_walk(tmp_path):
+    """A, B, C in a line with walks A-B and B-C but none A-C. Walking reaches B
+    first, but the bus to B arrives after; one walk on from B after that bus
+    reaches C. The faster walk used to hide it."""
+    line = [("A", 50.800, -0.300), ("B", 50.80297, -0.300), ("C", 50.80594, -0.300), ("Z", 50.90, -0.30)]
+    calls = [("T", "A", "08:00:00", "08:00:00", 0, 0), ("T", "B", "08:06:00", "08:06:00", 0, 0)]
+    net = _net(tmp_path, line, calls)
+    i = net.index
+    assert i["C"] not in dict(net.walks[i["A"]]), "A-C is beyond one walk"
+    best = net.earliest_arrival({i["A"]: secs("08:00:00")}, secs("08:00:00"))
+    assert best[i["C"]] < INF, "C is one walk on from the bus at B"
+
+
+def test_no_boarding_where_pickup_is_not_allowed_and_no_alighting_where_drop_off_is_not(tmp_path):
+    calls = [("T", "A", "08:00:00", "08:00:00", 1, 0), ("T", "B", "08:06:00", "08:06:00", 0, 1),
+             ("T", "C", "08:12:00", "08:12:00", 0, 0)]
+    net = _net(tmp_path, FAR, calls)
+    i = net.index
+    assert net.earliest_arrival({i["A"]: secs("08:00:00")}, secs("08:00:00"))[i["B"]] == INF, "boarded at a set-down-only call"
+    best = net.earliest_arrival({i["B"]: secs("08:00:00")}, secs("08:00:00"))
+    assert best[i["C"]] == secs("08:12:00")
+    net2 = _net(tmp_path, FAR, [("T", "A", "08:00:00", "08:00:00", 0, 0), ("T", "B", "08:06:00", "08:06:00", 0, 1),
+                                ("T", "C", "08:12:00", "08:12:00", 0, 0)], name="b.zip")
+    best = net2.earliest_arrival({net2.index["A"]: secs("08:00:00")}, secs("08:00:00"))
+    assert best[net2.index["B"]] == INF, "alighted at a pick-up-only call"
+    assert best[net2.index["C"]] == secs("08:12:00"), "but rode through it"
+
+
+def test_a_frequency_based_trip_runs_every_headway_not_once(tmp_path):
+    calls = [("T", "A", "07:00:00", "07:00:00", 0, 0), ("T", "B", "07:06:00", "07:06:00", 0, 0)]
+    net = _net(tmp_path, FAR, calls, frequencies=[("T", "07:00:00", "09:00:00", 600, 1)])
+    best = net.earliest_arrival({net.index["A"]: secs("08:00:00")}, secs("08:00:00"))
+    assert best[net.index["B"]] == secs("08:06:00"), "the 08:00 instance of a ten-minute service"
+
+
+def test_an_untimed_call_in_the_middle_does_not_stop_the_network_loading(tmp_path):
+    calls = [("T", "A", "08:00:00", "08:00:00", 0, 0), ("T", "B", "", "", 0, 0), ("T", "C", "08:15:00", "08:15:00", 0, 0)]
+    net = _net(tmp_path, FAR, calls)
+    best = net.earliest_arrival({net.index["A"]: secs("08:00:00")}, secs("08:00:00"))
+    assert best[net.index["C"]] == secs("08:15:00")
+    assert secs("08:00:00") < best[net.index["B"]] < secs("08:15:00"), "B is reached in between"

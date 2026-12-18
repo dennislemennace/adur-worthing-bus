@@ -6,8 +6,14 @@ between nearby stops. A scenario removes routes by id; nothing else changes.
 
 Deliberately simple, so the engine trial can time it and check it against r5py:
 - walking links are straight-line distance x 1.3 at 4.8 km/h, up to
-  MAX_WALK_M, one hop (r5py walks the OpenStreetMap network instead);
+  MAX_WALK_M, one hop (r5py walks the OpenStreetMap network instead), from
+  the start or from a bus, never walk after walk;
 - no minimum change time at a stop;
+- a call with pickup_type 1 can't be boarded at, and one with drop_off_type
+  1 can't be left at, though a passenger already aboard rides through;
+- a call with no times (not a timing point) is placed between the timed calls
+  either side, in proportion to its place in the sequence;
+- frequencies.txt trips run once per headway from start_time to end_time;
 - the scan stops HORIZON seconds after the departure, which bounds the work.
 
 Standard library only: the spike measures plain Python first, so the case for
@@ -37,6 +43,34 @@ def _rows(z, name):
 def secs(hms: str) -> int:
     h, m, s = hms.strip().split(":")
     return int(h) * 3600 + int(m) * 60 + int(s)
+
+
+def _secs_or_none(hms) -> int | None:
+    return secs(hms) if hms and hms.strip() else None
+
+
+def _fill_untimed(calls: list) -> list:
+    """`calls` [(seq, arr|None, dep|None, stop, pickup, drop_off)] sorted by
+    sequence, with untimed calls placed between the timed ones either side in
+    proportion to their place. Leading or trailing untimed calls are dropped:
+    there is nothing to place them by."""
+    timed = [i for i, c in enumerate(calls) if c[1] is not None or c[2] is not None]
+    if not timed:
+        return []
+    out = []
+    for i, (q, a, d, st, pu, do) in enumerate(calls):
+        a = a if a is not None else d
+        d = d if d is not None else a
+        if a is None:
+            before = max((k for k in timed if k < i), default=None)
+            after = min((k for k in timed if k > i), default=None)
+            if before is None or after is None:
+                continue
+            t0 = calls[before][2] if calls[before][2] is not None else calls[before][1]
+            t1 = calls[after][1] if calls[after][1] is not None else calls[after][2]
+            a = d = round(t0 + (t1 - t0) * (i - before) / (after - before))
+        out.append((q, a, d, st, pu, do))
+    return out
 
 
 def active_services(z, day: date) -> set[str]:
@@ -82,21 +116,46 @@ class Network:
             for r in _rows(z, "stop_times.txt"):
                 c = calls.get(r["trip_id"])
                 if c is not None and r["stop_id"] in self.index:
-                    c.append((int(r["stop_sequence"]), secs(r["arrival_time"] or r["departure_time"]),
-                              secs(r["departure_time"] or r["arrival_time"]), self.index[r["stop_id"]]))
-        trip_names = list(trips)
-        self.trip_route = array("i", (trips[t] for t in trip_names))
+                    c.append((int(r["stop_sequence"]), _secs_or_none(r.get("arrival_time")),
+                              _secs_or_none(r.get("departure_time")), self.index[r["stop_id"]],
+                              (r.get("pickup_type") or "0").strip() == "1",
+                              (r.get("drop_off_type") or "0").strip() == "1"))
+            # A frequency-based trip runs once per headway: each run is its own
+            # bus, shifted from the template's first departure.
+            runs: dict[str, list] = {}
+            if "frequencies.txt" in z.namelist():
+                for r in _rows(z, "frequencies.txt"):
+                    if r["trip_id"] in trips:
+                        start, end, step = secs(r["start_time"]), secs(r["end_time"]), int(r["headway_secs"])
+                        if step > 0:
+                            runs.setdefault(r["trip_id"], []).extend(range(start, end, step))
+        instances = []                          # (route, filled calls)
+        for t, route_i in trips.items():
+            filled = _fill_untimed(sorted(calls[t]))
+            if not filled:
+                continue
+            if t in runs:
+                base = filled[0][2]
+                for start in runs[t]:
+                    shift = start - base
+                    instances.append((route_i, [(q, a + shift, d + shift, st, pu, do) for q, a, d, st, pu, do in filled]))
+            else:
+                instances.append((route_i, filled))
+        self.trip_route = array("i", (route_i for route_i, _ in instances))
         conns = []
-        for ti, t in enumerate(trip_names):
-            seq = sorted(calls[t])
-            for a, b in zip(seq, seq[1:]):
-                conns.append((a[2], b[1], a[3], b[3], ti))
+        for ti, (_r, seq) in enumerate(instances):
+            for k, (a, b) in enumerate(zip(seq, seq[1:])):
+                # (departure, arrival, trip, place in it, from, to, can board, can alight):
+                # equal times keep the order the bus makes its calls in.
+                conns.append((a[2], b[1], ti, k, a[3], b[3], not a[4], not b[5]))
         conns.sort()
         self.dep = array("i", (c[0] for c in conns))
         self.arr = array("i", (c[1] for c in conns))
-        self.frm = array("i", (c[2] for c in conns))
-        self.to = array("i", (c[3] for c in conns))
-        self.trip = array("i", (c[4] for c in conns))
+        self.trip = array("i", (c[2] for c in conns))
+        self.frm = array("i", (c[4] for c in conns))
+        self.to = array("i", (c[5] for c in conns))
+        self.board = bytearray(int(c[6]) for c in conns)
+        self.alight = bytearray(int(c[7]) for c in conns)
         self.walks = self._walks(max_walk_m)
 
     def _walks(self, max_m):
@@ -127,27 +186,50 @@ class Network:
         connections that leave between `depart` and `depart + horizon`, with
         the routes in `without` removed."""
         best = [INF] * len(self.stop_ids)
+        # Arrivals that may start a walk (the start, or off a bus): a walk
+        # never starts from a walk, so a bus later than a walk can still lead
+        # on to a stop the walk alone can't.
+        rode = [INF] * len(self.stop_ids)
         for s, t in sources.items():
             best[s] = min(best[s], t)
+            rode[s] = min(rode[s], t)
             for j, w in self.walks[s]:
                 best[j] = min(best[j], t + w)
         boarded = bytearray(len(self.trip_route))
         dep, arr, frm, to, trip, route = self.dep, self.arr, self.frm, self.to, self.trip, self.trip_route
+        board, alight = self.board, self.alight
         end = depart + horizon
-        for i in range(bisect_left(dep, depart), len(dep)):
+        i = bisect_left(dep, depart)
+        n = len(dep)
+        while i < n:
             d = dep[i]
             if d > end:
                 break
-            tr = trip[i]
-            if not boarded[tr]:
-                if best[frm[i]] > d or route[tr] in without:
-                    continue
-                boarded[tr] = 1
-            a = arr[i]
-            t = to[i]
-            if a < best[t]:
-                best[t] = a
-                for j, w in self.walks[t]:
-                    if a + w < best[j]:
-                        best[j] = a + w
+            # Every connection leaving at this second, scanned again while one
+            # of them reaches a stop another leaves from in the same second.
+            j = i
+            while j < n and dep[j] == d:
+                j += 1
+            changed = True
+            while changed:
+                changed = False
+                for k in range(i, j):
+                    tr = trip[k]
+                    if not boarded[tr]:
+                        if not board[k] or best[frm[k]] > d or route[tr] in without:
+                            continue
+                        boarded[tr] = 1
+                    if not alight[k]:
+                        continue                       # riding through
+                    a, t = arr[k], to[k]
+                    if a < rode[t]:
+                        rode[t] = a
+                        if a < best[t]:
+                            best[t] = a
+                            changed = changed or a == d
+                        for w_to, w in self.walks[t]:
+                            if a + w < best[w_to]:
+                                best[w_to] = a + w
+                                changed = changed or a + w == d
+            i = j
         return best

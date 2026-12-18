@@ -56,3 +56,15 @@ def test_the_expiry_watch_reads_the_timetable_being_served_not_an_archive():
     assert '"$TIMETABLE_TAG" = "timetable-latest"' in step
     assert "gh release download timetable-latest -p timetable.sqlite -O served-timetable.sqlite" in step
     assert "GH_TOKEN" in step
+
+
+def test_the_network_is_built_from_the_timetable_runs_own_feed():
+    """BODS could replace its archive between the two runs, so the network was
+    built from a different feed than the timetable it follows."""
+    timetable, _ = _steps("update-timetable.yml")
+    assert "BODS_GTFS_KEEP: build/regional/south_east.gtfs.zip" in timetable
+    assert "name: bods-south-east-gtfs" in timetable
+    network, steps = _steps("sussex-network.yml")
+    assert steps.index("Fetch the timetable run's BODS feed") < steps.index("Build the Sussex network")
+    assert "run-id: ${{ github.event.workflow_run.id }}" in network
+    assert "--gtfs build/regional/south_east.gtfs.zip" in network

@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: read     # the timetable run's feed, kept as an artifact
 
 # Two runs must not interleave: both push to main and move the same release.
 concurrency:
@@ -35,8 +36,24 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
 
+      # The feed the timetable run built from, so the two describe the same
+      # bytes; a run started by hand downloads it afresh.
+      - name: Fetch the timetable run's BODS feed
+        if: ${{ github.event_name == 'workflow_run' }}
+        uses: actions/download-artifact@v7
+        with:
+          name: bods-south-east-gtfs
+          path: build/regional
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
       - name: Build the Sussex network
-        run: python -u scripts/regional/build_network.py --out build/regional/sussex_bus.gtfs.zip
+        run: |
+          if [ -f build/regional/south_east.gtfs.zip ]; then
+            python -u scripts/regional/build_network.py --gtfs build/regional/south_east.gtfs.zip --out build/regional/sussex_bus.gtfs.zip
+          else
+            python -u scripts/regional/build_network.py --out build/regional/sussex_bus.gtfs.zip
+          fi
 
       # The archive itself, before anything is built from it or published:
       # big enough, every trip and stop time pointing at something, and

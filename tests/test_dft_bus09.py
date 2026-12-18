@@ -87,3 +87,18 @@ def test_committed_table_carries_its_provenance():
     assert doc["licence"] == "Open Government Licence v3.0"
     assert set(doc["tables"]["BUS09a"]["areas"]) == set(bus09.AREAS)
     assert "—" not in json.dumps(doc, ensure_ascii=False)
+
+
+def test_a_run_of_blank_cells_inside_a_row_keeps_every_later_value_in_its_year():
+    """Two blank cells written once with a repeat count read as one, so 4 moved
+    from its year into the year before."""
+    row = ('<table:table-row><table:table-cell office:value-type="float" office:value="1"><text:p>1</text:p></table:table-cell>'
+           '<table:table-cell table:number-columns-repeated="2"/>'
+           '<table:table-cell office:value-type="float" office:value="4"><text:p>4</text:p></table:table-cell>'
+           '<table:table-cell table:number-columns-repeated="16000"/></table:table-row>')
+    content = (f'<office:document-content {NS}><office:body><office:spreadsheet>'
+               f'<table:table table:name="S">{row}</table:table></office:spreadsheet></office:body></office:document-content>')
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("content.xml", content)
+    assert bus09.read_ods(buf.getvalue())["S"] == [["1", "", "", "4"]]
