@@ -94,3 +94,22 @@ def test_stop_report_contacts_and_rules_are_rechecked_twice_a_year(tmp_path):
                                            root=tmp_path)}
     assert rows["stop-report-contacts"]["stale"] and rows["stop-report-contacts"]["age"] == 181, \
         "one address 181 days old makes the file stale"
+
+
+def test_an_unreadable_or_future_check_date_is_stale_not_skipped(tmp_path):
+    """A mistyped date was skipped, so the good dates beside it cleared the
+    warning; an impossible one ("2026-02-30") stopped every other check."""
+    rows = _rows(tmp_path, {"data/representatives.json": {"areas": {
+        "A": {"members": [{"checked_on": "2026-12-01"}]},
+        "B": {"members": [{"checked_on": "bad"}]},
+    }}})
+    assert rows["councillors"]["stale"] and "unreadable" in rows["councillors"]["detail"]
+    rows = _rows(tmp_path, {"data/representatives.json": {"areas": {
+        "A": {"members": [{"checked_on": "2026-12-01"}, {"checked_on": "2026-02-30"}]},
+    }}})
+    assert rows["councillors"]["stale"], "an impossible date is stale, and the other checks still run"
+    assert len(rows) > 1
+    rows = _rows(tmp_path, {"data/representatives.json": {"areas": {
+        "A": {"members": [{"checked_on": "2026-12-01"}, {"checked_on": "2027-06-01"}]},
+    }}})
+    assert rows["councillors"]["stale"] and "future" in rows["councillors"]["detail"]

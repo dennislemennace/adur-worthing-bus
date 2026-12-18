@@ -53,8 +53,21 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Production runs main, and only its newest commit: a manual run on
+      # another branch, or a re-run of an older main run, deploys nothing.
+      - name: Check this is the newest main
+        id: ref
+        run: |
+          LATEST=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$GITHUB_REF" = "refs/heads/main" ] && [ "$GITHUB_SHA" = "$LATEST" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not the newest main ($GITHUB_REF at $GITHUB_SHA; main is at $LATEST), so nothing was deployed."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy
-        if: steps.creds.outputs.ready == 'true'
+        if: steps.creds.outputs.ready == 'true' && steps.ref.outputs.ok == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

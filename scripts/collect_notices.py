@@ -275,10 +275,17 @@ def main(argv=None, opener=urllib.request.urlopen, now=None) -> int:
     ap.add_argument("--warnings", help="append notify_warnings.py lines here: a source unread for three hours")
     args = ap.parse_args(argv)
     now = now or datetime.now(timezone.utc)
+    # A named previous file that can't be read is a failed download, not a
+    # first run: starting from nothing would drop every notice of a source
+    # that is down, and publish that over the last good file.
     try:
         previous = json.loads(Path(args.previous).read_text(encoding="utf-8")) if args.previous else {}
-    except (OSError, ValueError):
-        previous = {}
+    except (OSError, ValueError) as exc:
+        print(f"::error::The last published notices could not be read ({exc!r}); nothing written.")
+        return 2
+    if not isinstance(previous, dict):
+        print("::error::The last published notices are not a notices document; nothing written.")
+        return 2
     collected, failed, why = [], set(), {}
     for source in SOURCES:
         try:

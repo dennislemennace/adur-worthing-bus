@@ -72,9 +72,25 @@ def network_stops(gtfs: Path) -> tuple[dict, list[str]]:
     return served, sorted({op for s in served.values() for op in s["ops"] if op})
 
 
+# A download that matches fewer of an area's stops than this is broken (an
+# error page, a truncated file), not NaPTAN: the build stops rather than
+# rewriting the stop list without codes, streets or bearings.
+MIN_NAPTAN_SHARE = 0.9
+MIN_STOPS_TO_JUDGE = 20
+NAPTAN_COLUMNS = ("ATCOCode", "NaptanCode", "CommonName", "Indicator", "Street", "LocalityName", "Bearing")
+
+
+def naptan_coverage_ok(matched: int, total: int) -> bool:
+    return total < MIN_STOPS_TO_JUDGE or matched >= MIN_NAPTAN_SHARE * total
+
+
 def parse_naptan(text: str) -> dict:
+    reader = csv.DictReader(io.StringIO(text))
+    missing = [c for c in NAPTAN_COLUMNS if c not in (reader.fieldnames or [])]
+    if missing:
+        raise ValueError(f"NaPTAN download is not the stops CSV (no {', '.join(missing)} column)")
     out = {}
-    for r in csv.DictReader(io.StringIO(text)):
+    for r in reader:
         atco = (r.get("ATCOCode") or "").strip()
         if atco:
             out[atco] = {k: (r.get(c) or "").strip() for k, c in (
@@ -125,6 +141,9 @@ def build(gtfs: Path, naptan_text: str, wards: dict, today: str | None = None) -
             rows.append([atco, n.get("naptan", ""), n.get("name") or s["name"], n.get("indicator", ""), n.get("bearing", ""),
                          n.get("street", ""), n.get("locality", ""), district, ward, round(s["lat"], 5), round(s["lon"], 5),
                          sorted(s["routes"], key=lambda r: (len(r), r)), sorted(op_index[o] for o in s["ops"] if o)])
+        matched = sum(1 for r in rows if r[1] or naptan.get(r[0]))
+        if not naptan_coverage_ok(matched, len(rows)):
+            raise ValueError(f"NaPTAN matched {matched} of {len(rows)} {area} stops: the download looks broken")
         files[prefix] = {
             "_comment": (f"Every {area} bus stop with a bus in the Sussex network, for Stop Report. Written by "
                          "scripts/regional/build_stops.py; do not edit by hand. Each stop is a row in the order of 'fields'; "

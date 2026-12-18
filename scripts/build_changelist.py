@@ -41,6 +41,8 @@ BULLET = re.compile(r"^[-*] +")
 # Co-authored-by or Signed-off-by.
 PRIVATE = re.compile(r"\S+@\S+\.\w|^[A-Za-z][\w-]*-by:|^[A-Za-z][\w-]*-Session:", re.IGNORECASE)
 MENTION = re.compile(r"(?<![\w`])@([A-Za-z0-9][\w-]*)")
+# An address inside a subject, which is posted whole rather than dropped.
+ADDRESS = re.compile(r"\S+@\S+\.\w+")
 
 
 def _defuse(text: str) -> str:
@@ -108,7 +110,8 @@ def commits(before: str, after: str, cwd=None) -> list:
         if author in BOTS:
             continue
         summary, sections = summarise(body)
-        out.append({"sha": sha[:7], "subject": _defuse(subject.strip()), "summary": summary,
+        subject = ADDRESS.sub("[address removed]", subject.strip())
+        out.append({"sha": sha[:7], "subject": _defuse(subject), "summary": summary,
                     "sections": sections, "date": when})
     return out
 
@@ -165,10 +168,16 @@ def main(argv=None, now=None, cwd=None) -> int:
     if not found:
         print("Nothing to post: no commits but the bots'.")
         return 0
+    # A named history that can't be read is a failed download, not a first
+    # post: starting again would replace the public list with one update.
     try:
         previous = json.loads(Path(args.previous).read_text(encoding="utf-8")) if args.previous else {}
-    except (OSError, ValueError):
-        previous = {}
+    except (OSError, ValueError) as exc:
+        print(f"::error::The changelist so far could not be read ({exc!r}); nothing written.")
+        return 2
+    if not isinstance(previous, dict):
+        print("::error::The changelist so far is not a changelist; nothing written.")
+        return 2
     new = entry(found, args.before, args.after, args.repo, now or datetime.now(timezone.utc))
     history = [new] + [h for h in previous.get("updates") or [] if h.get("after") != new["after"]]
     doc = {"schema_version": 1, "about": "Each update to worthingbrightonbus.co.uk, newest first, "

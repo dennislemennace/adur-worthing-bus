@@ -183,3 +183,23 @@ def test_a_missing_day_inside_a_long_diversion_keeps_its_start_and_baseline():
 
 
 from datetime import date as date_, timedelta as td  # noqa: E402
+
+
+def test_last_nights_detections_unreadable_closes_nothing(tmp_path):
+    """A failed read of the previous build's detections used to look like a
+    night with none: nothing was held, so the sweep closed every open issue,
+    even for routes with no new evidence."""
+    assert bdd.previous_detections(str(tmp_path / "no-index.json"), "https://example.invalid") is None
+    index = tmp_path / "index.json"
+    index.write_text('{"artifacts": {}}')
+    assert bdd.previous_detections(str(index), "https://example.invalid") == [], \
+        "a previous build with no detections file is a real, empty baseline"
+
+
+def test_a_night_with_no_observations_keeps_last_nights_detections():
+    """With no days of evidence the ids were held open but the detections were
+    left out of the build, so the next night had nothing to hold them by."""
+    prev = [{"id": "SCSO-700-E", "service": "700", "first_seen": "2026-12-01", "last_seen": "2026-12-10"}]
+    out, held, sweep = bdd.reconcile([], prev, [])
+    assert [d["id"] for d in out] == ["SCSO-700-E"]
+    assert held == {"SCSO-700-E"} and sweep is False

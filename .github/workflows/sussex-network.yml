@@ -38,6 +38,12 @@ jobs:
       - name: Build the Sussex network
         run: python -u scripts/regional/build_network.py --out build/regional/sussex_bus.gtfs.zip
 
+      # The archive itself, before anything is built from it or published:
+      # big enough, every trip and stop time pointing at something, and
+      # services on every day of the coming week.
+      - name: Check the network archive
+        run: python -u scripts/regional/build_network.py --check build/regional/sussex_bus.gtfs.zip
+
       # NaPTAN and the ONS are someone else's services: if either is down,
       # keep last week's stop lists rather than fail the network.
       - name: Build the Sussex stop lists
@@ -71,6 +77,29 @@ jobs:
           python -m pytest -q tests/test_curated_data.py \
             -k "sussex_stop_lists or stop_report or sussex_ward_figures or comparison_file"
 
+      - name: Commit the stop lists and ward figures
+        run: |
+          FILES="data/stop_report/stops/440.json data/stop_report/stops/149.json data/stop_report/stops/140.json
+                 data/stop_report/version.json data/regional/ward_buses_sussex.json data/localities.json data/comparisons.json"
+          if git diff --quiet -- $FILES; then
+            echo "Stop lists and ward figures unchanged."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $FILES
+          git commit -m "Refresh the Sussex stop lists and ward figures from the $(date -u +%Y-%m-%d) network"
+          # Push on top of whatever main is now: another workflow may have
+          # pushed since this one checked out. Only after this succeeds is the
+          # rolling release moved, so the site's files and the release match.
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            echo "::warning::Push rejected (attempt $attempt); trying again on the latest main"
+            sleep $((attempt * 15))
+          done
+          echo "::error::Could not push the refreshed files; the rolling release is left as it was"
+          exit 1
+
       # --clobber replaces the assets on the existing release, so the download
       # address never 404s; --latest=false keeps it from becoming the
       # repository's "latest" release.
@@ -89,17 +118,3 @@ jobs:
             gh release create "$TAG" sussex_bus.gtfs.zip sussex_bus.gtfs.zip.sha256 sussex_bus.gtfs.summary.json \
               --title "Sussex network $(date -u +%Y-%m-%d)" --notes "$NOTES" --latest=false
           fi
-
-      - name: Commit the stop lists and ward figures
-        run: |
-          FILES="data/stop_report/stops/440.json data/stop_report/stops/149.json data/stop_report/stops/140.json
-                 data/stop_report/version.json data/regional/ward_buses_sussex.json data/localities.json data/comparisons.json"
-          if git diff --quiet -- $FILES; then
-            echo "Stop lists and ward figures unchanged."
-            exit 0
-          fi
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add $FILES
-          git commit -m "Refresh the Sussex stop lists and ward figures from the $(date -u +%Y-%m-%d) network"
-          git push

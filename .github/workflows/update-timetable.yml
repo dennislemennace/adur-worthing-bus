@@ -198,6 +198,32 @@ jobs:
             --title "Timetable $(date -u +%Y-%m-%d)" \
             --notes "Built $(date -u +%Y-%m-%dT%H:%M:%SZ) by $GITHUB_WORKFLOW"
 
+      # The site reads data/boundary_evidence.json from GitHub Pages, so fresh
+      # figures have to land in the repo — publishing them to the release
+      # alongside the database would leave the page quoting whatever numbers
+      # were committed by hand, which is the failure this build step exists to
+      # prevent.
+      - name: Commit refreshed statistics and stop list
+        run: |
+          if git diff --quiet -- data/boundary_evidence.json data/stops.json data/route_lines.json data/stop_details.json data/stop_osm.json data/fare_tables.json data/registrations.json data/fleet.json; then
+            echo "Statistics and stop list unchanged — nothing to commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/boundary_evidence.json data/stops.json data/route_lines.json data/stop_details.json data/stop_osm.json data/fare_tables.json data/registrations.json data/fleet.json
+          git commit -m "Refresh boundary statistics and stop list from the $(date -u +%Y-%m-%d) timetable"
+          # Push on top of whatever main is now: another workflow may have
+          # pushed since this one checked out. Only after this succeeds is the
+          # rolling release moved, so the site's files and the release match.
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            echo "::warning::Push rejected (attempt $attempt); trying again on the latest main"
+            sleep $((attempt * 15))
+          done
+          echo "::error::Could not push the refreshed files; the rolling release is left as it was"
+          exit 1
+
       - name: Move the rolling release to it
         env:
           GH_TOKEN: ${{ github.token }}
@@ -217,23 +243,6 @@ jobs:
               --title "Timetable $(date -u +%Y-%m-%d)" \
               --notes "Built $(date -u +%Y-%m-%dT%H:%M:%SZ) from $DATED_TAG"
           fi
-
-      # The site reads data/boundary_evidence.json from GitHub Pages, so fresh
-      # figures have to land in the repo — publishing them to the release
-      # alongside the database would leave the page quoting whatever numbers
-      # were committed by hand, which is the failure this build step exists to
-      # prevent.
-      - name: Commit refreshed statistics and stop list
-        run: |
-          if git diff --quiet -- data/boundary_evidence.json data/stops.json data/route_lines.json data/stop_details.json data/stop_osm.json data/fare_tables.json data/registrations.json data/fleet.json; then
-            echo "Statistics and stop list unchanged — nothing to commit."
-            exit 0
-          fi
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/boundary_evidence.json data/stops.json data/route_lines.json data/stop_details.json data/stop_osm.json data/fare_tables.json data/registrations.json data/fleet.json
-          git commit -m "Refresh boundary statistics and stop list from the $(date -u +%Y-%m-%d) timetable"
-          git push
 
       # After publishing, so it can no longer hold the timetable back.
       - name: Check the objectives still quote the evidence

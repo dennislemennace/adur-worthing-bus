@@ -40,8 +40,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download changes-latest -p changelog.json -O previous-changelog.json \
-            || echo "::notice::No changelist published yet; this is the first"
+          # A release that exists but can't be downloaded stops the run, rather
+          # than starting the public list again from this one update.
+          if gh release view changes-latest >/dev/null 2>&1; then
+            gh release download changes-latest -p changelog.json -O previous-changelog.json \
+              || { echo "::error::The changelist so far could not be downloaded"; exit 1; }
+          else
+            echo "::notice::No changelist published yet; this is the first"
+          fi
 
       - name: Build this update's entry
         env:

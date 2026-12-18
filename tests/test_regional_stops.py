@@ -64,3 +64,17 @@ def test_without_naptan_the_timetable_name_is_kept_and_an_unplaced_stop_has_no_d
     assert (bh["name"], bh["naptan"], bh["district"]) == ("Clock Tower", "", "Brighton and Hove")
     off = dict(zip(FIELDS, files["140"]["stops"][0]))
     assert (off["district"], off["ward"]) == ("", ""), "outside every ward: said, not guessed"
+
+
+def test_an_error_page_from_naptan_stops_the_build_rather_than_blanking_every_stop(tmp_path):
+    """A 200 response holding an error page parsed as no stops at all, and
+    every Sussex stop list was rewritten without codes, streets or bearings."""
+    import pytest
+    from regional.build_stops import naptan_coverage_ok, parse_naptan
+    with pytest.raises(ValueError, match="ATCOCode"):
+        parse_naptan("<html><body>Service unavailable</body></html>")
+    with pytest.raises(ValueError):
+        build(gtfs(tmp_path / "net.zip"), "<html>error</html>", WARDS)
+    assert naptan_coverage_ok(matched=1900, total=2000)
+    assert not naptan_coverage_ok(matched=0, total=2000), "a whole area unmatched is a broken download"
+    assert naptan_coverage_ok(matched=0, total=1), "a handful of stops can't judge a download"

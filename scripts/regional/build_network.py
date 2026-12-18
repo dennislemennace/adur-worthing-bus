@@ -168,11 +168,61 @@ def build(src: Path, out: Path) -> dict:
     }
 
 
+# The least a real week's Sussex network has (17 December 2026: 606 routes,
+# 15,847 stops, 148,938 trips), set well below it so ordinary change passes.
+FLOORS = {"routes": 200, "stops": 5000, "trips": 30000}
+
+
+def check(path: Path, start: date, floors: dict | None = None, days: int = 7) -> list[str]:
+    """What is wrong with a built network before it is published: too small,
+    a trip or stop time pointing at nothing, no calendar, or a day in the next
+    week with no services. [] when it can be published."""
+    from datetime import timedelta
+    floors = FLOORS if floors is None else floors
+    problems = []
+    with zipfile.ZipFile(path) as z:
+        names = set(z.namelist())
+        if not ({"calendar.txt", "calendar_dates.txt"} & names):
+            return ["no calendar.txt or calendar_dates.txt: no trip can run"]
+        routes = {r["route_id"] for r in _rows(z, "routes.txt")}
+        stops = {r["stop_id"] for r in _rows(z, "stops.txt")}
+        trips = {r["trip_id"]: r for r in _rows(z, "trips.txt")}
+        for name, n in (("routes", len(routes)), ("stops", len(stops)), ("trips", len(trips))):
+            if n < floors[name]:
+                problems.append(f"only {n} {name}, under the floor of {floors[name]}")
+        services = set()
+        for name in ("calendar.txt", "calendar_dates.txt"):
+            if name in names:
+                services |= {r["service_id"] for r in _rows(z, name)}
+        orphans = sum(1 for t in trips.values() if t["service_id"] not in services or t["route_id"] not in routes)
+        if orphans:
+            problems.append(f"{orphans} trips have no calendar or no route")
+        bad = sum(1 for r in _rows(z, "stop_times.txt") if r["trip_id"] not in trips or r["stop_id"] not in stops)
+        if bad:
+            problems.append(f"{bad} stop times point at a missing trip or stop")
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from snls.csa import active_services
+        used = {t["service_id"] for t in trips.values()}
+        empty = [d.isoformat() for d in (start + timedelta(days=i) for i in range(days))
+                 if not (active_services(z, d) & used)]
+        if empty:
+            problems.append(f"no services run on {len(empty)} of the next {days} days (first {empty[0]}): "
+                            "calendars that have run out over the coming week")
+    return problems
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--gtfs", help="a downloaded BODS South East GTFS zip (default: download it)")
     ap.add_argument("--out", default=str(ROOT / "build/regional/sussex_bus.gtfs.zip"))
+    ap.add_argument("--check", metavar="ZIP", help="check a built network instead of building one; fails if unfit")
     a = ap.parse_args()
+    if a.check:
+        problems = check(Path(a.check), date.today())
+        for p in problems:
+            print(f"::error::{p}")
+        print("The network can be published." if not problems else f"{len(problems)} problem(s): not published.")
+        raise SystemExit(1 if problems else 0)
     src = Path(a.gtfs) if a.gtfs else Path(a.out).with_name("south_east.gtfs.zip")
     if not a.gtfs:
         sys.path.insert(0, str(ROOT / "scripts"))

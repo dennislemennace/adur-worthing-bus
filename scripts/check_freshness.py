@@ -51,12 +51,26 @@ RULES = [
 
 
 def _day(value):
-    """A `checked_on`-style value as a date, or None."""
+    """A `checked_on`-style value as a date, or None (including an
+    impossible one such as 2026-02-30)."""
     if isinstance(value, str):
         text = value[:10]
         if ISO_DAY.match(text):
-            return date.fromisoformat(text)
+            try:
+                return date.fromisoformat(text)
+            except ValueError:
+                return None
     return None
+
+
+def checked_values(node):
+    """Every raw `checked_on` value anywhere in a JSON document."""
+    if isinstance(node, dict):
+        return [v for k, v in node.items() if k == "checked_on"] + \
+            [x for k, v in node.items() if k != "checked_on" for x in checked_values(v)]
+    if isinstance(node, list):
+        return [x for v in node for x in checked_values(v)]
+    return []
 
 
 def checked_days(node):
@@ -116,6 +130,15 @@ def assess(rule, doc, now):
     days = checked_days(doc)
     if not days:
         return None, None, "no checked_on dates"
+    # A date that can't be read, or one in the future, can't vouch for its
+    # entry: the file is stale until it's put right, rather than judged on
+    # the readable dates beside it.
+    unreadable = sum(1 for v in checked_values(doc) if _day(v) is None)
+    future = sum(1 for d in days if d > today)
+    if unreadable or future:
+        what = [f"{n} {kind} checked_on date{'s' if n != 1 else ''}"
+                for n, kind in ((unreadable, "unreadable"), (future, "future")) if n]
+        return None, min(days), ", ".join(what)
     oldest = min(days)
     late = sum(1 for d in days if (today - d).days > limit)
     return (today - oldest).days, oldest, f"{late} of {len(days)} past the limit" if late else ""
