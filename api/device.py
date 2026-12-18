@@ -55,14 +55,25 @@ def registration(fleet: Optional[dict], operator_ref: Optional[str], vehicle_ref
     return reg or None
 
 
-def _age_s(recorded_at, now: datetime) -> Optional[int]:
+# A report this far ahead of our clock is a fault, not a bus from the future.
+FUTURE_TOLERANCE_S = 60
+
+
+def _seen_at(recorded_at, now: datetime) -> tuple:
+    """(when the bus was seen, how long ago), both whole seconds, so that the
+    payload's t - age_s is exactly `at` on every poll of the same report: with
+    age rounded from a fractional clock it moved by a second between polls and
+    read as a new report. (None, None) when unreadable or in the future."""
     try:
         at = datetime.fromisoformat(str(recorded_at).replace("Z", "+00:00"))
     except (TypeError, ValueError):
-        return None
+        return None, None
     if at.tzinfo is None:
-        return None
-    return max(0, round((now - at).total_seconds()))
+        return None, None
+    at_s, now_s = int(at.timestamp()), int(now.timestamp())
+    if at_s > now_s + FUTURE_TOLERANCE_S:
+        return None, None
+    return at_s, max(0, now_s - at_s)
 
 
 def _num(value, digits: int) -> Optional[float]:
@@ -87,13 +98,15 @@ def _bus(v: dict, now: datetime, fleet: Optional[dict]) -> Optional[dict]:
     declared = bool(trip) and v.get("trip_source") in trip_match.DECLARED_SOURCES
     brg = _num(v.get("bearing"), 0)
     late = v.get("lateness_secs") if declared else None
+    at, age = _seen_at(v.get("recorded_at"), now)
     return {
         "ref": v.get("vehicle_ref"),
         "reg": registration(fleet, v.get("operator_ref"), v.get("vehicle_ref")),
         "lat": lat,
         "lon": lon,
         "brg": int(brg) if brg is not None else None,
-        "age_s": _age_s(v.get("recorded_at"), now),
+        "age_s": age,
+        "at": at,
         "trip": trip,
         "src": "declared" if declared else ("inferred" if trip else None),
         "late_s": int(late) if isinstance(late, (int, float)) else None,
@@ -102,7 +115,7 @@ def _bus(v: dict, now: datetime, fleet: Optional[dict]) -> Optional[dict]:
 
 
 def vehicles_payload(vehicles: list, noc: str, line: str, now: datetime,
-                     fleet: Optional[dict] = None) -> dict:
+                     fleet: Optional[dict] = None, feed_ok: bool = True) -> dict:
     """The live buses on one operator's line, in the device's short keys (see _bus)."""
     out = []
     for v in vehicles or []:
@@ -111,7 +124,10 @@ def vehicles_payload(vehicles: list, noc: str, line: str, now: datetime,
         item = _bus(v, now, fleet)
         if item is not None:
             out.append(item)
-    body = {"v": VERSION, "t": int(now.timestamp()), "noc": noc, "line": line, "vehicles": out}
+    # `feed`: whether the live feed answered. Unavailable is not an empty road:
+    # the device keeps tracking on its own rather than dropping what it knew.
+    body = {"v": VERSION, "t": int(now.timestamp()), "noc": noc, "line": line, "vehicles": out,
+            "feed": "ok" if feed_ok else "unavailable"}
     if any(item["reg"] for item in out):
         body["credit"] = CREDIT_REGISTRATIONS
     return body
@@ -123,20 +139,30 @@ MAX_LINES = 12
 _WANT_ITEM = re.compile(r"^([A-Z]{4})\.([A-Za-z0-9]{1,8})$")
 
 
+# The longest list parse_lines accepts: MAX_LINES items of a four-letter code,
+# a dot and up to eight characters, with a comma between each.
+MAX_WANT_LENGTH = MAX_LINES * (4 + 1 + 8) + (MAX_LINES - 1)
+
+
 def parse_lines(want: str) -> Optional[list]:
-    """"SCSO.700,BHBC.1" -> [("SCSO", "700"), ("BHBC", "1")], repeats dropped; None if any item is
-    malformed, or more than MAX_LINES distinct lines are asked for."""
+    """"SCSO.700,BHBC.1" -> [("SCSO", "700"), ("BHBC", "1")], repeats dropped (SCSC.700 is the
+    same buses as SCSO.700, so only the first is kept); None if any item is malformed, or more
+    than MAX_LINES distinct lines are asked for."""
     out: list = []
+    seen: set = set()
     for item in (want or "").split(","):
         m = _WANT_ITEM.match(item)
         if not m:
             return None
-        if m.groups() not in out:
-            out.append(m.groups())
+        noc, line = m.groups()
+        if (_op(noc), _line(line)) not in seen:
+            seen.add((_op(noc), _line(line)))
+            out.append((noc, line))
     return out if 0 < len(out) <= MAX_LINES else None
 
 
-def lines_payload(vehicles: list, lines: list, now: datetime, fleet: Optional[dict] = None) -> dict:
+def lines_payload(vehicles: list, lines: list, now: datetime, fleet: Optional[dict] = None,
+                  feed_ok: bool = True) -> dict:
     """The live buses on each asked line, each bus as vehicles_payload gives it plus the line it
     was asked for as ("noc", "line")."""
     wanted = {(_op(noc), _line(line)): (noc, line) for noc, line in lines}
@@ -150,7 +176,8 @@ def lines_payload(vehicles: list, lines: list, now: datetime, fleet: Optional[di
             item["noc"], item["line"] = asked
             out.append(item)
     body = {"v": VERSION, "t": int(now.timestamp()),
-            "lines": [{"noc": noc, "line": line} for noc, line in lines], "vehicles": out}
+            "lines": [{"noc": noc, "line": line} for noc, line in lines], "vehicles": out,
+            "feed": "ok" if feed_ok else "unavailable"}
     if any(item["reg"] for item in out):
         body["credit"] = CREDIT_REGISTRATIONS
     return body
@@ -179,6 +206,11 @@ def disruptions_payload(entries: list, noc: str, line: str, now: datetime) -> di
             "starts": e.get("starts"),
             "ends": e.get("ends"),
             "source_url": e.get("source_url"),
+            # Its scope, so the device can tell a closure for some journeys, or only in
+            # some hours, from one for every bus all day.
+            "lines": [{"noc": l.get("operator"), "line": l.get("line")} for l in e.get("lines", [])],
+            **({"only_journeys_via": list(e["only_journeys_via"])} if e.get("only_journeys_via") else {}),
+            **({"daily": dict(e["daily"])} if e.get("daily") else {}),
         })
     return {"v": VERSION, "t": int(now.timestamp()), "noc": noc, "line": line, "disruptions": out}
 
@@ -197,17 +229,24 @@ class RateLimit:
     polling every 15 s rather than one."""
 
     def __init__(self, limit: int = 12, window_s: float = 60.0, max_keys: int = 10000):
+        from collections import OrderedDict
         self.limit, self.window_s, self.max_keys = limit, window_s, max_keys
-        self._seen: dict = {}
+        self._seen = OrderedDict()      # least recently active first
 
     def allow(self, key: str, now: Optional[float] = None) -> bool:
         now = time.monotonic() if now is None else now
         recent = [t for t in self._seen.get(key, ()) if now - t < self.window_s]
-        if len(recent) >= self.limit:
-            self._seen[key] = recent
-            return False
-        recent.append(now)
+        allowed = len(recent) < self.limit
+        if allowed:
+            recent.append(now)
         self._seen[key] = recent
-        if len(self._seen) > self.max_keys:
-            self._seen = {k: ts for k, ts in self._seen.items() if ts and now - ts[-1] < self.window_s}
-        return True
+        self._seen.move_to_end(key)
+        # Expired addresses leave from the front, a few at a time; past the cap
+        # the least recently active go first, so memory has a real bound.
+        while self._seen:
+            first, ts = next(iter(self._seen.items()))
+            if len(self._seen) > self.max_keys or not ts or now - ts[-1] >= self.window_s:
+                self._seen.popitem(last=False)
+            else:
+                break
+        return allowed

@@ -1151,20 +1151,20 @@ async def device_vehicles(request: Request, response: Response,
                           line: str = Query(..., pattern=device.LINE_PATTERN)):
     """The live buses on one operator's line, in the device's short keys."""
     _device_gate(request, "vehicles", response)
-    vehicles = await _get_vehicles_or_empty()
-    return device.vehicles_payload(vehicles, noc, line, datetime.now(timezone.utc), _device_fleet_list())
+    vehicles, ok = await _device_vehicles()
+    return device.vehicles_payload(vehicles, noc, line, datetime.now(timezone.utc), _device_fleet_list(), ok)
 
 
 @app.get("/api/device/v1/lines")
 async def device_lines(request: Request, response: Response,
-                       want: str = Query(..., max_length=128)):
+                       want: str = Query(..., max_length=device.MAX_WANT_LENGTH)):
     """The live buses on up to 12 lines at once ("SCSO.700,BHBC.1"), for a stop many lines serve."""
     lines = device.parse_lines(want)
     if lines is None:
         raise HTTPException(status_code=422, detail=f"want: up to {device.MAX_LINES} lines as NOC.LINE, comma-separated")
     _device_gate(request, "lines", response)
-    vehicles = await _get_vehicles_or_empty()
-    return device.lines_payload(vehicles, lines, datetime.now(timezone.utc), _device_fleet_list())
+    vehicles, ok = await _device_vehicles()
+    return device.lines_payload(vehicles, lines, datetime.now(timezone.utc), _device_fleet_list(), ok)
 
 
 @app.get("/api/device/v1/disruptions")
@@ -1823,7 +1823,8 @@ async def get_departures(
         result = {**result, "live": False, "live_reason": "not_configured"}
     result = await off_loop(_apply_stop_closure, result, tt, resolved)
     result = _attach_disruptions(result, resolved,
-                                 _disruptions_now(await _disruptions_state(wait=False)), tt)
+                                 _disruptions_now(await _disruptions_state(wait=False)), tt,
+                                 route=(service, operator) if service else None)
     # Cached `base` can be up to a minute old, and the grace window deliberately
     # keeps recently-scheduled rows, so the final cut happens per request.
     board = _public_departures(_drop_departed(result, keep_departed=True))
@@ -2055,15 +2056,15 @@ async def get_overtaken(
     seen at five past midnight is yesterday's (review, 28 November)."""
     tt = await _get_timetable()
     when = _parse_iso_datetime(aimed) if isinstance(aimed, str) else None
-    day = overtaken.service_day_for(tt, tripId, stopId, datetime.now(UK_TZ), when)
+    day, call = overtaken.service_day_and_call(tt, tripId, stopId, datetime.now(UK_TZ), when)
     out = {"overtaken": None, "walk": walk}
     if day is None:
         return out
-    key = f"overtaken:{tripId}:{stopId}:{walk}:{day.isoformat()}"
+    key = f"overtaken:{tripId}:{stopId}:{call}:{walk}:{day.isoformat()}"
     hit = cache_get(key)
     if hit is not None:
         return hit
-    found = await off_loop(overtaken.overtaken_by, tt, tripId, stopId, day, walk)
+    found = await off_loop(overtaken.overtaken_by, tt, tripId, stopId, day, walk, call)
     if found:
         start = _service_day_start(day)
         at = lambda secs: (start + timedelta(seconds=secs)).astimezone(UK_TZ).isoformat()   # noqa: E731
@@ -3392,30 +3393,50 @@ def _disruptions_now(state: Optional[dict]) -> list:
     return ours + collected + feed
 
 
+def _row_time(dep: dict, fallback: datetime) -> datetime:
+    """When a row's bus reaches the stop: its estimate, else its timetable time,
+    else (a row with no readable time) the moment of asking."""
+    for key in ("expected_departure", "aimed_departure"):
+        try:
+            t = datetime.fromisoformat(dep.get(key) or "")
+        except (TypeError, ValueError):
+            continue
+        return t if t.tzinfo else t.replace(tzinfo=UK_TZ)
+    return fallback
+
+
+def _not_calling(dep: dict) -> dict:
+    row = {k: v for k, v in dep.items() if k not in ("expected_departure", "delay_seconds", "live_source")}
+    return {**row, "status": "Not calling", "not_served": True}
+
+
 def _apply_stop_closure(payload: dict, tt, stop_id: str) -> dict:
     """A stop no bus calls at says so, and stops promising departures.
 
     The timetable still lists them, and a live estimate would be worked out
     for a bus that is on a diversion two streets away. Rows stay, marked, so
     a reader sees which services normally stop here; the board carries where
-    to go instead.
+    to go instead. Each row is judged at its own bus's time: a closure in
+    force from 07:00 takes the 07:10 off a board read at 06:55.
     """
     now = datetime.now(timezone.utc)
-    if not local_disruptions.stop_closed_to_all(tt, stop_id, now):
+    deps = payload.get("departures") or []
+    times = [_row_time(d, now) for d in deps]
+    closed = [bool(local_disruptions.stop_closed_to_all(tt, stop_id, t)) for t in times]
+    if not any(closed) and not local_disruptions.stop_closed_to_all(tt, stop_id, now):
         return _apply_line_closures(payload, tt, stop_id, now)
-    key = f"closure:{stop_id}"
+    first = next((t for t, c in zip(times, closed) if c), now)
+    key = f"closure:{stop_id}:{first.astimezone(UK_TZ):%Y%m%d%H}"
     closure = cache_get(key)
     if closure is None:
-        closure = local_disruptions.closure_for(tt, stop_id, now)
+        closure = local_disruptions.closure_for(tt, stop_id, first)
         cache_set(key, closure, 600)
     if not closure:
         return payload
-    rows = []
-    for dep in payload.get("departures") or []:
-        row = {k: v for k, v in dep.items()
-               if k not in ("expected_departure", "delay_seconds", "live_source")}
-        rows.append({**row, "status": "Not calling", "not_served": True})
-    return {**payload, "departures": rows, "stop_closure": closure}
+    rows = [_not_calling(d) if c else d for d, c in zip(deps, closed)]
+    out = {**payload, "departures": rows, "stop_closure": closure}
+    # Rows outside the stop's closed hours may still be off for their route.
+    return _apply_line_closures(out, tt, stop_id, now) if not all(closed) else out
 
 
 def _apply_line_closures(payload: dict, tt, stop_id: str, now: datetime) -> dict:
@@ -3425,31 +3446,37 @@ def _apply_line_closures(payload: dict, tt, stop_id: str, now: datetime) -> dict
     the stop, or a sub-entry only their journeys one way, or only in its hours. Those rows say Not
     served and lose any live estimate; every other row is left as it was, and
     the board says which routes, until when, and where they call instead.
+    Each row is judged at its own bus's time, not the moment of asking.
     """
-    if not local_disruptions.line_closures_at(now, stop_id):
+    deps = payload.get("departures") or []
+    times = [_row_time(d, now) for d in deps]
+    if not any(local_disruptions.line_closures_at(t, stop_id) for t in [now, *times]):
         return payload
-    rows = []
-    for dep in payload.get("departures") or []:
+    rows, first = [], None
+    for dep, t in zip(deps, times):
+        if dep.get("not_served"):
+            rows.append(dep)
+            continue
         trip_id = dep.get("_trip_id")
         closed = local_disruptions.closed_for(
-            now, dep.get("operator") or "", dep.get("service") or "",
-            (lambda t=trip_id: [a for _s, a in tt.trip_stops_for(t)]) if trip_id and tt is not None else None)
+            t, dep.get("operator") or "", dep.get("service") or "",
+            (lambda tid=trip_id: [a for _s, a in tt.trip_stops_for(tid)]) if trip_id and tt is not None else None)
         if closed.get(stop_id) is None:
             rows.append(dep)
             continue
-        row = {k: v for k, v in dep.items()
-               if k not in ("expected_departure", "delay_seconds", "live_source")}
-        rows.append({**row, "status": "Not calling", "not_served": True})
-    key = f"line-closures:{stop_id}:{now.astimezone(UK_TZ):%Y%m%d%H}"
+        first = first or t
+        rows.append(_not_calling(dep))
+    when = first or now
+    key = f"line-closures:{stop_id}:{when.astimezone(UK_TZ):%Y%m%d%H}"
     notes = cache_get(key)
     if notes is None:
-        notes = local_disruptions.line_closures_for(tt, stop_id, now) if tt is not None else []
+        notes = local_disruptions.line_closures_for(tt, stop_id, when) if tt is not None else []
         cache_set(key, notes, 600)
     # `line_closures_for` keeps only the sub-entries whose journeys call here.
     return {**payload, "departures": rows, **({"line_closures": notes} if notes else {})}
 
 
-def _attach_disruptions(payload: dict, stop_id: str, disruptions: list, tt=None) -> dict:
+def _attach_disruptions(payload: dict, stop_id: str, disruptions: list, tt=None, route=None) -> dict:
     """Notices for this stop and its services, on the board and on each row.
 
     A notice cancelling single journeys marks just those rows Cancelled: the
@@ -3461,6 +3488,12 @@ def _attach_disruptions(payload: dict, stop_id: str, disruptions: list, tt=None)
         return payload
     rows = payload.get("departures") or []
     services = {(d.get("operator") or "", d.get("service") or "") for d in rows}
+    # The stop's usual services too: an operator-wide notice (a strike) used
+    # to vanish exactly when none of that operator's buses were left on the
+    # board. A board filtered to one route keeps to that route.
+    for h in payload.get("services_here") or []:
+        if route is None or (h.get("service") == route[0] and (not route[1] or h.get("operator") == route[1])):
+            services.add((h.get("operator") or "", h.get("service") or ""))
     here = sx.affecting(disruptions, stop_id=stop_id, services=services)
     if not here:
         return payload
@@ -3516,6 +3549,16 @@ async def _live_vehicles() -> list:
     """
     cached = await cache_single_flight_async("vehicles", _fetch_and_match_vehicles, 15)
     return cached["vehicles"]
+
+
+async def _device_vehicles() -> tuple:
+    """(vehicles, whether the feed answered), for the device API: a failed
+    feed is said as such, not passed off as a road with no buses on it."""
+    try:
+        return await _live_vehicles(), True
+    except Exception as exc:                            # noqa: BLE001
+        log.warning("Live vehicle fetch failed (device API): %s", exc)
+        return [], False
 
 
 async def _get_vehicles_or_empty() -> list:

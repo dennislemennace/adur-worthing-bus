@@ -329,21 +329,32 @@ def _patterns(tt, stop_id: str, entry: Optional[dict] = None) -> dict:
     """`{(route, headsign): [trip ids]}` through `stop_id`, a few trips each.
     With a sub-entry, only the journeys it covers: its routes, and with
     `only_journeys_via` only those calling at one of those stops."""
-    names = {_line(l["line"]) for l in entry.get("lines", [])} if entry else None
+    # The operator as well as the route: two operators can both run a 1, and
+    # a closure for one must not be judged by the other's journeys.
+    names = {(_op(l["operator"]), _line(l["line"])) for l in entry.get("lines", [])} if entry else None
     via = set(entry.get("only_journeys_via") or []) if entry else set()
     per_pattern: dict = {}
     for _secs, trip_id in tt.stop_times_for(stop_id):
         trip = tt.trips.get(trip_id) or {}
-        route = (tt.routes.get(trip.get("route_id")) or {}).get("short_name", "")
-        if names is not None and _line(route) not in names:
-            continue
+        info = tt.routes.get(trip.get("route_id")) or {}
+        route = info.get("short_name", "")
+        if names is not None:
+            # The timetable's routes carry no operator; noc_for_route is the
+            # lookup. Unknown, it falls back to the route alone.
+            noc = (tt.noc_for_route(trip.get("route_id")) if hasattr(tt, "noc_for_route")
+                   else info.get("noc", "")) or ""
+            if (noc and (_op(noc), _line(route)) not in names) or \
+                    (not noc and _line(route) not in {n for _o, n in names}):
+                continue
         key = (route, trip.get("headsign", ""))
-        if len(per_pattern.setdefault(key, [])) < TRIPS_PER_PATTERN:
-            per_pattern[key].append(trip_id)
-    if via:
-        per_pattern = {k: kept for k, ids in per_pattern.items()
-                       if (kept := [t for t in ids if via & {a for _s, a in tt.trip_stops_for(t)}])}
-    return per_pattern
+        if len(per_pattern.setdefault(key, [])) >= TRIPS_PER_PATTERN:
+            continue
+        # Before the sample is cut: journeys via the named stops further down
+        # the list were never seen when the cut came first.
+        if via and not (via & {a for _s, a in tt.trip_stops_for(trip_id)}):
+            continue
+        per_pattern[key].append(trip_id)
+    return {k: ids for k, ids in per_pattern.items() if ids}
 
 
 def _closed_to_journey(tt, now: datetime, route: str, trip_id: str, atcos: list,

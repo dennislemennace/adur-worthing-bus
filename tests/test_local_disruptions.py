@@ -380,3 +380,67 @@ def test_an_alternative_is_not_a_stop_another_notice_closes_to_the_same_route(tm
     out = ld.closure_for(tt, "C", NOW, path)
     assert out and out["id"] == "closes-c"
     assert {a["atco"] for a in out["still_served"]} == {"A", "D"}, "offered a stop that is closed too"
+
+
+def test_a_closure_is_judged_at_each_bus_s_time_not_the_moment_of_asking(tmp_path, monkeypatch):
+    """A 07:00-18:00 restriction was checked once, at the request: at 06:55 a
+    07:10 bus looked as if it would call, and at 17:55 an 18:10 bus was shown
+    as not calling."""
+    import datetime as dt
+    entry = a_sub_entry(daily={"from": "07:00", "to": "18:00"},
+                        starts="2026-10-01T00:00:00+01:00", ends="2026-10-09T23:59:00+01:00")
+    monkeypatch.setattr(ld, "PATH", a_file(tmp_path, an_entry(stops_not_served=[]), entry))
+    monkeypatch.setattr(main, "cache_get", lambda _k: None)
+    monkeypatch.setattr(main, "cache_set", lambda *_a: None)
+
+    def at(when):
+        class Frozen(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return when.astimezone(tz) if tz else when.replace(tzinfo=None)
+        monkeypatch.setattr(main, "datetime", Frozen)
+
+    row = lambda t: {"service": "2", "operator": "BHBC", "aimed_departure": t}   # noqa: E731
+    at(datetime(2026, 10, 5, 5, 55, tzinfo=timezone.utc))                         # 06:55 BST
+    out = main._apply_stop_closure({"departures": [row("2026-10-05T07:10:00+01:00")]}, LineTimetable(), "B")
+    assert out["departures"][0].get("not_served") is True, "a 07:10 bus inside the hours was shown calling"
+    at(datetime(2026, 10, 5, 16, 55, tzinfo=timezone.utc))                         # 17:55 BST
+    out = main._apply_stop_closure({"departures": [row("2026-10-05T18:10:00+01:00")]}, LineTimetable(), "B")
+    assert not out["departures"][0].get("not_served"), "an 18:10 bus after the hours was taken off"
+
+
+def test_a_route_closure_samples_only_its_own_operators_journeys():
+    """Two operators run a route 1 through the same stop. A closure for one of
+    them sampled both, so the stop suggested instead could be one only the
+    other operator's 1 serves."""
+    class TwoOnes:
+        routes = {"BH1": {"short_name": "1", "noc": "BHBC"}, "SC1": {"short_name": "1", "noc": "SCSO"}}
+        trips = {"b": {"route_id": "BH1", "headsign": "Marina"}, "s": {"route_id": "SC1", "headsign": "Marina"}}
+
+        def stop_times_for(self, stop_id):
+            return [(100, "s"), (200, "b")]
+
+        def trip_stops_for(self, trip_id):
+            return [(0, "A"), (1, "B")]
+
+    entry = a_sub_entry(lines=[{"operator": "BHBC", "line": "1"}])
+    assert ld._patterns(TwoOnes(), "B", entry) == {("1", "Marina"): ["b"]}
+
+
+def test_only_journeys_via_is_applied_before_the_sample_is_cut():
+    """The sample was cut to a few trips per pattern first, so journeys via the
+    named stop beyond the first few were never seen."""
+    n = ld.TRIPS_PER_PATTERN + 2
+
+    class Many:
+        routes = {"R": {"short_name": "2", "noc": "BHBC"}}
+        trips = {f"t{i}": {"route_id": "R", "headsign": "Marina"} for i in range(n)}
+
+        def stop_times_for(self, stop_id):
+            return [(i, f"t{i}") for i in range(n)]
+
+        def trip_stops_for(self, trip_id):
+            return [(0, "B"), (1, "E" if trip_id == f"t{n - 1}" else "C")]
+
+    entry = a_sub_entry(only_journeys_via=["E"])
+    assert ld._patterns(Many(), "B", entry) == {("2", "Marina"): [f"t{n - 1}"]}

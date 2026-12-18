@@ -64,15 +64,18 @@ def _nearby(tt, stop_id: str, walk_m: int) -> list:
     return sorted(out, key=lambda x: x[1])
 
 
-def service_day_for(tt, trip_id: str, stop_id: str, now: datetime,
-                    aimed: Optional[datetime] = None) -> Optional[date]:
-    """The service day of the journey a reader is looking at: the running day
-    whose call at `stop_id` is at `aimed` (within two minutes), or without it
-    the running day whose call is nearest `now`. A 24:10 at five past midnight
-    is yesterday's, on yesterday's calendar (review, 28 November 2026)."""
-    secs = next((s for s, a in (tt.trip_stops_for(trip_id) or []) if a == stop_id and s is not None), None)
-    if secs is None:
-        return None
+def service_day_and_call(tt, trip_id: str, stop_id: str, now: datetime,
+                         aimed: Optional[datetime] = None) -> tuple:
+    """(service day, the call's seconds on that day's clock) of the journey a
+    reader is looking at: the running day and call at `stop_id` that is at
+    `aimed` (within two minutes), or without it the one nearest `now`. A 24:10
+    at five past midnight is yesterday's, on yesterday's calendar (28 November
+    2026). Every call at the stop is considered: a loop passes some stops
+    twice, and the second call is a different departure. (None, None) when
+    nothing fits."""
+    calls = [s for s, a in (tt.trip_stops_for(trip_id) or []) if a == stop_id and s is not None]
+    if not calls:
+        return None, None
     service = (tt.trips.get(trip_id) or {}).get("service_id", "")
     target = (aimed or now).timestamp()
     best = None
@@ -80,12 +83,19 @@ def service_day_for(tt, trip_id: str, stop_id: str, now: datetime,
         day = now.date() + timedelta(days=k)
         if not tt.runs_on(service, day):
             continue
-        gap = abs(_service_origin(day) + secs - target)
-        if best is None or gap < best[0]:
-            best = (gap, day)
+        for secs in calls:
+            gap = abs(_service_origin(day) + secs - target)
+            if best is None or gap < best[0]:
+                best = (gap, day, secs)
     if best is None or (aimed is not None and best[0] > 120):
-        return None
-    return best[1]
+        return None, None
+    return best[1], best[2]
+
+
+def service_day_for(tt, trip_id: str, stop_id: str, now: datetime,
+                    aimed: Optional[datetime] = None) -> Optional[date]:
+    """The service day alone (service_day_and_call)."""
+    return service_day_and_call(tt, trip_id, stop_id, now, aimed)[0]
 
 
 def _place(tt, atco: str) -> frozenset:
@@ -137,7 +147,8 @@ def _furthest_lead(tt, other: str, board: str, dep0: int, shift: int, ahead: lis
     return found
 
 
-def overtaken_by(tt, trip_id: str, stop_id: str, day, walk: str = "0") -> Optional[dict]:
+def overtaken_by(tt, trip_id: str, stop_id: str, day, walk: str = "0",
+                 at_secs: Optional[int] = None) -> Optional[dict]:
     """The best later bus that beats `trip_id`, on service day `day`, boarded
     at `stop_id`, to the furthest stop they share; None when none gains
     MIN_GAIN_SECS.
@@ -147,7 +158,8 @@ def overtaken_by(tt, trip_id: str, stop_id: str, day, walk: str = "0") -> Option
     runs on its own day's calendar."""
     walk_m = WALKS.get(walk, 0)
     calls = [(s, a) for s, a in (tt.trip_stops_for(trip_id) or []) if s is not None]
-    idx = next((i for i, (_s, a) in enumerate(calls) if a == stop_id), None)
+    # The call asked about (`at_secs`), not the first: a loop calls twice.
+    idx = next((i for i, (s_, a) in enumerate(calls) if a == stop_id and (at_secs is None or s_ == at_secs)), None)
     if idx is None or idx == len(calls) - 1:
         return None
     slow_dep = calls[idx][0]

@@ -184,3 +184,20 @@ def test_a_cancelled_journey_is_marked_on_its_own_row_only():
     assert first["status"] == "Cancelled" and first["disruption_ids"] == ["CANCEL-700-1405"]
     assert second["status"] == "Scheduled" and "disruption_ids" not in second, \
         "every 700 was marked, not the one journey called off"
+
+
+def test_an_operator_wide_notice_shows_on_a_board_with_none_of_its_buses_left():
+    """A strike notice matched only the rows' operators, so it vanished exactly
+    when the stop had no Brighton & Hove bus left to show: the moment a reader
+    most needs to know why."""
+    now = sx.current(area(), NOW)
+    board = {"departures": [{"service": "9", "operator": "SCSO", "aimed_departure": "z"}],
+             "services_here": [{"service": "7", "operator": "BHBC"}, {"service": "9", "operator": "SCSO"}]}
+    out = main._attach_disruptions(board, "4400AD0063", now)
+    assert "BHBC-ALL" in {d["id"] for d in out["disruptions"]}
+    assert "disruption_ids" not in out["departures"][0], "the Stagecoach row isn't tagged with it"
+    filtered = main._attach_disruptions(board, "4400AD0063", now, route=("9", "SCSO"))
+    assert filtered is board or "BHBC-ALL" not in {d["id"] for d in filtered.get("disruptions", [])}, \
+        "a board filtered to the 9 doesn't show another operator's notice"
+    by_number = main._attach_disruptions(board, "4400AD0063", now, route=("7", None))
+    assert "BHBC-ALL" in {d["id"] for d in by_number["disruptions"]}, "a filter by number alone still matches"

@@ -171,3 +171,22 @@ def test_the_endpoint_asks_on_the_departures_own_service_day(monkeypatch):
     assert out["overtaken"]["service"] == "1X"
     assert out["overtaken"]["departs"].startswith("2026-12-03T00:05"), "the 00:05 put on the wrong day"
     assert keys and keys[0].endswith(":2026-12-02"), "the cache would share one answer across days"
+
+
+def test_a_stop_the_journey_calls_at_twice_is_judged_at_the_call_asked_about():
+    """The lookup took the first call at the stop. Asked about the second (a
+    loop back through A at 10:15), it found no service day for the exact time
+    and answered "no later bus"."""
+    from datetime import datetime
+    tt = Corridor()
+    t = 36000
+    tt._calls["LOOP"] = [(t, "A"), (t + 450, "B"), (t + 900, "A"), (t + 1500, "C")]
+    tt.trips["LOOP"] = {"route_id": "R6", "service_id": "S"}
+    tt._calls["EXPRESS"] = [(t + 960, "A"), (t + 1260, "C")]
+    tt.trips["EXPRESS"] = {"route_id": "R1X", "service_id": "S"}
+    from zoneinfo import ZoneInfo
+    second = datetime(DAY.year, DAY.month, DAY.day, 10, 15, tzinfo=ZoneInfo("Europe/London"))
+    day, secs = overtaken.service_day_and_call(tt, "LOOP", "A", second, second)
+    assert (day, secs) == (DAY, t + 900)
+    r = overtaken.overtaken_by(tt, "LOOP", "A", DAY, at_secs=t + 900)
+    assert r and r["service"] == "1X", "the express after the second call is found"

@@ -44,8 +44,8 @@ def test_only_the_asked_line_is_returned_in_short_keys():
     assert [v["ref"] for v in body["vehicles"]] == ["10789"]  # not the N700, B&H's 700 or the 7
     v = body["vehicles"][0]
     assert v == {"ref": "10789", "reg": "YX17NPN", "lat": 50.82812, "lon": -0.37254, "brg": 88,
-                 "age_s": 12, "trip": "T1", "src": "declared", "late_s": 95,
-                 "dest": "Brighton, Old Steine"}
+                 "age_s": 12, "at": int(NOW.timestamp()) - 12, "trip": "T1", "src": "declared",
+                 "late_s": 95, "dest": "Brighton, Old Steine"}
     assert body["v"] == 1 and body["t"] == int(NOW.timestamp())
     assert body["credit"] == "Registrations from bustimes.org"
 
@@ -109,8 +109,8 @@ def test_the_limit_allows_a_few_devices_and_then_says_no():
 @pytest.fixture
 def client(monkeypatch):
     async def vehicles():
-        return [bus(age=0), bus(ref="2", line="N700")]
-    monkeypatch.setattr(main, "_get_vehicles_or_empty", vehicles)
+        return [bus(age=0), bus(ref="2", line="N700")], True
+    monkeypatch.setattr(main, "_device_vehicles", vehicles)
     monkeypatch.setattr(main, "_device_limit", device.RateLimit())
     monkeypatch.setattr(main, "_device_fleet_list", lambda: FLEET)
     return TestClient(main.app)
@@ -184,3 +184,71 @@ def test_the_lines_endpoint_answers_from_the_shared_cache_and_refuses_bad_lists(
     assert client.get("/api/device/v1/lines", params={"want": "SCSO.700;rm"}).status_code == 422
     assert client.get("/api/device/v1/lines", params={"want": ",".join(f"BHBC.{n}" for n in range(13))}).status_code == 422
     assert client.get("/api/device/v1/lines").status_code == 422
+
+
+def test_the_same_report_keeps_the_same_time_on_every_poll():
+    """Age was rounded from a fractional clock while t was cut to a whole
+    second, so t - age_s moved by a second between polls and the device read
+    one report as a new one. Each bus now says when it was seen (`at`)."""
+    seen = datetime(2026, 12, 7, 11, 59, 59, 100000, tzinfo=timezone.utc)
+    v = bus(recorded_at=seen.isoformat())
+    stamps = set()
+    for later in (0.0, 15.8, 30.0, 44.9):
+        now = seen + timedelta(seconds=later)
+        body = device.vehicles_payload([v], "SCSO", "700", now)
+        item = body["vehicles"][0]
+        assert body["t"] - item["age_s"] == item["at"]
+        stamps.add(item["at"])
+    assert len(stamps) == 1, f"one report, several times: {stamps}"
+    future = device.vehicles_payload([bus(recorded_at=(NOW + timedelta(minutes=5)).isoformat())],
+                                     "SCSO", "700", NOW)["vehicles"][0]
+    assert future["at"] is None and future["age_s"] is None, "a report from the future is not believed"
+
+
+def test_twelve_full_length_lines_fit_the_request(client):
+    want = ",".join(f"SCSO.L{i:07d}" for i in range(device.MAX_LINES))
+    assert len(want) > 128
+    assert client.get("/api/device/v1/lines", params={"want": want}).status_code == 200
+
+
+def test_the_limiter_never_holds_more_addresses_than_its_cap():
+    limit = device.RateLimit(limit=12, window_s=60, max_keys=2)
+    for i in range(5):
+        assert limit.allow(f"vehicles|10.0.0.{i}", now=float(i))
+    assert len(limit._seen) <= 2
+
+
+def test_one_line_asked_for_under_two_codes_is_one_line():
+    """SCSO.700 and SCSC.700 are the same buses: both were listed, and every bus
+    was labelled with whichever came last."""
+    assert device.parse_lines("SCSO.700,SCSC.700") == [("SCSO", "700")]
+    body = device.lines_payload([bus(op="SCSC")], device.parse_lines("SCSO.700,SCSC.700"), NOW)
+    assert body["lines"] == [{"noc": "SCSO", "line": "700"}]
+    assert {(v["noc"], v["line"]) for v in body["vehicles"]} == {("SCSO", "700")}
+
+
+def test_a_failed_feed_says_so_instead_of_looking_like_an_empty_road(monkeypatch):
+    async def down():
+        raise RuntimeError("BODS unreachable")
+    monkeypatch.setattr(main, "_live_vehicles", down)
+    monkeypatch.setattr(main, "_device_limit", device.RateLimit())
+    monkeypatch.setattr(main, "_device_fleet_list", lambda: FLEET)
+    c = TestClient(main.app)
+    body = c.get("/api/device/v1/vehicles", params={"noc": "SCSO", "line": "700"}).json()
+    assert body["vehicles"] == [] and body["feed"] == "unavailable"
+    body = c.get("/api/device/v1/lines", params={"want": "SCSO.700"}).json()
+    assert body["feed"] == "unavailable"
+
+
+def test_a_closure_carries_its_scope_and_hours_to_the_device():
+    """The device was told only the stops: a closure for some journeys, or only
+    in daytime hours, read as every bus all day."""
+    entries = [{"id": "w", "parent": "works", "lines": [{"operator": "SCSO", "line": "700"}],
+                "starts": "2026-12-01T00:00:00Z", "ends": "2026-12-31T00:00:00Z",
+                "daily": {"from": "07:00", "to": "18:00"}, "only_journeys_via": ["7000X"],
+                "stops_not_served": [{"atco": "7000A"}]}]
+    body = device.disruptions_payload(entries, "SCSO", "700", NOW)
+    [d] = body["disruptions"]
+    assert d["daily"] == {"from": "07:00", "to": "18:00"}
+    assert d["only_journeys_via"] == ["7000X"]
+    assert d["lines"] == [{"noc": "SCSO", "line": "700"}]
