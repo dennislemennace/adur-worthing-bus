@@ -9535,12 +9535,15 @@ function renderDepartures(data) {
     // (showBoardNext), as RTIGT035 words an empty sign.
     // Buses that have just left stay above the message, as on a full board:
     // a reader who missed one can see it went (review, 28 November).
-    dom.departuresTbody.innerHTML = gone.join("")
+    // At midnight on Christmas Eve most stops have nothing left: the North
+    // Pole row (festive.js) shows on those too.
+    const santa = window.WBBFestive ? window.WBBFestive.santaRowHtml() : "";
+    dom.departuresTbody.innerHTML = gone.join("") + santa
       + `<tr><td colspan="4" class="no-departures">No services from this stop in the next 2 hours.</td></tr>`;
     dom.departuresCount.textContent = "No upcoming departures";
     renderBoardFilter(here.map(h => h.service), hereOperators);
     showBoardNext(state.boardFilter);
-    if (gone.length) startDepartureTicker();
+    if (gone.length || santa) startDepartureTicker();
     showPanelState("results");
     return;
   }
@@ -12537,12 +12540,21 @@ function ageDepartureBoard(now = clockNow()) {
     if (!goneLeft && !document.querySelector?.("tr.departure-row")) stopDepartureTicker();
     return 0;
   }
-  const before = cells.length;
+  let decorative = 0;
   let removed = 0;
   cells.forEach(cell => {
     const iso = cell.dataset.dueAt;
     const when = new Date(iso).getTime();
     const row = cell.closest && cell.closest("tr");
+    // The North Pole row (festive.js) is not a departure: it keeps to its own
+    // window, past its midnight due time, and is never counted.
+    if (row && row.classList && row.classList.contains("festive-row")) {
+      decorative += 1;
+      const until = new Date(row.dataset.festiveUntil || "").getTime();
+      if (!isNaN(until) && now.getTime() >= until) { if (row.remove) row.remove(); return; }
+      cell.textContent = when <= now.getTime() ? "Due" : formatDueTime(iso, now, false);
+      return;
+    }
     if (!isNaN(when) && (when - now.getTime()) < -30_000) {
       if (row && row.remove) {
         // Not vanished: "14:30 · no live position" for two minutes. Only the
@@ -12570,7 +12582,7 @@ function ageDepartureBoard(now = clockNow()) {
   // The count described the response, so removing every row left a positive
   // number over an empty table — the board looked broken rather than spent.
   if (removed) {
-    const left = before - removed;
+    const left = cells.length - decorative - removed;
     // The filter decides what shows and what the count says; a removed row
     // may let the eleventh one up.
     if (left > 0 && dom.departuresTbody?.querySelectorAll) applyBoardFilter();

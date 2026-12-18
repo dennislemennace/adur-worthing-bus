@@ -75,6 +75,11 @@
     return null;
   }
 
+  /** When the North Pole row goes: a quarter of an hour after it is due. */
+  function santaUntil(due) {
+    return new Date(due.getTime() + 15 * 60_000);
+  }
+
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
@@ -84,9 +89,10 @@
     const due = santaDue(ms);
     if (!due) return "";
     const iso = due.toISOString();
-    const dueText = typeof formatDueTime === "function" ? formatDueTime(iso, new Date(ms), false) : "00:00";
+    const dueText = due.getTime() <= ms ? "Due"
+      : typeof formatDueTime === "function" ? formatDueTime(iso, new Date(ms), false) : "00:00";
     return `
-    <tr class="festive-row" data-aimed="${esc(iso)}">
+    <tr class="festive-row" data-aimed="${esc(iso)}" data-festive-until="${esc(santaUntil(due).toISOString())}">
       <td><span class="service-badge festive-badge" aria-hidden="true">XMAS</span></td>
       <td><span class="destination-text">North Pole</span>
           <span class="festive-note">Calling at every stop tonight. Merry Christmas!</span></td>
@@ -130,9 +136,17 @@
     return { on: true, why: "default" };
   }
 
+  // The reader's choice this visit. Kept here as well as in storage, so a
+  // browser that blocks storage still lets the switch stop the snow.
+  let chosen = null;
+
+  function storedChoice() {
+    if (chosen !== null) return chosen;
+    try { return localStorage.getItem(SNOW_KEY); } catch { return null; }
+  }
+
   function currentSnow() {
-    let stored = null;
-    try { stored = localStorage.getItem(SNOW_KEY); } catch { /* private mode */ }
+    const stored = storedChoice();
     return snowDecision({
       stored,
       deviceReduced: !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches),
@@ -208,7 +222,8 @@
     canvas.className = "festive-snow";
     canvas.setAttribute("aria-hidden", "true");
     host.appendChild(canvas);
-    ctx = canvas.getContext("2d");
+    ctx = canvas.getContext ? canvas.getContext("2d") : null;
+    if (!ctx) { canvas.remove && canvas.remove(); canvas = null; return; }
     sizeCanvas();
     // The map's box changes without the window resizing (the panel opening,
     // the phone sheet dragged), and a canvas sized at 0 would never snow.
@@ -234,15 +249,17 @@
 
   /* ---------- The settings switch ---------- */
 
+  let syncSwitch = () => {};
+
   function wireSetting() {
     const group = document.getElementById("festive-group");
     const box = document.getElementById("festive-snow");
     if (!group || !box) return;
-    group.hidden = !snowSeason();
     const note = document.getElementById("festive-snow-note");
     // The switch shows whether snow is falling, and the note says why not
     // when it is the device's setting or the site's that stopped it.
-    const sync = () => {
+    syncSwitch = () => {
+      group.hidden = !snowSeason();
       const d = currentSnow();
       box.checked = d.on;
       box.disabled = d.why === "site-motion";
@@ -253,32 +270,43 @@
           : "Off because your device asks for less motion. Switch it on to see it anyway.";
       }
     };
-    sync();
+    syncSwitch();
     box.addEventListener("change", () => {
-      try { localStorage.setItem(SNOW_KEY, box.checked ? "1" : "0"); } catch { /* private mode */ }
+      chosen = box.checked ? "1" : "0";
+      try { localStorage.setItem(SNOW_KEY, chosen); } catch { /* storage blocked: kept in memory */ }
       if (typeof track === "function") track(`festive-snow-${box.checked ? "on" : "off"}`);
-      syncSnow();
-      sync();
+      syncAll();
     });
     // The reduce-motion switch in the same dialog stops the snow at once.
     const motion = document.getElementById("a11y-motion");
-    if (motion) motion.addEventListener("change", () => setTimeout(() => { syncSnow(); sync(); }, 0));
+    if (motion) motion.addEventListener("change", () => setTimeout(syncAll, 0));
     const reset = document.getElementById("a11y-reset");
     if (reset) reset.addEventListener("click", () => {
-      try { localStorage.removeItem(SNOW_KEY); } catch { /* private mode */ }
-      setTimeout(() => { syncSnow(); sync(); }, 0);
+      chosen = null;
+      try { localStorage.removeItem(SNOW_KEY); } catch { /* storage blocked */ }
+      setTimeout(syncAll, 0);
     });
+  }
+
+  /** The snow and its switch, together: a change to either, to the device's
+   *  motion setting or to the date, updates both. */
+  function syncAll() {
+    syncSnow();
+    syncSwitch();
   }
 
   function init() {
     wireSetting();
     syncSnow();
     window.addEventListener("resize", sizeCanvas);
-    document.addEventListener("visibilitychange", syncSnow);
+    document.addEventListener("visibilitychange", syncAll);
     if (window.matchMedia) {
       const mq = matchMedia("(prefers-reduced-motion: reduce)");
-      if (mq.addEventListener) mq.addEventListener("change", syncSnow);
+      if (mq.addEventListener) mq.addEventListener("change", syncAll);
     }
+    // The season starts and ends at set times (6am on New Year's Day): a tab
+    // left open across one changes with it.
+    if (typeof setInterval === "function") setInterval(syncAll, 60_000);
   }
 
   window.WBBFestive = { santaRowHtml, withSantaRow, sleighIconUrl, santaDue, snowSeason, sleighDay, snowDecision };
