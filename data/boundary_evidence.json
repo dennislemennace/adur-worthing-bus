@@ -6,22 +6,25 @@
     "east": "Brighton & Hove"
   },
   "headline": "Bus service is measurably thinner on the West Sussex side of the Brighton & Hove boundary.",
-  "as_of": "2026-12-16",
-  "computed_at": "2026-12-16T19:27:23+00:00",
+  "as_of": "2026-12-18",
+  "computed_at": "2026-12-18T04:32:06+00:00",
   "data_version": {
     "source": "Bus Open Data Service, South East regional GTFS bundle",
     "artefact": "data/timetable.sqlite",
-    "sha256": "914736303727a8e5b5654633b59106c9a8d6135a13d3e03e29b43e104b75c9b8"
+    "sha256": "3bdc73a58b68c60cfe734fa3a281a365004fa488d8e822f41ea93859787f40cb"
   },
   "measured_week": {
-    "monday": "2026-12-07",
-    "saturday": "2026-12-12",
-    "sunday": "2026-12-13"
+    "monday": "2027-01-04",
+    "saturday": "2027-01-09",
+    "sunday": "2027-01-10"
   },
   "method": {
     "summary": "Stops in a 4 km band either side of the council boundary, along the same coastal strip, each counted on the side of the council that owns it and compared per stop.",
     "week": "The coming week, unless its Monday runs fewer routes in the band than the busiest of the three Mondays after it, as in half term, a bank holiday week or Christmas: then the first week that does. Route counts include school-day routes, so a holiday week is not a like-for-like week.",
-    "passed_over": [],
+    "passed_over": [
+      "2026-12-21",
+      "2026-12-28"
+    ],
     "band": {
       "line_lon": -0.216,
       "council_by_atco_prefix": {
@@ -175,9 +178,9 @@
     "monday": {
       "west": {
         "stops": 137,
-        "departures": 6252,
+        "departures": 6254,
         "departures_per_stop": 45.6,
-        "routes": 12,
+        "routes": 13,
         "departures_after_2300": 356,
         "route_list": [
           "025",
@@ -191,13 +194,14 @@
           "700",
           "9",
           "98",
+          "B1",
           "N700"
         ]
       },
       "east": {
         "stops": 363,
-        "departures": 37410,
-        "departures_per_stop": 103.1,
+        "departures": 37368,
+        "departures_per_stop": 102.9,
         "routes": 39,
         "departures_after_2300": 1608,
         "route_list": [
@@ -243,8 +247,8 @@
         ]
       },
       "ratio": {
-        "departures_per_stop": 0.442,
-        "routes": 0.308
+        "departures_per_stop": 0.443,
+        "routes": 0.333
       }
     },
     "saturday": {
@@ -448,9 +452,9 @@
       "monday": {
         "west": {
           "stops": 65,
-          "departures": 2131,
-          "departures_per_stop": 32.8,
-          "routes": 9,
+          "departures": 2216,
+          "departures_per_stop": 34.1,
+          "routes": 10,
           "departures_after_2300": 95,
           "route_list": [
             "025",
@@ -461,6 +465,7 @@
             "701",
             "740",
             "9",
+            "B1",
             "N700"
           ]
         },
@@ -497,15 +502,15 @@
           ]
         },
         "ratio": {
-          "departures_per_stop": 0.27,
-          "routes": 0.391
+          "departures_per_stop": 0.28,
+          "routes": 0.435
         }
       },
       "saturday": {
         "west": {
           "stops": 65,
-          "departures": 1921,
-          "departures_per_stop": 29.6,
+          "departures": 2004,
+          "departures_per_stop": 30.8,
           "routes": 6,
           "departures_after_2300": 95,
           "route_list": [
@@ -540,7 +545,7 @@
           ]
         },
         "ratio": {
-          "departures_per_stop": 0.261,
+          "departures_per_stop": 0.272,
           "routes": 0.462
         }
       },
@@ -587,8 +592,8 @@
       "weekend": {
         "west": {
           "stops": 65,
-          "departures": 3079,
-          "departures_per_stop": 23.7,
+          "departures": 3162,
+          "departures_per_stop": 24.3,
           "routes": 6,
           "routes_saturday": 6,
           "routes_sunday": 4,
@@ -627,7 +632,7 @@
           ]
         },
         "ratio": {
-          "departures_per_stop": 0.251,
+          "departures_per_stop": 0.257,
           "routes": 0.462
         },
         "combines": [
@@ -678,8 +683,8 @@
     },
     "nights": {
       "weeknight": {
-        "evening": "2026-12-07",
-        "morning": "2026-12-08",
+        "evening": "2027-01-04",
+        "morning": "2027-01-05",
         "by_area": {
           "lancing": {
             "stops": 65,
@@ -730,8 +735,8 @@
         }
       },
       "saturday": {
-        "evening": "2026-12-12",
-        "morning": "2026-12-13",
+        "evening": "2027-01-09",
+        "morning": "2027-01-10",
         "by_area": {
           "lancing": {
             "stops": 65,
