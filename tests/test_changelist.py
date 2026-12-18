@@ -105,3 +105,31 @@ def test_a_push_of_bot_commits_only_posts_nothing(tmp_path):
     assert not notes.exists()
     wf = (ROOT / ".github" / "workflows" / "changelist.yml").read_text()
     assert "hashFiles('notes.md')" in wf and "branches: [main]" in wf
+
+
+def test_an_address_in_a_subject_is_not_posted(tmp_path):
+    """Lines with an address were dropped from bodies, but the subject went out
+    as written: "Change contact to a@example.org" was published."""
+    git, commit = _repo(tmp_path)
+    before = commit("one")
+    after = commit("Change contact to someone@example.net for shelters")
+    out, notes = tmp_path / "changelog.json", tmp_path / "notes.md"
+    assert bc.main(["--before", before, "--after", after, "--repo", "owner/site", "--json", str(out),
+                    "--notes", str(notes)], now=NOW, cwd=tmp_path) == 0
+    posted = notes.read_text() + out.read_text()
+    assert "someone@example.net" not in posted and "example.net" not in posted
+    assert "Change contact to" in posted, "the rest of the subject is still posted"
+
+
+def test_an_unreadable_history_is_a_failure_not_a_first_post(tmp_path):
+    """A failed download of changelog.json used to start the list again from
+    one update, and that replaced the whole public history."""
+    git, commit = _repo(tmp_path)
+    before = commit("one")
+    after = commit("two")
+    out, notes = tmp_path / "changelog.json", tmp_path / "notes.md"
+    args = ["--before", before, "--after", after, "--repo", "owner/site", "--json", str(out), "--notes", str(notes)]
+    assert bc.main(args + ["--previous", str(tmp_path / "never-arrived.json")], now=NOW, cwd=tmp_path) == 2
+    assert not out.exists() and not notes.exists()
+    workflow = (ROOT / ".github" / "workflows" / "changelist.yml").read_text()
+    assert "gh release view changes-latest" in workflow.split("- name: Build this update's entry")[0]

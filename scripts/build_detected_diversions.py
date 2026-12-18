@@ -191,7 +191,11 @@ def reconcile(found, previous, rows):
     """
     days = sorted({r["day"] for r in rows if r.get("day")})
     if not days:
-        return list(found), {d["id"] for d in previous}, False
+        # No evidence at all: last night's detections are kept as they were,
+        # so the next night still has them to judge.
+        current = {d["id"] for d in found}
+        return list(found) + [d for d in previous if d.get("id") not in current], \
+            {d["id"] for d in previous}, False
     newest = days[-1]
     out = list(found)
     current = {d["id"] for d in found}
@@ -232,9 +236,10 @@ def notice_lines(found, previous_ids, held=frozenset(), sweep=True):
     return lines
 
 
-def previous_detections(index_path: str, base: str) -> list:
+def previous_detections(index_path: str, base: str):
     """Last night's detections, from the published build the previous index
-    names. Best effort: without them nothing is cleared tonight, only later."""
+    names: [] when that build had none, None when they could not be read.
+    Unreadable is not empty: it clears nothing tonight and sweeps nothing."""
     try:
         index = json.loads(Path(index_path).read_text(encoding="utf-8"))
         art = (index.get("artifacts") or {}).get("detected-diversions.json")
@@ -243,12 +248,14 @@ def previous_detections(index_path: str, base: str) -> list:
         from published_fetch import read_published
         doc = json.loads(read_published(f"{base}/{art['file']}").decode("utf-8"))
         return [d for d in doc.get("detections", []) if d.get("id")]
-    except Exception:                                   # noqa: BLE001
-        return []
+    except Exception as exc:                            # noqa: BLE001
+        print(f"::warning::Last night's detected diversions could not be read ({exc!r}); "
+              "nothing is cleared tonight.")
+        return None
 
 
 def previous_ids(index_path: str, base: str) -> set:
-    return {d["id"] for d in previous_detections(index_path, base)}
+    return {d["id"] for d in previous_detections(index_path, base) or []}
 
 
 def main() -> int:
@@ -263,7 +270,10 @@ def main() -> int:
     rows, _meta = load_observations(args.observations)
     found, days = detect(rows)
     before = previous_detections(args.previous_index, args.published) if args.previous_index else []
-    found, held, sweep = reconcile(found, before, rows)
+    unreadable = before is None
+    found, held, sweep = reconcile(found, before or [], rows)
+    if unreadable:
+        before, sweep = [], False      # nothing known to clear, so nothing is
     doc = {"as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "window": {"from": days[0] if days else None, "to": days[-1] if days else None, "days": len(days)},
            "method": METHOD, "caveats": CAVEATS, "detections": found}

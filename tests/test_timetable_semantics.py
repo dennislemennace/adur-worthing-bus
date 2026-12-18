@@ -889,4 +889,4 @@ def test_the_nightly_watch_raises_a_notice_while_calendars_run_out(tmp_path):
     assert got["timetable-expiry:bhbc"].startswith("The timetable being served has no BHBC trips from 2026-11-02")
     assert got["timetable-expiry:scso"] is None and got["timetable-expiry:scso-700"] is None
     workflow = (Path(__file__).resolve().parent.parent / ".github/workflows/process-snapshots.yml").read_text()
-    assert 'check_timetable.py data/timetable.sqlite --notices "$NOTICES"' in workflow
+    assert 'check_timetable.py "$WATCHED" --notices "$NOTICES"' in workflow

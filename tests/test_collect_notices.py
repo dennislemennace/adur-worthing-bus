@@ -138,3 +138,23 @@ def test_every_source_down_still_writes_the_file_so_the_hours_add_up(tmp_path):
     assert all(s["failing_since"] == "2026-12-02T12:00:00+00:00" for s in doc["sources"])
     workflow = (ROOT / ".github" / "workflows" / "collect-notices.yml").read_text()
     assert "hashFiles('notices.json')" in workflow, "a run with every source down would not publish"
+
+
+def test_an_unreadable_previous_file_is_a_failure_not_a_first_run(tmp_path):
+    """A failed download of the last published notices used to look like the
+    first run: the collector started from nothing, so a source that was down
+    lost its notices, and with both down an empty file was published over the
+    real one."""
+    def opener(request, timeout):
+        raise OSError("down")
+    out = tmp_path / "n.json"
+    missing = tmp_path / "previous-notices.json"            # named, but never arrived
+    assert cn.main(["--out", str(out), "--previous", str(missing)], opener=opener, now=NOW) == 2
+    assert not out.exists(), "nothing written, so nothing is published over the last good file"
+    garbled = tmp_path / "garbled.json"
+    garbled.write_text("<html>rate limited</html>")
+    assert cn.main(["--out", str(out), "--previous", str(garbled)], opener=opener, now=NOW) == 2
+    assert not out.exists()
+    workflow = (ROOT / ".github" / "workflows" / "collect-notices.yml").read_text()
+    assert "gh release view notices-latest" in workflow.split("- name: Collect")[0], \
+        "the download step tells a missing release from a failed download"

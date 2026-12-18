@@ -91,3 +91,26 @@ def test_the_output_is_a_consistent_gtfs(tmp_path):
         for name in z.namelist():
             assert read(z, name), f"{name} is present but empty: R5 refuses that"
         assert {r["route_id"] for r in read(z, "routes.txt")} == {t["route_id"] for t in trips}
+
+
+def test_the_archive_is_checked_before_it_is_published(tmp_path):
+    """The publication gate ran unit tests on fixtures and the derived files,
+    never on the archive itself: a feed with no calendars still built, and the
+    rolling release could hold a network with no services running at all."""
+    from datetime import date
+    from regional.build_network import check
+    out = tmp_path / "sussex.zip"
+    build(fixture(tmp_path / "se.zip"), out)
+    floors = {"routes": 1, "stops": 1, "trips": 1}
+    assert check(out, date(2026, 12, 14), floors=floors, days=5) == [], "a good archive passes (weekday-only fixture)"
+    assert any("week" in p or "services" in p for p in check(out, date(2027, 3, 1), floors=floors, days=5)), \
+        "calendars that have run out are a problem"
+    assert any("routes" in p for p in check(out, date(2026, 12, 14))), "the real floors are far above a fixture"
+    broken = tmp_path / "no-calendar.zip"
+    with zipfile.ZipFile(out) as z, zipfile.ZipFile(broken, "w") as w:
+        for name in z.namelist():
+            if name != "calendar.txt":
+                w.writestr(name, z.read(name))
+    assert any("calendar" in p for p in check(broken, date(2026, 12, 14), floors=floors))
+    workflow = (ROOT / ".github" / "workflows" / "sussex-network.yml").read_text()
+    assert "build_network.py --check" in workflow

@@ -201,8 +201,16 @@ jobs:
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           GH_TOKEN: ${{ github.token }}
           REPLAY_FROM: ${{ inputs.replay_from }}
+          MIN_OBJECTS: ${{ inputs.min_objects_per_feed }}
         run: |
           DAY="${{ steps.day.outputs.day }}"
+          # The floor a re-run must meet, as a whole number or not at all:
+          # checked before anything is downloaded.
+          MIN="$MIN_OBJECTS"
+          if [ -n "$MIN" ] && ! [[ "$MIN" =~ ^[0-9]{1,7}$ ]]; then
+            echo "::error::min_objects_per_feed must be a whole number, not '$MIN'"
+            exit 1
+          fi
           mkdir -p "snapshots/$DAY" "gtfs-rt/$DAY"
           if [ -n "$REPLAY_FROM" ]; then
             if ! [[ "$REPLAY_FROM" =~ ^reliability-run-[0-9]+-[0-9]+$ ]]; then
@@ -245,7 +253,6 @@ jobs:
           # A re-run replaces a day already published. Raw objects leave R2 after
           # seven days, so one that has started to go would swap a complete old
           # measurement for a partial new one: the caller can demand a floor.
-          MIN="${{ inputs.min_objects_per_feed }}"
           if [ -n "$MIN" ] && { [ "$SIRI" -lt "$MIN" ] || [ "$RT" -lt "$MIN" ]; }; then
             echo "::error::$DAY has $SIRI SIRI-VM and $RT GTFS-RT objects, under the requested $MIN each — not replacing the published day"
             exit 1
@@ -291,14 +298,24 @@ jobs:
       # timetable, as it did then, a rebuild only fails validation. Look at the
       # operator's BODS dataset, then rebuild by hand if BODS has it.
       - name: Check every operator's journeys are in our timetable
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           OBS="observations-${{ steps.day.outputs.day }}.json.gz"
           python scripts/check_declared_journeys.py "$OBS" --notices "$NOTICES"
           # Does the timetable being served run for the next fortnight? Its
           # Brighton & Hove calendars once ran out unnoticed (1 November 2026).
           # Nightly runs only: a re-run of an old day may hold an old timetable.
+          # When yesterday had to be measured against an archived build, the
+          # watch still reads the timetable being served, fetched on its own.
           if [ -z "${{ inputs.day }}" ]; then
-            python scripts/check_timetable.py data/timetable.sqlite --notices "$NOTICES"
+            if [ "$TIMETABLE_TAG" = "timetable-latest" ]; then
+              WATCHED=data/timetable.sqlite
+            else
+              gh release download timetable-latest -p timetable.sqlite -O served-timetable.sqlite --clobber
+              WATCHED=served-timetable.sqlite
+            fi
+            python scripts/check_timetable.py "$WATCHED" --notices "$NOTICES"
           fi
           # Hours the recorder only partly captured, or missed: published with
           # the day, and worth a person's look at the recorder.
