@@ -8,7 +8,10 @@
       "to_date": "20261231",
       "signature": {
         "pair_date": "20261224",
-        "school_dates": ["20261229", "20261230"],
+        "school_dates": [
+          "20261229",
+          "20261230"
+        ],
         "min_calendars": 3,
         "min_ratio": 3
       },
@@ -30,7 +33,10 @@
     {
       "id": "bods-2026-holiday-services-removed",
       "kind": "restore_only_day",
-      "dates": ["20261225", "20270101"],
+      "dates": [
+        "20261225",
+        "20270101"
+      ],
       "max_span_days": 14,
       "summary": "BODS's timetable data removes Christmas Day and New Year's Day from the calendars of services that run only on those days, so they never run. We put those days back.",
       "evidence": "Brighton & Hove's route 7 files for 20 to 26 December and 31 December to 2 January define a Christmas Day service (Friday, DaysOfOperation ChristmasDay) and a New Year's Day service (Monday and Friday, DaysOfOperation NewYearsDay). BODS's GTFS calendars for them (16612 and 18970) remove 25 December and 1 January, the only days they run. Brighton & Hove's website shows route 7 running on both days (144 and 808 times listed).",
@@ -124,6 +130,32 @@
       "checked_on": "2026-12-11",
       "data_version": "Our timetable build of 2026-12-09 from BODS's south_east GTFS (the build does not record BODS's feed_version)",
       "expires": "2026-12-24"
+    },
+    {
+      "id": "stagecoach-2026-new-years-eve-saturday-service",
+      "kind": "run_like",
+      "noc": "SCSO",
+      "date": "20261231",
+      "like_date": "20270102",
+      "only_routes": [
+        "700",
+        "N700",
+        "701"
+      ],
+      "max_share": 0.25,
+      "summary": "Stagecoach runs a Saturday service on the 700, N700 and 701 on New Year's Eve, but its data has none of their journeys that day. We run their Saturday 2 January timetable.",
+      "evidence": "Stagecoach's Christmas and New Year page gives Worthing, Brighton and Littlehampton a 'Saturday service, including N700' on Thursday 31 December. BODS's south-east GTFS of 17 December has no journeys on the 700, N700 or 701 on 31 December (398, 7 and 114 on Saturday 2 January), while other Stagecoach South routes run that day. Between Christmas and New Year these routes' calendars run the same Saturday timetable every day (398 journeys on the 700 on Wednesday 30 December, as on Saturdays 19 December and 2 January).",
+      "caveats": [
+        "Only the 700, N700 and 701 are changed: they are the routes the page names in its Worthing section. Stagecoach's routes 10 and 11 also have no journeys on 31 December and are left alone, because which area each serves was not checked.",
+        "West of Yapton the page gives the 700 a 'reduced evening' timetable on New Year's Eve; we run the full Saturday evening there, so late westbound times beyond Yapton may be shown that do not run.",
+        "Stagecoach's TransXChange was not read, so whether the fault is in its files or in BODS's conversion is not shown.",
+        "Stands down by itself when BODS's data gives those three routes more than a quarter of their 2 January journeys on 31 December."
+      ],
+      "source_url": "https://www.stagecoachbus.com/promos-and-offers/south/christmas-and-new-year-bus-timetables",
+      "url": "https://github.com/dennislemennace/adur-worthing-bus/blob/main/docs/reliability/bods-2026-holiday-conversion.md",
+      "checked_on": "2026-12-18",
+      "data_version": "BODS's south_east GTFS as fetched for the Sussex network build of 2026-12-17",
+      "expires": "2026-12-31"
     },
     {
       "id": "stagecoach-2026-new-years-day-missing",

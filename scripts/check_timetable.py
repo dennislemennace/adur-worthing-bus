@@ -43,11 +43,23 @@ MAX_ZERO_LENGTH_TRIP_FRACTION = 0.02
 REQUIRED = ("BHBC", "SCSO", "COMT", "METR", ("SCSO", "700"))
 COVERAGE_DAYS = 14
 
+# Days an operator or route is known not to appear in the open data, so its
+# gap is expected rather than a broken feed. The 700 runs special timetables on
+# New Year's Day that Stagecoach publishes only on its own site (the board says
+# so: data/timetable_corrections.json). New Year's Eve is not listed: its
+# Saturday service is restored by a correction, so a gap there is still a fault.
+# Entries are dated, so each one lapses by itself.
+EXPECTED_GAPS = {
+    ("SCSO", "700"): {date(2027, 1, 1)},
+}
+
 
 def forward_coverage(con, start: date, days: int = COVERAGE_DAYS,
-                     required=REQUIRED) -> dict:
+                     required=REQUIRED, expected=None) -> dict:
     """`{operator or (operator, route): [dates with no trip]}` over `days`
-    from `start`, by the same calendar rule the API uses (`service_runs_on`)."""
+    from `start`, by the same calendar rule the API uses (`service_runs_on`).
+    Days in `expected` (default EXPECTED_GAPS) are never counted as gaps."""
+    expected = EXPECTED_GAPS if expected is None else expected
     calendar = {}
     for row in con.execute(
             "SELECT service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday, "
@@ -65,7 +77,8 @@ def forward_coverage(con, start: date, days: int = COVERAGE_DAYS,
         services.setdefault((noc, short), set()).add(sid)
     window = [start + timedelta(days=i) for i in range(days)]
     return {key: [d for d in window
-                  if not any(service_runs_on(calendar, calendar_dates, sid, d) for sid in services.get(key, ()))]
+                  if d not in expected.get(key, ())
+                  and not any(service_runs_on(calendar, calendar_dates, sid, d) for sid in services.get(key, ()))]
             for key in required}
 
 
