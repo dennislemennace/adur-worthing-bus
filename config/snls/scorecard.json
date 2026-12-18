@@ -1,5 +1,5 @@
 {
- "_comment": "Bus Service Watch scorecard (docs/snls/DECISIONS.md D-08, D-09, D-21, D-22). Fixed on 17 December 2026, before any Sussex service was scored. Never change a value after seeing results: a change is a new version with its own date, and the old one stays published beside it. Read by scripts/snls/score.py; checked by tests/test_snls_score.py.",
+ "_comment": "Bus Service Watch scorecard. Fixed on 17 December 2026, before any Sussex service was scored. Never change a value after seeing results: a change is a new version with its own date, and the old one stays published beside it. Read by scripts/snls/score.py; checked by tests/test_snls_score.py.",
  "version": 1,
  "fixed_on": "2026-12-17",
  "pass_fraction": "0.75",
@@ -55,7 +55,7 @@
   },
   "bus_service_watch": {
    "label": "Bus Service Watch",
-   "source": "docs/snls/DECISIONS.md D-21, fixed 17 December 2026: the manual's weights, with four bands changed for a bus that gets people out of cars",
+   "source": "Decision D-21, fixed 17 December 2026: the manual's weights, with four bands changed for a bus that gets people out of cars",
    "weights": {"purpose": "0.30", "need": "0.25", "alternatives": "0.25", "patronage": "0.20"},
    "bands": {
     "purpose": {"healthcare": "5", "education": "5", "rural_work_peak": "4", "urban_work_peak": "4", "rural_shopping_offpeak": "2", "urban_shopping_offpeak": "2"},

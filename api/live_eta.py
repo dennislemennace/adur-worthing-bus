@@ -25,8 +25,7 @@ make some of it up, so passing on all of a bus's lateness, as this did until
 3 November 2026, showed it later than it came, and a bus shown later than it
 comes is a bus missed; one shown sooner is a short wait. On the replayed days
 four fifths cut "came before the time shown" from 5.4% to 3.4% of estimates and
-took those within RTIG's window from 77.3% to 72.0%
-(docs/reliability/next-journey-2026-11-03.md): accuracy given up for fewer
+took those within RTIG's window from 77.3% to 72.0%: accuracy given up for fewer
 missed buses. About one estimate in thirty is still wrong the costly way.
 
 **Stale reports.** The feed runs a median three minutes behind. A stop whose
@@ -91,7 +90,7 @@ def next_call(tt, calls: list, vehicle: dict) -> Optional[int]:
 # chosen by the maintainer on 3 November 2026: on the replayed days 80% cut
 # "came before the time shown" from 5.4% to 3.4% of estimates, and took those
 # within RTIG's window from 77.3% to 72.0%
-# (docs/reliability/next-journey-2026-11-03.md). Early is never scaled.
+#. Early is never scaled.
 ROAD_LATE_SHARE = 0.8
 ROAD_CAUTION_SECS = 0
 
@@ -278,7 +277,7 @@ def _allowances(tt, trip_id, calls, start, origin, lateness, projected, doc, now
 # Being wrong about the bus (a swap, a driver change, a journey it never ran)
 # shows a late time for a bus that comes on time, and the reader misses it:
 # the costly way to be wrong. Replayed on 29 October to 1 November 2026
-# (docs/reliability/next-journey-2026-11-03.md), passing on all of it left 3.5%
+#, passing on all of it left 3.5%
 # of these estimates later than the bus came; half left 1.5%, still more often
 # within RTIG's window than the timetable for every operator (69.9% against 66.0%).
 PREVIOUS_JOURNEY_SHARE = 0.5
@@ -332,7 +331,7 @@ def from_previous_journey(tt, vehicle: dict, now: datetime, day,
 
 # How far from a stop a bus must be seen before the board says it has left:
 # twice AT_STOP_KM ("stood at the pole"). A fix wanders 10 to 20 m, and a bus
-# pulled up just beyond the flag is still boarding. Codex's review of 28
+# pulled up just beyond the flag is still boarding. The review of 28
 # November 2026 found a fix 1.1 m past the pole read as "Departed 14:03" for
 # a bus due at 14:04 that had not moved.
 DEPARTED_CLEAR_KM = 2 * trip_match.AT_STOP_KM

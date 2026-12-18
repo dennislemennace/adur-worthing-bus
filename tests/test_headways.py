@@ -256,7 +256,7 @@ def test_published_files_are_checked_for_counts_that_add_up():
 
 
 def test_a_late_last_bus_still_counts_its_wait_and_its_gap():
-    """Codex review: 24 buses every 5 min from 08:00, the 09:55 running 20 min
+    """the review: 24 buses every 5 min from 08:00, the 09:55 running 20 min
     late. Counting only gaps inside 08:00-10:00 hid the 09:50-10:15 wait. Those
     turning up from 09:50 wait to 10:15: (110 x 2.5 + 5 x 22.5) / 115 min."""
     starts = [8 * 3600 + i * 300 for i in range(24)]
@@ -274,7 +274,7 @@ def test_a_gap_the_timetable_has_is_not_a_failed_gap():
 
 
 def test_definite_bunching_holds_whichever_bus_really_left_first():
-    """Codex review: A reported at 07:00 but may have left any time to 07:05;
+    """the review: A reported at 07:00 but may have left any time to 07:05;
     B left between 07:01 and 07:02. A at 07:05 is three minutes from B, so the
     pair is possibly together, not definitely."""
     starts = [7 * 3600 + i * 600 for i in range(18)]
@@ -286,7 +286,7 @@ def test_definite_bunching_holds_whichever_bus_really_left_first():
 
 
 def test_a_loop_calling_twice_at_a_stop_is_two_passages():
-    """Codex review: keyed without its place in the route, a loop's second
+    """the review: keyed without its place in the route, a loop's second
     call reused the first's time. Here every bus is on time at its first call
     to A and seven minutes late back at A."""
     starts = [7 * 3600 + i * 300 for i in range(12)]

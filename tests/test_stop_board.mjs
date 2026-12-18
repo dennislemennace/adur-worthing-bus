@@ -1182,7 +1182,7 @@ test("a later, faster bus is named with its time, place, gain and basis, and ano
   assert.doesNotMatch(text, /ticket may not be valid/);
   assert.match(plainText(html({ ...found, same_operator: false, walk_metres: 200, board_name: "North St" }, "6", "200")),
     /the 14:20 1X from North St, about 200 m on foot, gets to[\s\S]*ticket may not be valid/,
-    "a straight-line distance said as though walked (Codex review, 28 November 2026)");
+    "a straight-line distance said as though walked (review, 28 November 2026)");
   assert.match(html(found, "6", "200"), /<option value="200" selected>/);
   assert.match(plainText(html(null, "6")), /No later bus gets further along this route sooner/);
 });
@@ -1201,7 +1201,7 @@ test("a destination shows the longest reviewed form that fits, and a draft is ne
 });
 
 test("a board of buses already gone keeps them above the empty message and the nearby stops", () => {
-  // Codex review, 28 November 2026: with nothing still to come, the board took
+  // the review, 28 November 2026: with nothing still to come, the board took
   // its empty branch and threw the two "Departed" rows away.
   const app = loadApp();
   const run = (code) => vm.runInContext(code, app);
@@ -1224,7 +1224,7 @@ test("a board of buses already gone keeps them above the empty message and the n
 });
 
 test("two destinations sharing a place name keep their own names", () => {
-  // Codex review, 28 November 2026: the names were looked up by (operator,
+  // the review, 28 November 2026: the names were looked up by (operator,
   // full), and NATX's "Brighton" and "Brighton, Station" share full="Brighton",
   // so once reviewed the last one won for both. The data's key is the headsign.
   const app = loadApp();

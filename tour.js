@@ -6,7 +6,7 @@
  * the PDF), so they are written once. Numbers never come from that file: each
  * {placeholder} is filled here from data/boundary_evidence.json and the
  * published journey-times index, so a weekly rebuild cannot leave the tour
- * quoting old figures (docs/EVIDENCE_PROVENANCE.md).
+ * quoting old figures.
  *
  * The tour's own page (view=tour) is only the way in: the opening, a start
  * button and a contents list. The tour itself is a walk through the real site.

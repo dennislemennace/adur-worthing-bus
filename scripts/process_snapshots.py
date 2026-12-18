@@ -766,8 +766,7 @@ def observe_day(tt, day, snapshots, atcos=None):
         "measured_observations": sum(not r.get("estimated") for r in observations),
         "quality_flagged_observations": sum(bool(r.get("quality_flags")) for r in observations),
         # The same, per operator: one operator's timings all flagged hid for
-        # three weeks inside the night's total (Stagecoach, November 2026;
-        # docs/LESSONS_2026-11.md, lesson 2). scripts/check_matching_shares.py
+        # three weeks inside the night's total (Stagecoach, November 2026). scripts/check_matching_shares.py
         # compares each night with the fortnight before.
         "by_operator": _by_operator(observations),
         # Minutes captured in each hour. "snapshots: 900" hides a three-hour
@@ -1106,7 +1105,7 @@ def main(argv=None):
         return 1
 
     # A derived figure that cannot say which data produced it cannot be checked,
-    # and the timetable is rebuilt weekly. See docs/EVIDENCE_PROVENANCE.md.
+    # and the timetable is rebuilt weekly.
     version = _timetable_version(Path(args.timetable))
     files = snapshot_files(args.snapshots)
     rt_files = gtfs_rt_files(args.gtfs_rt) if args.gtfs_rt else []

@@ -289,7 +289,7 @@ Class A operations — 2,610 a day is 17.6% of it with lists and deletes include
 — and a test asserts that arithmetic from the constants, so a third feed cannot
 be added without the sums being redone. The
 constants are `RETENTION_DAYS`, `MAX_STORED_BYTES` and `MAX_STORED_OBJECTS` in
-`src/recorder.js`; changing any of them means redoing the sums in `../LIMITS.md`.
+`src/recorder.js`; changing any of them means redoing those sums.
 
 To check the bucket against those limits without trusting our own counter:
 
@@ -310,4 +310,3 @@ so the KV write budget caps out around 300 submissions/day, well above the
 authenticated requests/hour; a submission costs 1 call, or 2 when stop-issue
 dedupe runs.
 
-See `../LIMITS.md` for how this fits the rest of the free-tier envelope.

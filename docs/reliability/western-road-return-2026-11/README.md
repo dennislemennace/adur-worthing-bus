@@ -2,7 +2,7 @@
 
 The evidence behind the end of the Western Road diversion in
 `data/disruptions.json` and `data/analysis_exclusions.json`. Rebuilt on 28
-November 2026, after Codex's review found that the figures cited mutable
+November 2026, after a review found that the figures cited mutable
 file names with no build identities, counts or uncertainty.
 
 ## Value

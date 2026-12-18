@@ -171,8 +171,10 @@ def test_the_council_boundary_is_in_one_place():
     sources = {
         "about.html": (ROOT / "about.html").read_text(),
         "data/updates.json": (ROOT / "data" / "updates.json").read_text(),
-        "docs/THE_CASE.md": (ROOT / "docs" / "THE_CASE.md").read_text(),
     }
+    case = ROOT / "docs" / "THE_CASE.md"  # kept on the maintainer's machine, not in the repository
+    if case.exists():
+        sources["docs/THE_CASE.md"] = case.read_text()
     wrong = []
     for label, text in sources.items():
         for m in re.finditer(r"(council )?boundary at Shoreham|Shoreham boundary",

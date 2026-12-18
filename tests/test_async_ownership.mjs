@@ -364,7 +364,7 @@ test("times are shown in London, not in the visitor's time zone", () => {
     "the as-of stamp followed the viewer's clock instead of London's");
 });
 
-// ── One stop, two choices of route (Codex review, 28 November 2026) ─────
+// ── One stop, two choices of route (review, 28 November 2026) ─────
 
 test("an older route-37 board does not replace All, nor become the saved whole board", async () => {
   const h = appWithControlledFetch();

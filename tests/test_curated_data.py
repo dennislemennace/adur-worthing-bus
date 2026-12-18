@@ -254,12 +254,14 @@ def _in_any(polys, stop):
 # Brighton DayRider's Southwick edge was redrawn on 17 December 2026 (its
 # boundary_source says how), which ended the Kingston Broadway split and one
 # at Kingston Lane that an older version of this test could not see.
+# Its central Brighton edge followed on 18 December 2026, ending the Old
+# Steine split.
 #
 # The assertion is equality, so this list can neither grow nor quietly shrink.
 KNOWN_SPLIT_EDGES = {
     "sc-worthing-dayrider": {"The Longshore"},
     "sc-brighton-dayrider": {"Bellingham Crescent",
-                             "Old Shoreham Road", "Old Steine",
+                             "Old Shoreham Road",
                              "Southern Cross", "Springfield Road",
                              "The Longshore"},
     "mb-metrovoyager": {"Marine Parade", "Poulters Lane", "Railway Station"},
@@ -723,7 +725,7 @@ def test_journey_time_preset_stops_exist():
 #
 # A cited fare carries source_url and checked_on. A number this site works out
 # for itself has to carry more: the method, the data it came from, when it was
-# computed, and what would make it wrong. See docs/EVIDENCE_PROVENANCE.md.
+# computed, and what would make it wrong.
 
 def test_boundary_evidence_carries_its_provenance():
     data = _load("boundary_evidence.json")
@@ -1305,8 +1307,7 @@ def test_every_page_people_share_unfurls_with_a_preview():
 def test_the_comparison_file_says_what_each_figure_divides_and_when():
     """compare.html (17 December 2026) puts derived figures side by side, so
     each carries its unit, what it counts and divides by, its method, and the
-    week, and the file says which way each known bias runs
-    (docs/EVIDENCE_PROVENANCE.md). Built by scripts/build_comparisons.py
+    week, and the file says which way each known bias runs. Built by scripts/build_comparisons.py
     from the Sussex ward figures in the same run as Route view's ward cards, so
     all three describe the same week."""
     import json
@@ -1368,7 +1369,7 @@ def test_the_dft_bus_statistics_say_where_they_came_from():
 def test_the_sussex_stop_lists_are_whole_placed_and_small():
     """data/stop_report/stops/*.json (scripts/regional/build_stops.py): one file
     per ATCO area, every row in the order of 'fields', nearly every stop placed
-    in a Sussex district, and each file small enough for a phone (LIMITS.md)."""
+    in a Sussex district, and each file small enough for a phone."""
     import gzip
     import json
     from pathlib import Path
@@ -1431,9 +1432,21 @@ def test_stop_report_says_where_every_address_came_from():
             assert r["contact"] or r["fallback"] or r["party_type"] == "operator", \
                 f"{area['area']}: {r['element']} reaches nobody"
 
+    # The reporter describes the problem in their own words; the questions
+    # only decide who gets it, and the starter phrases and ticks only help.
+    q = elements["questions"]
+    assert q.get("danger", {}).get("ask") and q.get("parts", {}).get("ask"), "the two routing questions"
+    groups = elements.get("groups") or {}
+    for e in elements["faults"]:
+        assert isinstance(e.get("suggestions"), list), f"{e['id']}: starter phrases, even if none"
+        assert e["id"] == "other" or e["suggestions"], f"{e['id']} offers no starter phrase"
+        assert all(x.endswith(".") for x in e["suggestions"]), f"{e['id']}: phrases are whole sentences"
+        assert e.get("group") is None or (e["group"] in groups and groups[e["group"]].get("ask")), e["id"]
+    assert elements["ticks"] and all(t.endswith(".") for t in elements["ticks"])
     body = "\n".join(templates["body"])
-    for needle in ("{atco_code}", "{problem_lines}", "does not keep a copy"):
+    for needle in ("{atco_code}", "{description}", "{parts}", "does not keep a copy"):
         assert needle in templates["subject"] + body, f"the email template lacks {needle}"
+    assert "numbered" in templates["photos_line"], "photos are numbered, so the words can point at one"
 
 
 def test_the_about_page_answers_the_questions_a_reader_would_ask():
@@ -1571,7 +1584,7 @@ def test_stop_osm_carries_its_licence_and_only_known_values():
 # of route support crossing into Brighton & Hove, and what the reply leaves
 # unaccounted for. They live in data/foi_wscc_13765.json with their inputs,
 # sources, method and caveats, and are checked here against both, so the prose
-# and the data cannot drift apart (docs/EVIDENCE_PROVENANCE.md).
+# and the data cannot drift apart.
 FOI_ARTICLE = "foi-west-sussex-reply-bus-funding"
 
 
@@ -1760,7 +1773,7 @@ def test_destination_names_fit_their_lengths_and_say_whether_reviewed():
 
 def test_an_end_measured_from_the_buses_carries_its_evidence():
     """evidence-provenance: an end date we measured ourselves ships with its
-    method, inputs, build and caveats (Codex review, 28 November 2026: the
+    method, inputs, build and caveats (review, 28 November 2026: the
     Western Road ends cited mutable file names and no counts)."""
     doc = _load("analysis_exclusions.json")
     items = doc["exclusions"] if isinstance(doc, dict) else doc
@@ -1784,7 +1797,7 @@ def test_the_sussex_ward_figures_say_how_and_for_which_week():
     """data/regional/ward_buses_sussex.json (scripts/regional/build_ward_buses.py)
     is where every ward's bus figures come from, for Route view's cards and
     compare.html alike: it names its week, method, caveats and network, and
-    each ward lists the stops it counted (docs/EVIDENCE_PROVENANCE.md)."""
+    each ward lists the stops it counted."""
     import json
     import re
     from datetime import date

@@ -1454,7 +1454,7 @@ test("the bus before: late every day, and the 07:45 would have made it", () => {
 });
 
 test("the bus before: when it is late too, say so, and advise nothing unchecked", () => {
-  // Codex review: "allow two buses" was never checked against a second bus.
+  // the review: "allow two buses" was never checked against a second bus.
   const doc = timetabledDays((h, m) => (h === 8 && m === 0 ? 30 : h === 7 && m === 45 ? 40 : 20));
   const all = between(doc, 0, 1);
   const eb = earlierBus(eightOClock(all), all, doc, 0, 1);
@@ -1465,7 +1465,7 @@ test("the bus before: when it is late too, say so, and advise nothing unchecked"
 });
 
 test("the bus before: the day's first bus has none, so no advice to catch one", () => {
-  // Codex review: ten late first-of-day buses still said "Catch the bus before".
+  // the review: ten late first-of-day buses still said "Catch the bus before".
   const doc = timetabledDays((h, m) => (h === 7 && m === 0 ? 30 : 20));
   const all = between(doc, 0, 1);
   const eb = earlierBus(all.filter(t => t.start === "07:00"), all, doc, 0, 1);

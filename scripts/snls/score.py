@@ -1,4 +1,4 @@
-"""Score a bus service three ways (docs/snls/DECISIONS.md D-08).
+"""Score a bus service three ways.
 
 Each service is described once, by which description it meets in each of the
 scorecard's tables (config/snls/scorecard.json): its journey purpose, the need

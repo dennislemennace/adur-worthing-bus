@@ -97,7 +97,7 @@ SHAPE_BOX = (BBOX_MIN_LAT - SHAPE_PAD, BBOX_MAX_LAT + SHAPE_PAD,
 
 # Public OSRM demo. Fair-use (no more than one request a second), no SLA.
 # Since 2 November 2026 every journey pattern without a line is traced,
-# about 230 requests once a week, 1.2 s apart (LIMITS.md). Override with a
+# about 230 requests once a week, 1.2 s apart. Override with a
 # self-hosted or Mapbox endpoint via env var if needed.
 OSRM_BASE_URL  = os.getenv("OSRM_BASE_URL", "https://router.project-osrm.org")
 OSRM_SLEEP_SEC = float(os.getenv("OSRM_SLEEP_SEC", "1.2"))

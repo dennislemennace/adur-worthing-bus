@@ -4,7 +4,7 @@
 it, and a passenger at the stop cannot see that from a list of times. On a
 weekday the 1X overtakes 22 of the 57 westbound 6s between Churchill Square
 and Portslade station, and the 2 overtakes 15 of the 46 46s between the Old
-Steine and the Holmbush Centre (docs/reliability/express-shortcuts-2026-11.md).
+Steine and the Holmbush Centre.
 
 For one departure, this finds the bus leaving after it, from the same stop
 or one within the walk the reader allows, that is still two minutes or more
@@ -31,7 +31,7 @@ WALK_M_PER_MIN = 80
 # The limits are distances on foot.
 WALKS = {"0": 0, "200": 200, "5min": 5 * WALK_M_PER_MIN}
 # On foot against as the crow flies: streets add about a third. A common
-# planning allowance, not a measured route. Codex's review of 28 November
+# planning allowance, not a measured route. The review of 28 November
 # 2026: a straight 150 m can be far longer across a railway or a main road.
 # The hint says "about", and the reader can always choose "at this stop".
 WALK_DETOUR = 1.3
@@ -69,7 +69,7 @@ def service_day_for(tt, trip_id: str, stop_id: str, now: datetime,
     """The service day of the journey a reader is looking at: the running day
     whose call at `stop_id` is at `aimed` (within two minutes), or without it
     the running day whose call is nearest `now`. A 24:10 at five past midnight
-    is yesterday's, on yesterday's calendar (Codex review, 28 November 2026)."""
+    is yesterday's, on yesterday's calendar (review, 28 November 2026)."""
     secs = next((s for s, a in (tt.trip_stops_for(trip_id) or []) if a == stop_id and s is not None), None)
     if secs is None:
         return None

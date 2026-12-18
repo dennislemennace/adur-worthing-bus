@@ -79,7 +79,7 @@ ADVICE = {
         "GTFS-RT began sending every bus twice and 97% of its timings were flagged for three weeks. Look at the "
         "night's observations for the flags (`conflicting_declared_vehicles`, `ambiguous_visit` and so on) "
         "and at the raw feed for that operator, fix the processor, then re-run the affected days from their "
-        "replay archives (docs/RUNBOOK.md)."),
+        "replay archives."),
     "dependency-audit": (
         "`pip-audit` found a published vulnerability in a package pinned in requirements.txt; the run log "
         "names the package, the advisory and the fixed version. Dependabot's weekly pull request usually "
@@ -122,8 +122,8 @@ ADVICE = {
         "(`worker/src/recorder.js`)."),
     "backlog": (
         "A recorded day never reached the site, so a catch-up run was started for it. If the catch-up "
-        "fails it is left for a person: see docs/RUNBOOK.md."),
-    "published-budget": "See LIMITS.md for the published-bucket arithmetic and `scripts/prune_published.py`.",
+        "fails it is left for a person to re-run by hand."),
+    "published-budget": "See `scripts/prune_published.py` for the published-bucket arithmetic.",
     "retention": (
         "Retention could not verify what retained builds depend on, so it deleted nothing. The bucket "
         "grows until this is fixed: see `scripts/prune_published.py`."),
@@ -138,8 +138,7 @@ ADVICE = {
     "served-scores": (
         "`scripts/score_served_estimates.py` failed, or its counts did not validate, so the day's board "
         "was not scored and the published window leaves it out (it names the days it covers). The rest "
-        "of the night published as normal. Re-run it by hand from the day's evidence archive: see "
-        "docs/RUNBOOK.md, \"What the board showed\"."),
+        "of the night published as normal. Re-run it by hand from the day's evidence archive."),
     "coach-names": (
         "The new timetable has a coach destination written as a stop rather than a place (a district "
         "before its town, a bay, a bus station's full title), and boards show it as published. Add it to "

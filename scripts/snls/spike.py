@@ -6,7 +6,7 @@
 Prints load time, network size, the time of one search (from a Sussex stop at
 08:00, scanning 90 minutes), the same with route 700 removed, how many
 searches the 700's removal changes, and what a full Sussex run would cost at
-these speeds. The numbers go into docs/snls/SPIKE.md.
+these speeds.
 """
 from __future__ import annotations
 

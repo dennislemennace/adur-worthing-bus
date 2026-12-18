@@ -128,7 +128,7 @@ def test_a_long_diversion_is_still_found_after_three_weeks():
     assert found[0]["usual_share"] >= 0.85, "the baseline still holds the diverted days"
 
 
-# ── Codex review, 28 November 2026 ─────────────────────────────────────────
+# ── the review, 28 November 2026 ─────────────────────────────────────────
 
 def _issue_run(found_now, previous, rows_now, day, issues):
     import notify_warnings as nw

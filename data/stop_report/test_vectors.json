@@ -1,8 +1,8 @@
 {
- "_comment": "Stop Report's shared test cases (docs/stop_report/DECISIONS.md, R-16): for a stop and the problems chosen, which body gets each email, by which method, about which problems, with what subject. The web version and the Android app's domain tests must both pass every case. Checked against the rules by tests/test_stop_report_vectors.py. Recipients are contact ids in contacts.json; 'operator' waits for operators.json.",
+ "_comment": "Stop Report's shared test cases: for a stop and the problems chosen, which body gets each email, by which method, about which problems, with what subject. The web version and the Android app's domain tests must both pass every case. Checked against the rules by tests/test_stop_report_vectors.py. Recipients are contact ids in contacts.json; 'operator' waits for operators.json.",
  "rules": {
   "order": "One email per body, in the order each body's first problem was chosen.",
-  "summary": "One problem: '<problem, lower case> (<part, from its label without a leading \"The \", lower case>)'. Two or more: '<n> problems'.",
+  "summary": "The parts this body looks after, never the reporter's words: one to three named ('shelter', 'shelter and seat', 'pole, sign and timetable'), each from its label without a leading \"The \", lower case; four or more as '<n> problems'. A problem's 'problem' is the reporter's own words (optional) and is not used in the subject.",
   "subject": "templates.json's subject with {problem_summary}, {stop_name}, {atco_code} and {locality} filled in.",
   "method": "email if the contact has an email address, else web_form if it has a form, else phone. 'operator' until operators.json exists.",
   "owner_unknown_line": "Shown when a shelter's owner is not known and the report goes to the district instead (the rule's fallback)."
@@ -43,7 +43,7 @@
       "shelter"
      ],
      "owner_unknown_line": true,
-     "subject": "Bus stop report: broken glass (shelter) at High Street (4400AD0204), Shoreham-by-Sea"
+     "subject": "Bus stop report (shelter): High Street (4400AD0204), Shoreham-by-Sea"
     },
     {
      "to": "wscc-bus-stops",
@@ -52,7 +52,7 @@
       "pole"
      ],
      "owner_unknown_line": false,
-     "subject": "Bus stop report: leaning (pole) at High Street (4400AD0204), Shoreham-by-Sea"
+     "subject": "Bus stop report (pole): High Street (4400AD0204), Shoreham-by-Sea"
     }
    ]
   },
@@ -86,7 +86,7 @@
       "shelter"
      ],
      "owner_unknown_line": true,
-     "subject": "Bus stop report: roof or frame damaged (shelter) at Bognor Regis Bus Station (4400AR0001), Bognor Regis"
+     "subject": "Bus stop report (shelter): Bognor Regis Bus Station (4400AR0001), Bognor Regis"
     }
    ]
   },
@@ -130,7 +130,7 @@
       "vegetation"
      ],
      "owner_unknown_line": false,
-     "subject": "Bus stop report: hiding the sign or timetable (trees, hedges or weeds) at High Street (4400AD0204), Shoreham-by-Sea"
+     "subject": "Bus stop report (trees, hedges or weeds): High Street (4400AD0204), Shoreham-by-Sea"
     },
     {
      "to": "wscc-line-marking",
@@ -139,7 +139,7 @@
       "clearway"
      ],
      "owner_unknown_line": false,
-     "subject": "Bus stop report: worn away (road markings) at High Street (4400AD0204), Shoreham-by-Sea"
+     "subject": "Bus stop report (road markings): High Street (4400AD0204), Shoreham-by-Sea"
     },
     {
      "to": "wscc-transport-hub",
@@ -148,7 +148,7 @@
       "realtime_display"
      ],
      "owner_unknown_line": false,
-     "subject": "Bus stop report: blank (live screen or talking stop) at High Street (4400AD0204), Shoreham-by-Sea"
+     "subject": "Bus stop report (live screen or talking stop): High Street (4400AD0204), Shoreham-by-Sea"
     }
    ]
   },
@@ -188,7 +188,7 @@
       "timetable"
      ],
      "owner_unknown_line": false,
-     "subject": "Bus stop report: 2 problems at High Street (4400AD0204), Shoreham-by-Sea"
+     "subject": "Bus stop report (sign on the pole and timetable): High Street (4400AD0204), Shoreham-by-Sea"
     }
    ]
   }

@@ -155,7 +155,7 @@ def test_only_an_empty_board_carries_them(tt, tuesday):
 
 
 def test_a_board_of_buses_already_gone_still_gets_directions(tt, tuesday):
-    # Codex review, 28 November 2026: two "Departed" rows made the board
+    # the review, 28 November 2026: two "Departed" rows made the board
     # non-empty, so a reader with nothing left to catch got no nearby stops.
     gone = {"departures": [{"service": "1", "departed": True}, {"service": "2", "departed": True}]}
     out = main._with_nearby_active(gone, tt, "4400NB000")

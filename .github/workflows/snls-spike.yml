@@ -1,5 +1,5 @@
 # Bus Service Watch engine trial, engine (a): time r5py on the Sussex network and
-# compare it with the plain-Python engine (docs/snls/SPIKE.md, decision D-10).
+# compare it with the plain-Python engine.
 # By hand only. Downloads the network release, two Geofabrik extracts (ODbL)
 # and r5py; publishes nothing but the run's artifact.
 name: Bus Service Watch engine spike

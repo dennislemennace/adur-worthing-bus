@@ -1,5 +1,5 @@
 {
-  "_comment": "Disruptions recorded by hand from an operator's or council's own notice, because none of this area's operators or councils publish to the BODS disruptions feed. Each entry keeps the author's words, the page it came from and the date it was checked. Add one with scripts/add_disruption.py; see docs/RUNBOOK.md, 'Adding a disruption'. Entries past their end date stop showing on their own; `add_disruption.py --prune` removes them.",
+  "_comment": "Disruptions recorded by hand from an operator's or council's own notice, because none of this area's operators or councils publish to the BODS disruptions feed. Each entry keeps the author's words, the page it came from and the date it was checked. Add one with scripts/add_disruption.py. Entries past their end date stop showing on their own; `add_disruption.py --prune` removes them.",
   "disruptions": [
     {
       "id": "bhbc-western-road-hove-2026-09-28",

@@ -8,7 +8,7 @@ allow personal use only and put no notice in the page's HTML. So the words
 stay on the operator's page. What is collected is what a reader needs to
 know a notice exists and to find it: its title, the routes and stops it
 names, the in-force window it states, and a link to it. Each notice keeps
-when we first and last saw it. See docs/reliability/notice-sources-2026-11.md.
+when we first and last saw it.
 
     python scripts/collect_notices.py --out notices.json --previous old.json
 
@@ -41,7 +41,7 @@ SOURCES = [
 # A page counts as read only if it is recognisably a service-updates page:
 # notices in the layout, or the page saying it has none. Anything else (a
 # maintenance page, a challenge, a redesign) returned with HTTP 200 parsed as
-# no notices and deleted them (Codex review, 28 November 2026).
+# no notices and deleted them (review, 28 November 2026).
 EMPTY_STATE = re.compile(r"\bno (?:current |active |planned )?(?:service updates|disruptions|travel updates)\b", re.I)
 # Hours a source may go unread before an issue is opened: one bad hour is
 # not worth a notification.

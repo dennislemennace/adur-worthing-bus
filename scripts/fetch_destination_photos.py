@@ -19,7 +19,7 @@ to Wikimedia: images/discover/<id>.jpg (720 wide) and <id>-thumb.jpg (a
 
 One request each to Nominatim (the OSM tags, all places at once), Wikidata
 and the Commons API, then one image download a place: about twenty-five
-requests a run, with a User-Agent as Wikimedia's policy asks (LIMITS.md).
+requests a run, with a User-Agent as Wikimedia's policy asks.
 """
 
 import argparse

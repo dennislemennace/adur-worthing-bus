@@ -1,45 +1,216 @@
 {
- "_comment": "Stop Report: the parts of a bus stop a reporter can choose, and the problems for each, in plain words. DRAFT for the owner to read every label. Who is responsible comes from responsibility.json by element id, never from here.",
+ "_comment": "Stop Report: the questions that decide who gets a report, the parts of a bus stop a reporter can choose, and the starter phrases and ticks that help them describe it in their own words. DRAFT for the owner to read every label. Who is responsible comes from responsibility.json by element id, never from here.",
  "status": "draft",
+ "questions": {
+  "danger": {
+   "ask": "Is anyone in danger right now?",
+   "help": "For example exposed wiring, a shelter that might fall, or broken glass on the pavement."
+  },
+  "parts": {
+   "ask": "What is the problem about?",
+   "help": "Choose everything that applies. This only decides who gets your report: you describe it next, in your own words."
+  },
+  "describe": {
+   "ask": "Tell them what's wrong, in your own words",
+   "help": "Tap a phrase to start from it, and change it as you like. You can mention a photo by its number: \"as you can see in photo 2\"."
+  }
+ },
+ "groups": {
+  "light": {
+   "label": "A light at the stop",
+   "help": "A light that isn't working.",
+   "ask": "Which light is it?"
+  }
+ },
  "faults": [
-  {"id": "pole", "label": "The pole", "help": "The post that holds the bus stop sign.",
-   "problems": ["Leaning", "Damaged", "Missing"]},
-  {"id": "flag", "label": "The sign on the pole", "help": "The sign with the stop's name and the bus numbers.",
-   "problems": ["Missing", "Damaged", "Shows the wrong buses", "Hard to read"]},
-  {"id": "timetable", "label": "The timetable", "help": "The printed times in the case on the pole or in the shelter.",
-   "problems": ["Missing", "Case damaged", "Out of date", "Case empty"]},
-  {"id": "shelter", "label": "The shelter", "help": "The roof and walls you wait under.",
-   "problems": ["Broken glass", "Roof or frame damaged", "Graffiti", "Dirty"]},
-  {"id": "seat", "label": "The seat or perch", "help": "Somewhere to sit or lean while you wait.",
-   "problems": ["Broken", "Missing"]},
-  {"id": "realtime_display", "label": "The live screen or talking stop", "help": "The screen that shows when the next buses are due, or the button that reads them out.",
-   "problems": ["Blank", "Wrong", "Shows only timetable times", "No sound"]},
-  {"id": "lighting_shelter", "label": "The shelter's light", "help": "A light inside the shelter.",
-   "problems": ["Not working"]},
-  {"id": "lighting_street", "label": "The street light by the stop", "help": "The lamp post nearest the stop.",
-   "problems": ["Not working"]},
-  {"id": "hard_standing", "label": "The kerb, the ground or the pavement", "help": "Where you stand and step on and off the bus.",
-   "problems": ["Damaged", "Trip hazard", "Floods", "Kerb too low to board"]},
-  {"id": "clearway", "label": "The road markings", "help": "The yellow box or lines that keep the stop clear for buses.",
-   "problems": ["Worn away", "Cars parked in the stop"]},
-  {"id": "vegetation", "label": "Trees, hedges or weeds", "help": "Plants growing over the stop.",
-   "problems": ["Hiding the sign or timetable", "Blocking the view of the road"]},
-  {"id": "litter", "label": "Litter or the bin", "help": "Rubbish at the stop.",
-   "problems": ["Bin overflowing", "Litter"]},
-  {"id": "other", "label": "Something else", "help": "Describe it, and choose who to tell from the list offered.",
-   "problems": ["Something else"]}
+  {
+   "id": "pole",
+   "label": "The pole",
+   "help": "The post that holds the bus stop sign.",
+   "suggestions": [
+    "The pole is leaning.",
+    "The pole is damaged.",
+    "The pole is missing."
+   ]
+  },
+  {
+   "id": "flag",
+   "label": "The sign on the pole",
+   "help": "The sign with the stop's name and the bus numbers.",
+   "suggestions": [
+    "The sign is missing.",
+    "The sign is damaged.",
+    "The sign shows the wrong buses.",
+    "The sign is hard to read."
+   ]
+  },
+  {
+   "id": "timetable",
+   "label": "The timetable",
+   "help": "The printed times in the case on the pole or in the shelter.",
+   "suggestions": [
+    "There is no timetable.",
+    "The timetable case is damaged.",
+    "The timetable is out of date.",
+    "The timetable case is empty."
+   ]
+  },
+  {
+   "id": "shelter",
+   "label": "The shelter",
+   "help": "The roof and walls you wait under.",
+   "suggestions": [
+    "A glass panel is broken.",
+    "The roof or frame is damaged.",
+    "There is graffiti on the shelter.",
+    "The shelter needs cleaning."
+   ]
+  },
+  {
+   "id": "seat",
+   "label": "The seat or perch",
+   "help": "Somewhere to sit or lean while you wait.",
+   "suggestions": [
+    "The seat is broken.",
+    "The seat is missing."
+   ]
+  },
+  {
+   "id": "realtime_display",
+   "label": "The live screen or talking stop",
+   "help": "The screen that shows when the next buses are due, or the button that reads them out.",
+   "suggestions": [
+    "The screen is blank.",
+    "The screen shows the wrong times.",
+    "The screen shows only timetable times, not live ones.",
+    "The talking stop button makes no sound."
+   ]
+  },
+  {
+   "id": "lighting_shelter",
+   "label": "The shelter's light",
+   "help": "A light inside the shelter.",
+   "suggestions": [
+    "The light in the shelter isn't working."
+   ],
+   "group": "light"
+  },
+  {
+   "id": "lighting_street",
+   "label": "The street light by the stop",
+   "help": "The lamp post nearest the stop.",
+   "suggestions": [
+    "The street light by the stop isn't working."
+   ],
+   "group": "light"
+  },
+  {
+   "id": "hard_standing",
+   "label": "The kerb, the ground or the pavement",
+   "help": "Where you stand and step on and off the bus.",
+   "suggestions": [
+    "The ground at the stop is damaged.",
+    "There is a trip hazard at the stop.",
+    "The stop floods when it rains.",
+    "The kerb is too low to step on and off the bus easily."
+   ]
+  },
+  {
+   "id": "clearway",
+   "label": "The road markings",
+   "help": "The yellow box or lines that keep the stop clear for buses.",
+   "suggestions": [
+    "The road markings at the stop have worn away.",
+    "Cars park in the bus stop, so buses can't pull in."
+   ]
+  },
+  {
+   "id": "vegetation",
+   "label": "Trees, hedges or weeds",
+   "help": "Plants growing over the stop.",
+   "suggestions": [
+    "Plants are hiding the sign or the timetable.",
+    "Plants block the view of the road, so drivers can't see people waiting."
+   ]
+  },
+  {
+   "id": "litter",
+   "label": "Litter or the bin",
+   "help": "Rubbish at the stop.",
+   "suggestions": [
+    "The bin is overflowing.",
+    "There is litter at the stop."
+   ]
+  },
+  {
+   "id": "other",
+   "label": "Something else",
+   "help": "Describe it, and choose who to tell from the list offered.",
+   "suggestions": []
+  }
  ],
  "information_errors": [
-  {"id": "naptan", "label": "The stop's name or place is wrong in apps or journey planners"},
-  {"id": "operator_info", "label": "The bus company's app or website is wrong about this stop"},
-  {"id": "osm", "label": "The stop is wrong on OpenStreetMap"},
-  {"id": "wbb", "label": "Something is wrong on Worthing Brighton Bus"}
+  {
+   "id": "naptan",
+   "label": "The stop's name or place is wrong in apps or journey planners"
+  },
+  {
+   "id": "operator_info",
+   "label": "The bus company's app or website is wrong about this stop"
+  },
+  {
+   "id": "osm",
+   "label": "The stop is wrong on OpenStreetMap"
+  },
+  {
+   "id": "wbb",
+   "label": "Something is wrong on Worthing Brighton Bus"
+  }
  ],
  "requests": [
-  {"id": "new_stop", "label": "A new bus stop"},
-  {"id": "new_shelter", "label": "A new shelter"},
-  {"id": "new_seat", "label": "A seat"},
-  {"id": "new_realtime_display", "label": "A live screen"}
+  {
+   "id": "new_stop",
+   "label": "A new bus stop",
+   "suggestions": [
+    "Buses pass here but don't stop.",
+    "The nearest stop is a long walk for people who live here."
+   ]
+  },
+  {
+   "id": "new_shelter",
+   "label": "A new shelter",
+   "suggestions": [
+    "Many people wait here.",
+    "There is nowhere to shelter from the rain or the wind."
+   ]
+  },
+  {
+   "id": "new_seat",
+   "label": "A seat",
+   "suggestions": [
+    "There is nowhere to sit while waiting.",
+    "Older and disabled people use this stop."
+   ]
+  },
+  {
+   "id": "new_realtime_display",
+   "label": "A live screen",
+   "suggestions": [
+    "Buses here are often late, and there is no way to tell when the next one will come.",
+    "Many people wait here."
+   ]
+  }
  ],
- "danger_examples": ["Exposed wiring", "A shelter that has fallen or might fall", "Broken glass on the pavement", "A hole someone could fall into"]
+ "ticks": [
+  "It has been like this for more than a week.",
+  "It makes the stop hard to use with a wheelchair, a buggy or a walking aid.",
+  "It could hurt someone.",
+  "I have reported it before."
+ ],
+ "danger_examples": [
+  "Exposed wiring",
+  "A shelter that has fallen or might fall",
+  "Broken glass on the pavement",
+  "A hole someone could fall into"
+ ]
 }

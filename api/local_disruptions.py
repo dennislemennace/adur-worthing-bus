@@ -47,7 +47,7 @@ it, without saying anything about which buses call. `observed` marks an entry
 we saw on the road rather than read in a notice, as when Stagecoach published
 nothing for the 700.
 
-See docs/RUNBOOK.md, "Adding a disruption", and scripts/add_disruption.py.
+Add one with scripts/add_disruption.py.
 """
 
 import json
@@ -370,7 +370,7 @@ def still_served_nearby(tt, stop_id: str, closed: set, entry: Optional[dict] = N
     covers) is walked backwards and forwards to the first call not in
     `closed`. Given `now`, also past every stop another notice in force closes
     to that journey's route: two notices for the 1, closing B and C, must not
-    send C's riders to B (Codex review, 28 November 2026). Returned nearest
+    send C's riders to B (review, 28 November 2026). Returned nearest
     first, each with the routes that reach it that way and whether buses get
     there before or after this stop.
     """

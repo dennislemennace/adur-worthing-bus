@@ -1,7 +1,7 @@
 # The Sussex bus network and stop lists (for Bus Service Watch and Stop
 # Report), rebuilt each week straight after the timetable, so both describe the
 # same BODS feed. The network (75 MB) is a release asset, never committed; the
-# stop lists are small and go to data/ for Pages (LIMITS.md). Every ward's
+# stop lists are small and go to data/ for Pages. Every ward's
 # buses are counted from it, and Route view's ward cards and the compare page
 # are rebuilt from those counts, so the two always match.
 name: Sussex network

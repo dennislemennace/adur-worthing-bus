@@ -1,7 +1,6 @@
-"""The delay-map coverage report's own arithmetic
-(docs/reliability/delay-map-coverage-2026-11/coverage.py).
+"""The delay-map coverage report's own arithmetic.
 
-Codex's review of 28 November 2026 found three faults behind its headline
+A review on 28 November 2026 found three faults behind its headline
 48.0% and 2.2-10.4%: the slot took the last cell in the file, not the one the
 map colours it by; the projection ignored the 5-day floor; and the window was
 63 collected days, not calendar days. These pin each fix. The figures
@@ -12,8 +11,13 @@ import datetime as dt
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "docs" / "reliability" / "delay-map-coverage-2026-11"))
+HERE = ROOT / "docs" / "reliability" / "delay-map-coverage-2026-11"  # a one-off analysis, kept off the repository
+if not HERE.exists():
+    pytest.skip("the delay-map coverage analysis is kept off the repository", allow_module_level=True)
+sys.path.insert(0, str(HERE))
 
 import coverage as cv                                             # noqa: E402
 
