@@ -1,4 +1,4 @@
-"""A Connection Scan route-finder for Bus Service Watch (engine (b) in docs/snls/SPIKE.md).
+"""A Connection Scan route-finder for Bus Service Watch (engine (b) of the engine trial).
 
 Earliest arrival from a set of starting stops, over one service day's
 connections (one bus going from one stop to the next), with short walks

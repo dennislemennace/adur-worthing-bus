@@ -7,8 +7,7 @@
 The inputs in data/foi_wscc_13765.json are typed in from a one-off reply, so
 nothing here runs on a schedule. What it guards is that every number the
 Network Updates article quotes is worked out the same way from the same
-inputs, and that tests/test_curated_data.py can check the article against it
-(docs/EVIDENCE_PROVENANCE.md).
+inputs, and that tests/test_curated_data.py can check the article against it.
 """
 import argparse
 import json

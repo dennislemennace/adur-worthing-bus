@@ -6,7 +6,7 @@
  * Every figure names what it divides by what; the bars start at zero and
  * carry their numbers, so nothing rests on colour or length alone; the week
  * and the census are stated, and which way each known bias runs
- * (docs/EVIDENCE_PROVENANCE.md). Plain script, no build step. */
+ *. Plain script, no build step. */
 "use strict";
 
 const COMPARE_MAX = 6;

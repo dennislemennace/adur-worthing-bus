@@ -4,8 +4,7 @@ protocol/device-api.md).
 
 The device asks for the buses on one line and works out for itself which one it is on, so a
 passenger's position is never sent here. Every answer is built from the shared 15 s vehicle cache
-and the curated disruptions file: no BODS call is added, and TransportAPI is never touched
-(LIMITS.md, "The device API").
+and the curated disruptions file: no BODS call is added, and TransportAPI is never touched.
 
 Pure functions, so they are tested without the app; api/main.py serves them.
 """

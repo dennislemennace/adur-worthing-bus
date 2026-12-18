@@ -1,5 +1,5 @@
 {
- "_comment": "Stop Report: for an area and a part of a stop, who is responsible. DRAFT: West Sussex only, from the county's own page; every other area and every part not listed here is research still to do (docs/stop_report/CURATION.md). Schema checked by tests/test_curated_data.py.",
+ "_comment": "Stop Report: for an area and a part of a stop, who is responsible. DRAFT: West Sussex only, from the county's own page; every other area and every part not listed here is research still to do. Schema checked by tests/test_curated_data.py.",
  "status": "draft",
  "areas": [
   {
@@ -86,7 +86,7 @@
     "Worthing": "adur-worthing-engineers",
     "Arun": "arun-shelters"
    },
-   "district_contacts_note": "Who takes shelter reports in each district when the shelter's own owner is not known. Chichester, Crawley, Horsham and Mid Sussex are still to research (docs/stop_report/CURATION.md); until then a report there has no district to go to and the app says so."
+   "district_contacts_note": "Who takes shelter reports in each district when the shelter's own owner is not known. Chichester, Crawley, Horsham and Mid Sussex are still to research; until then a report there has no district to go to and the app says so."
   }
  ]
 }

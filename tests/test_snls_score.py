@@ -1,6 +1,6 @@
 """Bus Service Watch's scorer (scripts/snls/score.py) against the DfT manual's
 own worked example (EP manual pp. 51-55), and the Bus Service Watch model fixed
-on 17 December 2026 (docs/snls/DECISIONS.md D-08, D-09, D-21)."""
+on 17 December 2026."""
 import os
 import sys
 from fractions import Fraction as F

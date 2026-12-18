@@ -1112,7 +1112,7 @@ async def get_vehicles():
 
 
 # ── /api/device/v1 ────────────────────────────────────────────
-# The bus-companion travel aid (api/device.py; LIMITS.md, "The device API").
+# The bus-companion travel aid (api/device.py).
 # Built only from what every other caller already shares: the 15 s vehicle
 # cache and the curated disruptions file. No BODS call is added, TransportAPI
 # is never touched, and no passenger position is ever sent here: the device
@@ -1565,8 +1565,7 @@ async def _fetch_declared_journeys() -> dict:
     which scheduled journey each bus is running. Measured over this box, 256 of
     259 vehicles state a trip id and 184 name a journey we hold, against 0 of
     256 for SIRI-VM's own journey reference. Both feeds carry identical vehicle
-    ids, positions and timestamps, so joining them on the vehicle ref is safe
-    (docs/reliability/gtfs-rt-probe.md).
+    ids, positions and timestamps, so joining them on the vehicle ref is safe.
 
     Never raises: the live map worked without this yesterday and must keep
     working if the feed is down. Failure means falling back to inference, not
@@ -2053,7 +2052,7 @@ async def get_overtaken(
 
     `aimed`, the departure's own time at this stop, says which service day
     it is; without it, the running day whose call is nearest now. A 24:10
-    seen at five past midnight is yesterday's (Codex review, 28 November)."""
+    seen at five past midnight is yesterday's (review, 28 November)."""
     tt = await _get_timetable()
     when = _parse_iso_datetime(aimed) if isinstance(aimed, str) else None
     day = overtaken.service_day_for(tt, tripId, stopId, datetime.now(UK_TZ), when)
@@ -2809,7 +2808,7 @@ async def get_journey(
     #
     # Searched only when it could change the answer. Where every operator
     # serving both ends already runs the direct bus, no change can be cheaper,
-    # and the search costs 116-143 ms on a shared tenth of a CPU (LIMITS.md).
+    # and the search costs 116-143 ms on a shared tenth of a CPU.
     # `operators_at_stop` settles that without searching.
     itineraries = [interchange] if interchange else []
     alternatives_note = ""
@@ -3082,7 +3081,7 @@ RECENT_VEHICLES_KEY = "vehicles:recent"
 # Operators whose next journeys are estimated from the bus that works them
 # (live_eta.from_previous_journey) before it sets off. Only those where the
 # night's scoring showed those estimates beat the timetable
-# (scripts/score_served_estimates.py, `previous_journey`); see docs/RUNBOOK.md.
+# (scripts/score_served_estimates.py, `previous_journey`).
 # 8–24 October 2026, ordinary days, RTIG acceptable against the timetable's own
 # time for the same departures: Compass 78.7% against 68.2%, Stagecoach 84.4%
 # against 72.4% (docs/reliability/live-eta-served-2026-10-25.md). With the next
@@ -3090,7 +3089,7 @@ RECENT_VEHICLES_KEY = "vehicles:recent"
 # passed on, 29 October to 1 November: Brighton & Hove 68.7% against 64.8%,
 # Compass 69.9% against 65.9%, Stagecoach 77.1% against 72.8%. Metrobus is left
 # off: 63.0% against 62.5% then, but 48.5% against 49.4% on 22 and 23 October
-# (docs/reliability/next-journey-2026-11-03.md). The nightly scoring keeps
+#. The nightly scoring keeps
 # measuring it.
 PREVIOUS_JOURNEY_OPERATORS: frozenset = frozenset({"BHBC", "COMT", "SCSO"})
 RECENT_VEHICLES_TTL = 120
@@ -3314,7 +3313,7 @@ async def _diversions_doc() -> Optional[dict]:
 
 # How lateness changes between timing points (api/recovery.py), built nightly
 # by scripts/build_running_recovery.py at the percentile that passed its test
-# on held-out days (docs/reliability/running-recovery-2026-10-25.md).
+# on held-out days.
 RECOVERY_KEY = "running_recovery"
 RECOVERY_ARTIFACT = "running-recovery.json"
 

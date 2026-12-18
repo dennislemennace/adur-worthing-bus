@@ -55,7 +55,7 @@ def test_a_push_lists_its_own_commits_without_the_bots_or_any_address(tmp_path):
 def test_bullet_lists_stay_lists_and_nothing_private_is_posted(tmp_path):
     # Found previewing the first post on 29 November: a body written as a list
     # came out as one run-on line with dashes in it, and a one-line lead-in
-    # ("From Codex's review of 28 November.") was all a commit said.
+    # ("From The review of 28 November.") was all a commit said.
     git, commit = _repo(tmp_path)
     before = commit("one")
     commit("Board fixes\n\nFrom a review.\n\n- Departed needs the bus\n  well past the stop.\n"

@@ -318,8 +318,7 @@ jobs:
                   out.write("recording-gaps\tclear\n")
           PYGAPS
           # One operator's timings suddenly mostly flagged, against its own
-          # published fortnight (Stagecoach, November 2026: lesson 2 of
-          # docs/LESSONS_2026-11.md). A warning, never a failure.
+          # published fortnight (Stagecoach, November 2026). A warning, never a failure.
           if curl --fail --silent --show-error --retry 3 \
               https://adur-worthing-submissions.dennislemennace.workers.dev/journey-times/index.json \
               -o matching-index.json; then
@@ -477,13 +476,13 @@ jobs:
           peak python scripts/build_identification.py --observations inputs/window --out identification.json
           # How lateness changes between timing points, which the API adds to
           # live estimates (api/recovery.py). The 30th percentile passed its
-          # test on days it never saw (docs/reliability/running-recovery-2026-10-25.md).
+          # test on days it never saw.
           peak python scripts/build_running_recovery.py --observations "inputs/window/*.json.gz" \
             --percentile 30 --out running-recovery.json
           # Which journey each bus goes on to run, so the board can time a
           # journey before its bus sets off (api/turnarounds.py). Every operator:
           # learned, it named the right journey more often than Stagecoach's
-          # and Compass's own blocks (docs/reliability/next-journey-2026-11-03.md).
+          # and Compass's own blocks.
           peak python scripts/build_turnarounds.py --observations "inputs/window/*.json.gz" \
             --timetable data/timetable.sqlite --out turnarounds.json
           # One report per route, drawing the figures above together with

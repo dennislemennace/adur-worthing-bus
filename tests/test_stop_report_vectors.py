@@ -18,6 +18,14 @@ def part(element):
     return (label[4:] if label.startswith("The ") else label).lower()
 
 
+def parts_summary(parts):
+    """The parts, not the reporter's words: 'shelter', 'shelter and seat',
+    'pole, sign and timetable'; four or more are counted."""
+    if len(parts) >= 4:
+        return f"{len(parts)} problems"
+    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
 def route(area_name, stop, problems):
     area = AREAS[area_name]
     rules = {r["element"]: r for r in area["rules"]}
@@ -41,7 +49,7 @@ def route(area_name, stop, problems):
         c = CONTACTS.get(g["to"])
         g["method"] = "operator" if g["to"] == "operator" else "email" if c.get("email") else "web_form" if c.get("web_form") else "phone"
         ps = g.pop("_p")
-        summary = f"{ps[0]['problem'].lower()} ({part(ps[0]['element'])})" if len(ps) == 1 else f"{len(ps)} problems"
+        summary = parts_summary([part(p["element"]) for p in ps])
         g["subject"] = TEMPLATE["subject"].format(problem_summary=summary, stop_name=stop["name"], atco_code=stop["atco"],
                                                   locality=stop["locality"])
         out.append(g)

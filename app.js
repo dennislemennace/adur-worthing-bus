@@ -8488,7 +8488,7 @@ function toggleFavouriteStop() {
 async function homeNextDepartures(atco) {
   const pos = (state.stopData || {})[atco];
   // predictions=0: our own estimates only, so eight saved stops do not spend
-  // eight of the day's TransportAPI calls (LIMITS.md).
+  // eight of the day's TransportAPI calls.
   const data = await apiFetch(`/api/departures?stopId=${encodeURIComponent(atco)}&predictions=0${
     pos ? `&lat=${pos.lat}&lon=${pos.lon}` : ""}`);
   // Two each, so two favourites, the search and the recent stops share the
@@ -9287,7 +9287,7 @@ function boardUrl(atcoCode, service = state.boardFilter) {
  *  if the reader is still on the same stop and the same choice. */
 /** Each board request takes the next number, and only the latest may paint
  *  the board or be kept as the whole board (`boardAll`). Both paths below
- *  share it. Codex's review of 28 November 2026: the refresh button on the
+ *  share it. The review of 28 November 2026: the refresh button on the
  *  37, then All, and the 37's late reply replaced All and was saved as it. */
 function nextBoardRequest() {
   state.boardRequest = (state.boardRequest || 0) + 1;
@@ -9352,7 +9352,7 @@ const DESTINATION_FORMS = ["full_with_stop", "full", "max20", "max10", "max4"];
 /** An entry's key: its operator and the timetable's own headsign, the data's
  *  identity. Not the place name: NATX's "Brighton" and "Brighton, Station"
  *  share full="Brighton", and keyed by that the last one won for both
- *  (Codex review, 28 November 2026). */
+ *  (review, 28 November 2026). */
 function destinationKey(operator, headsign) {
   return `${operator || ""}|${String(headsign || "").trim().toLowerCase()}`;
 }
@@ -9529,7 +9529,7 @@ function renderDepartures(data) {
     // "No services until 06:12" once the timetable's next time is known
     // (showBoardNext), as RTIGT035 words an empty sign.
     // Buses that have just left stay above the message, as on a full board:
-    // a reader who missed one can see it went (Codex review, 28 November).
+    // a reader who missed one can see it went (review, 28 November).
     dom.departuresTbody.innerHTML = gone.join("")
       + `<tr><td colspan="4" class="no-departures">No services from this stop in the next 2 hours.</td></tr>`;
     dom.departuresCount.textContent = "No upcoming departures";
@@ -12924,7 +12924,7 @@ function bindUIEvents() {
  *
  * The refresh was a bare setInterval that ran for as long as the tab existed,
  * so a page left open in a background tab fetched every twenty seconds for
- * hours. LIMITS.md counts that against the BODS budget *per tab*, and on a
+ * hours. That counts against the BODS budget *per tab*, and on a
  * phone it is the kind of thing that quietly costs battery.
  *
  * Coming back restarts it, and startVehicleRefresh fetches immediately before

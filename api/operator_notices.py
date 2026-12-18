@@ -4,8 +4,7 @@ scripts/collect_notices.py reads Brighton & Hove Buses' and Metrobus's
 service-updates pages each hour and publishes the release asset
 notices-latest/notices.json: each notice's title, the routes and stops it
 names, the window it states and a link to it. The notice's words stay on
-the operator's page, whose terms do not allow copying them
-(docs/reliability/notice-sources-2026-11.md).
+the operator's page, whose terms do not allow copying them.
 
 Here they become notices in the shape api/disruptions.py uses, so boards,
 rows and Bus tabs show them as they show every other notice: a route's

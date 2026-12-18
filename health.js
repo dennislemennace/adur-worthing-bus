@@ -16,7 +16,7 @@ const HEALTH_REPO = "https://github.com/dennislemennace/adur-worthing-bus/blob/m
 // Until the nightly pipeline publishes its first window, the backfill.
 const HEALTH_SEED = "data/reliability/served/served-accuracy.json";
 const OPERATOR_NAMES = { BHBC: "Brighton & Hove", SCSO: "Stagecoach", COMT: "Compass", METR: "Metrobus" };
-// The site's floor for a figure about a route (docs/RUNBOOK.md): fewer than
+// The site's floor for a figure about a route: fewer than
 // this many journeys, or journeys from fewer days, says "too few", never a
 // number. Ten buses from one school day describe that day, as journey times'
 // JT_PERCENTILE_FLOOR and JT_MIN_DAYS say in app.js.

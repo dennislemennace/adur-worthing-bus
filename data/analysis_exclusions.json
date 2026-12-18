@@ -1,5 +1,5 @@
 {
-  "_comment": "Events that distort what the site measures: diversions, closures, strikes. Kept permanently, unlike data/disruptions.json, whose notices are pruned once they end. Nothing here removes data by itself: the builders mark each journey and delay-map cell an entry touches (`exclusions`, `excluded_by`), and `--exclude` drops them when that is decided. Read by scripts/analysis_exclusions.py; see docs/RUNBOOK.md, 'Adding a disruption'.",
+  "_comment": "Events that distort what the site measures: diversions, closures, strikes. Kept permanently, unlike data/disruptions.json, whose notices are pruned once they end. Nothing here removes data by itself: the builders mark each journey and delay-map cell an entry touches (`exclusions`, `excluded_by`), and `--exclude` drops them when that is decided. Read by scripts/analysis_exclusions.py.",
   "exclusions": [
     {
       "id": "bhbc-western-road-hove-2026-09-28",

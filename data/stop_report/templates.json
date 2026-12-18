@@ -1,7 +1,7 @@
 {
- "_comment": "Stop Report: the email each responsible body receives. Plain text, no tracking, no links except the map. {placeholders} are filled on the device. DRAFT for the owner to read. One email per body, sent by the reporter from their own email app.",
+ "_comment": "Stop Report: the email each responsible body receives, with the reporter's own description. Plain text, no tracking, no links except the map. {placeholders} are filled on the device; {parts} names the parts this body looks after. DRAFT for the owner to read. One email per body, sent by the reporter from their own email app.",
  "status": "draft",
- "subject": "Bus stop report: {problem_summary} at {stop_name} ({atco_code}), {locality}",
+ "subject": "Bus stop report ({problem_summary}): {stop_name} ({atco_code}), {locality}",
  "body": [
   "Hello,",
   "",
@@ -13,8 +13,9 @@
   "Location: {lat}, {lon}",
   "Map: https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=19/{lat}/{lon}",
   "",
-  "What's wrong:",
-  "{problem_lines}",
+  "What's wrong ({parts}):",
+  "{description}",
+  "{ticked_lines}",
   "",
   "Noticed: {noticed_at}",
   "{photos_line}",
@@ -27,9 +28,10 @@
   "Sent using Stop Report, a free open-source app from Worthing Brighton Bus",
   "(worthingbrightonbus.co.uk). The app does not keep a copy of this email."
  ],
- "problem_line": "- {element}: {problem}. {description}",
- "photos_line": "Photos attached: {photo_count}, each stamped with time and location.",
+ "photos_line": "I've attached {photo_count} photos, numbered 1 to {photo_count} in the corner of each, and stamped with the time and place they were taken.",
  "owner_unknown_line": "I understand this shelter may not be yours. If so, could you pass this on or let me know who owns it?",
  "new_stop_operator_line": "The county council says a new stop first needs the backing of the bus company that runs the route, so I have written to them too.",
- "new_shelter_highway_line": "I understand a shelter on the highway also needs the county council's permission."
+ "new_shelter_highway_line": "I understand a shelter on the highway also needs the county council's permission.",
+ "ticked_line": "- {tick}",
+ "photos_line_one": "I've attached a photo, stamped with the time and place it was taken."
 }

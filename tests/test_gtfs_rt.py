@@ -6,8 +6,7 @@ decision that earns a sceptical test suite, so this builds messages with an
 *encoder written independently of the decoder* — a decoder checked against its
 own assumptions proves nothing.
 
-The strongest evidence is not here, though: it is in
-`docs/reliability/gtfs-rt-probe.md`, where all 259 decoded positions landed
+The strongest evidence is not here, though: in a probe of the live feed, all 259 decoded positions landed
 inside the recorded bounding box and agreed with the SIRI-VM snapshot of the
 same minute to a median of 0 metres. A wrong field number cannot survive that.
 """

@@ -1,5 +1,5 @@
 /* Event travel guide: a short-lived guide for visitors to one event, kept as
- * the template for the next one (docs/RUNBOOK.md, "Event travel guides").
+ * the template for the next one.
  *
  * Everything it says comes from data/conference.json, which carries its own
  * sources and a show_until date. It is in the menu until that date, then

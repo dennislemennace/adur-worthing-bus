@@ -370,7 +370,7 @@ def test_a_notice_naming_no_routes_closes_the_stop_to_every_bus(tmp_path):
 
 
 def test_an_alternative_is_not_a_stop_another_notice_closes_to_the_same_route(tmp_path):
-    # Codex review, 28 November 2026: two notices for the 1, one closing B and
+    # the review, 28 November 2026: two notices for the 1, one closing B and
     # one C. C's board sent its riders to B, which the 1 does not call at either.
     path = a_file(tmp_path,
                   an_entry(id="closes-b", stops_not_served=[{"atco": "B", "as_named": "Stop B"}]),

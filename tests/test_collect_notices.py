@@ -68,7 +68,7 @@ def test_main_writes_the_file_and_survives_one_source_down(tmp_path):
     assert len(doc["notices"]) == 3 and doc["schema_version"] == 1
 
 
-# ── Codex review, 28 November 2026 ─────────────────────────────────────────
+# ── the review, 28 November 2026 ─────────────────────────────────────────
 
 def test_a_window_across_new_year_reads_the_same_either_side_of_it():
     on_28th = cn.window("28th Dec - 5th Jan", datetime(2026, 12, 28).date())

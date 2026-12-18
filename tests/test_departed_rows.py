@@ -64,7 +64,7 @@ def test_when_a_tracked_bus_left_a_stop_behind_it():
 
 
 def test_a_bus_just_past_the_pole_is_still_at_the_stop():
-    # Codex review, 28 November 2026: a fix 1.1 m beyond the flag moved the
+    # the review, 28 November 2026: a fix 1.1 m beyond the flag moved the
     # bus on to the next call, and the board said "Departed 14:03" for a bus
     # due at 14:04 that was still boarding.
     tt = FakeTimetable()                          # STOP2 at 14:04, STOP3 111 m on

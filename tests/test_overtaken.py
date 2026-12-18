@@ -100,7 +100,7 @@ def test_a_lead_part_of_the_way_is_said_where_it_still_holds():
         "the bus that stays ahead further is the one to name"
 
 
-# ── Around midnight (Codex review, 28 November 2026) ──────────────────────
+# ── Around midnight (review, 28 November 2026) ──────────────────────
 
 class Overnight(Corridor):
     """The 6 at 23:55 on DAY; the 1X at 00:05 on the next service day, which
@@ -137,7 +137,7 @@ def test_a_journey_after_midnight_is_on_yesterdays_service_day():
 
 
 def test_a_walk_is_the_straight_line_allowing_for_streets():
-    # Codex review: 150 m as the crow flies can be far more on foot. Counted
+    # the review: 150 m as the crow flies can be far more on foot. Counted
     # as 1.3 times the straight line, and said to be about that.
     tt = Corridor()
     tt._calls["ONEX"] = [(36180, "A"), (37000, "C")]

@@ -5,7 +5,7 @@ everyone from 3 November).
 bustimes.org keeps a community-maintained list of every operator's vehicles,
 with each one's livery, branding, model and garage, and serves it as JSON
 with no key. It is credited on the About page and in the site footer. One request per operator, once a week in the timetable
-workflow (LIMITS.md); the map never calls bustimes.org itself.
+workflow; the map never calls bustimes.org itself.
 
 A bus is matched to the live feed the way each operator names its buses
 there: Brighton & Hove, Metrobus and Stagecoach by fleet number (Stagecoach's

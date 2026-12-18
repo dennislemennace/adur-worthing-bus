@@ -12,7 +12,7 @@ Run after scripts/json_to_sqlite.py, in the same weekly workflow:
 Why a build step rather than an endpoint: the figures only change when a new
 timetable is published, the Render free tier sleeps, and a number recomputed by
 the pipeline on every rebuild cannot go stale the way one typed into a JSON file
-would. See docs/EVIDENCE_PROVENANCE.md.
+would.
 
 The site's central claim is that bus service drops sharply crossing the
 Brighton & Hove / West Sussex boundary westward. That is checkable against the
@@ -511,8 +511,7 @@ def main() -> None:
         "_comment": (
             "Derived statistics, recomputed by scripts/build_evidence.py on every "
             "timetable rebuild. Do not hand-edit: a figure typed in here will drift "
-            "away from the data it claims to describe. See "
-            "docs/EVIDENCE_PROVENANCE.md."),
+            "away from the data it claims to describe."),
         "id": "bhcc-wscc-boundary-effect",
         "sides": {"west": "West Sussex", "east": "Brighton & Hove"},
         "headline": (

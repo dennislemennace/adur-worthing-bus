@@ -4,23 +4,23 @@
  "generated_on": "2026-12-18",
  "files": {
   "contacts.json": {
-   "bytes": 6615,
-   "sha256": "c2fd9ab46b34b3b4116533ecedddaad65ebc961624837a07bd2cb9c25672e0ac",
+   "bytes": 6554,
+   "sha256": "23f0eaaadeda0c009653788ff42fcdbeebc95f2601640183dc0c762135bc7a2c",
    "as_of": "2026-12-17"
   },
   "responsibility.json": {
-   "bytes": 3658,
-   "sha256": "86c2dc8825fc60caecc49b0f83b8d9e1602255a9981e0ad8076d62b9fc513774",
+   "bytes": 3596,
+   "sha256": "dc3d649c07297d922b41682650bae0db191352e373a8ba751459cf55d7a198ae",
    "as_of": "2026-12-17"
   },
   "elements.json": {
-   "bytes": 3216,
-   "sha256": "6d04efe10ff7b52818c3dee3beeffbe90b4fd2bacfa082507db6c4dd09d7ffb8",
+   "bytes": 5927,
+   "sha256": "f6293ae54adc3d154f7eaa93636a039eee8366656933125fb6f1e2a2260ece0a",
    "as_of": null
   },
   "templates.json": {
-   "bytes": 1655,
-   "sha256": "7261023b6472a8619eca751f827de5777baa93005001d36ac69980a71e5950d6",
+   "bytes": 1899,
+   "sha256": "2c8d3a6759e20ad20c6a3f66b12e2e74320fa1e4c42c9979fe159af1084b6b7f",
    "as_of": null
   },
   "stops/440.json": {

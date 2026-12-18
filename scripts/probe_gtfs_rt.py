@@ -11,7 +11,7 @@ GTFS-RT is the same service's other feed. If it states a `trip_id` we hold,
 the inference goes, and the caveats with it.
 
     python scripts/probe_gtfs_rt.py --feed rt.pb --siri same-minute.xml \\
-        --out docs/reliability/gtfs-rt-probe.md
+        --out gtfs-rt-probe.md
 
 The SIRI snapshot of the same minute is optional but worth giving: comparing
 the two feeds vehicle by vehicle is what proves the decoder in

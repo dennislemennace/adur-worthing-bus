@@ -71,7 +71,7 @@ def test_four_fifths_of_a_late_bus_is_passed_on_so_the_reader_errs_early():
     # Asked for 3 November 2026: a bus shown later than it comes is a bus
     # missed. On the replayed days passing on 80% of the lateness cut "came
     # before the time shown" from 5.4% to 3.4% of estimates
-    # (docs/reliability/next-journey-2026-11-03.md).
+    #.
     rows = live_eta.project_trip(FakeTimetable(), "VJ_1400", declared(600), at(14, 8))
     ahead = [r for r in rows if not r["passed"]]
     assert {r["lateness_secs"] for r in ahead} == {480}

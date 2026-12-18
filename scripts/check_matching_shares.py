@@ -4,7 +4,7 @@ From 2 November 2026 Stagecoach's GTFS-RT sent every bus twice, each journey
 looked claimed by two buses, and 97% of its timings were flagged and kept off
 the delay map and the journey times. Nothing said so for three weeks: the
 night's single count of flagged timings was everyone's together, and the other
-operators' clean nights hid it (docs/LESSONS_2026-11.md, lesson 2).
+operators' clean nights hid it.
 
 This compares each operator's share of flagged timings tonight with its own
 median over the published fortnight before:

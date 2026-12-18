@@ -5,8 +5,8 @@ tracked bus reaches a stop were within the accuracy window RTIG recommends for
 how far ahead the estimate was, against **64% for the timetable alone**.
 **8% of the time the bus came earlier than the window allows**, which is the
 case that makes someone miss it, and 9% later. Counts are estimate/outcome
-pairs, not journeys; the journeys behind each row are given. This replaces the
-single "within 2 minutes" measure of `live-eta-accuracy-2026-10-16.md`.
+pairs, not journeys; the journeys behind each row are given. This replaces an
+earlier single "within 2 minutes" measure (16 October 2026).
 
 **As of** 25 October 2026, from the published observation files for
 25 September to 24 October 2026 (28 days; 18 and 19 October were not recorded;

@@ -4,8 +4,7 @@
 Diversions are recorded by hand from the operators' notices
 (data/disruptions.json). Some are never announced, or are announced late. This
 finds them in the buses' own recorded positions, nightly, and says so plainly
-as detected, not confirmed (asked for on 6 November 2026; design in
-docs/POST_EXPO_ROADMAP.md).
+as detected, not confirmed (asked for on 6 November 2026).
 
 The measure, for each operator, route, direction and stop: the share of the
 day's journeys actually seen at the stop (a position within the stop's radius),
@@ -90,7 +89,7 @@ def detect(rows):
             # When it began: walking back, the first day that was already low.
             # A day with too few journeys recorded says nothing either way and
             # is stepped over: stopping at it put the diverted days before it
-            # into the baseline (Codex review, 28 November 2026).
+            # into the baseline (review, 28 November 2026).
             first = recent[0]
             for day in reversed(earlier):
                 seen, total = d["days"].get(day, [0, 0])
@@ -157,8 +156,8 @@ def evidence(rows, det, day) -> str:
     direction: at least half its stops with RECENT_JOURNEYS or more journeys,
     and all of those seen on more than RECENT_SHARE of them (recovered) or on
     no more (still). Anything less is unknown, and closes nothing: a night
-    with only another operator's buses closed a Stagecoach issue (Codex
-    review, 28 November 2026)."""
+    with only another operator's buses closed a Stagecoach issue (review,
+    28 November 2026)."""
     stops = {s["atco"] for s in det.get("stops") or []}
     ident = (det.get("operator", ""), det.get("service", ""), det.get("direction") or "")
     per = {}

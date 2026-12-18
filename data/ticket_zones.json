@@ -2140,7 +2140,7 @@
       "color": "#4aa3df",
       "official_map_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/RouteMaps/South/Brighton%20Network%20Map%200424.pdf",
       "boundary_checked_on": "2026-12-17",
-      "boundary_source": "Stagecoach's map does not draw this edge closely. Through Southwick, where no Stagecoach bus runs between Holmbush and the coast road (only the 700, on the A259), it follows citySAVER's edge (traced from Brighton & Hove Buses' map) from Holmbush along the A27, then the Adur / Brighton & Hove boundary (ONS wards, May 2025) down to Old Shoreham Road. Until 17 December 2026 it cut a notch south to The Crescent that left Kingston Lane, St Theresa's Church and the Southwick hill estate outside, and split Kingston Lane's and Kingston Broadway's poles; the site's maintainer confirmed those stops are well inside the zone.",
+      "boundary_source": "Stagecoach's map does not draw this edge closely. Through Southwick, where no Stagecoach bus runs between Holmbush and the coast road (only the 700, on the A259), it follows citySAVER's edge (traced from Brighton & Hove Buses' map) from Holmbush along the A27, then the Adur / Brighton & Hove boundary (ONS wards, May 2025) down to Old Shoreham Road. Until 17 December 2026 it cut a notch south to The Crescent that left Kingston Lane, St Theresa's Church and the Southwick hill estate outside, and split Kingston Lane's and Kingston Broadway's poles; the site's maintainer confirmed those stops are well inside the zone. In central Brighton the edge ran down Valley Gardens and London Road, leaving the 17's stops there (Royal Pavilion, St Peter's Church, London Road Shops, Valley Gardens, Baker Street) and two Old Steine poles outside; since 18 December 2026 it runs behind them, as the maintainer confirmed the 17 is in the zone as far as Patcham.",
       "polygon": [
         [
           50.84241,
@@ -2699,12 +2699,36 @@
           -0.139218
         ],
         [
-          50.8295,
+          50.8335,
           -0.136
         ],
         [
-          50.82108,
-          -0.13802
+          50.8318,
+          -0.1352
+        ],
+        [
+          50.83,
+          -0.135
+        ],
+        [
+          50.828,
+          -0.1348
+        ],
+        [
+          50.8255,
+          -0.135
+        ],
+        [
+          50.824,
+          -0.1355
+        ],
+        [
+          50.8222,
+          -0.136
+        ],
+        [
+          50.8205,
+          -0.1362
         ],
         [
           50.8185,

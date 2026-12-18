@@ -24,7 +24,7 @@ left out, never guessed.
     python scripts/fetch_rail_replacement.py [--posters DIR] [--only CRS,CRS]
 
 About thirty requests a run (a page and a poster a station), a second apart,
-with a named User-Agent (LIMITS.md).
+with a named User-Agent.
 """
 
 import argparse

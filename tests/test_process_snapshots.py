@@ -186,7 +186,7 @@ def test_coverage_counts_only_journeys_that_could_have_been_seen(tt):
 
 
 def test_each_operators_measured_and_flagged_timings_are_counted(tt):
-    # Lesson 2 (docs/LESSONS_2026-11.md): 97% of Stagecoach's timings were
+    # Lesson 2: 97% of Stagecoach's timings were
     # flagged for three weeks and the night's single total hid it among
     # everyone else's. The alarm needs each operator's own share.
     obs, coverage = observations(tt, day_of(range(600, 640)))
@@ -479,7 +479,7 @@ def test_a_bus_running_two_journeys_keeps_both(tt):
 # ── Provenance ──────────────────────────────────────────────
 
 def test_the_figures_say_which_timetable_produced_them(tmp_path, tt):
-    # Required by docs/EVIDENCE_PROVENANCE.md: the timetable is rebuilt
+    # The timetable is rebuilt
     # weekly, so a figure that cannot name its data cannot be reproduced.
     db = tmp_path / "timetable.sqlite"
     db.write_bytes(b"not a database")
@@ -490,7 +490,7 @@ def test_the_figures_say_which_timetable_produced_them(tmp_path, tt):
 
 
 def test_both_outputs_carry_their_provenance(tt, tmp_path):
-    # The house rule (docs/EVIDENCE_PROVENANCE.md): a derived figure
+    # The house rule: a derived figure
     # ships with its method, its data version, when it was computed and what
     # would make it wrong. The review found all four missing from the payload.
     snaps = tmp_path / "raw"
@@ -833,8 +833,7 @@ def test_the_two_recorded_feeds_are_joined_by_vehicle(tt, tmp_path):
     """End to end: a GTFS-RT object beside the SIRI snapshot of the same minute.
 
     The feeds are joined on the vehicle id, which is the same in both — checked
-    vehicle by vehicle on real data, agreeing to a median of 0 metres
-    (docs/reliability/gtfs-rt-probe.md). Injecting trip ids straight into the
+    vehicle by vehicle on real data, agreeing to a median of 0 metres. Injecting trip ids straight into the
     fixtures, as the tests above do, never exercises that join.
     """
     lat, lon = west_xy(15)
