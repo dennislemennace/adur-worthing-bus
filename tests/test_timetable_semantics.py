@@ -853,6 +853,30 @@ def test_a_build_no_worse_than_the_live_timetable_is_not_refused(tmp_path):
     assert "gh release download timetable-latest -p timetable.sqlite -O served-timetable.sqlite" in workflow
 
 
+def test_a_published_holiday_gap_does_not_refuse_the_build(tmp_path):
+    """The 700's New Year's Day runs to special timetables Stagecoach publishes
+    only on its own site, so no feed has it; a build should not be refused for
+    that day. Any other day missing is still a fault."""
+    from datetime import date
+    import check_timetable
+
+    served = _operators_db(tmp_path / "served.sqlite", end_date="20270101")
+    candidate = _operators_db(tmp_path / "candidate.sqlite", end_date="20270101")
+    for con in (served, candidate):  # Stagecoach's other routes run every day
+        con.execute("INSERT INTO routes VALUES (3, 'R1', '1', '', 'SCSO')")
+        con.execute("INSERT INTO trips VALUES (3, 'T1S', 3, 'SC1', '', '', '')")
+        con.execute("INSERT INTO calendar VALUES ('SC1', 1,1,1,1,1,1,1, '20261004', '20270704')")
+        con.commit()
+    candidate.execute("INSERT INTO calendar_dates VALUES ('SC', '20270101', 2)")
+    candidate.commit()
+    start = date(2026, 12, 25)
+    failures, warnings = check_timetable.coverage_failures(candidate, start, served)
+    assert failures == [] and not [w for w in warnings if w.startswith("SCSO")]
+    candidate.execute("INSERT INTO calendar_dates VALUES ('SC', '20261231', 2)")
+    failures, _ = check_timetable.coverage_failures(candidate, start, served)
+    assert failures and "SCSO route 700" in failures[0] and "2026-12-31" in failures[0]
+
+
 def test_the_nightly_watch_raises_a_notice_while_calendars_run_out(tmp_path):
     from datetime import date
     import check_timetable

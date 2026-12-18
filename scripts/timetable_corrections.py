@@ -44,7 +44,9 @@ bods-2026-holiday-conversion.md):
     that run on the entry's reference day run on the day too. Routes in
     ``except_routes`` (overnight buses that "will not run") are moved to an
     identical copy of a shared calendar first, so they stay off that day and
-    every other day is unchanged.
+    every other day is unchanged. With ``only_routes``, every other route of
+    the operator is held back the same way, and only the named routes'
+    journeys are measured against ``max_share``.
 
 ``notice``
     The operator's day cannot be rebuilt from its data (a Saturday service with
@@ -247,11 +249,19 @@ def _service_trips(timetable: dict) -> dict:
     return out
 
 
-def operator_trips(timetable: dict, noc: str, stamp: str) -> int:
-    """How many of the operator's journeys run on the day."""
+def operator_trips(timetable: dict, noc: str, stamp: str, routes=None) -> int:
+    """How many of the operator's journeys run on the day; with `routes`, only
+    those routes' journeys."""
     calendar, calendar_dates = timetable["calendar"], timetable["calendar_dates"]
-    return sum(n.get(noc, 0) for sid, n in _service_trips(timetable).items()
-               if _runs(calendar.get(sid), calendar_dates.get(sid, {}), stamp))
+    if routes is None:
+        return sum(n.get(noc, 0) for sid, n in _service_trips(timetable).items()
+                   if _runs(calendar.get(sid), calendar_dates.get(sid, {}), stamp))
+    wanted = {rid for rid, r in timetable["routes"].items()
+              if r.get("noc") == noc and r.get("short_name") in set(routes)}
+    return sum(1 for trip in timetable["trips"].values()
+               if trip.get("route_id") in wanted
+               and _runs(calendar.get(trip.get("service_id", "")),
+                         calendar_dates.get(trip.get("service_id", ""), {}), stamp))
 
 
 def run_like(timetable: dict, entry: dict) -> list:
@@ -259,7 +269,13 @@ def run_like(timetable: dict, entry: dict) -> list:
     calendar, calendar_dates, trips = timetable["calendar"], timetable["calendar_dates"], timetable["trips"]
     noc, day, like = entry["noc"], entry["date"], entry["like_date"]
     held_back = set(entry.get("except_routes", []))
+    only = set(entry["only_routes"]) if entry.get("only_routes") else None
     route = timetable["routes"]
+
+    def is_held(tid):
+        name = (route.get(trips[tid].get("route_id", "")) or {}).get("short_name")
+        return name in held_back or (only is not None and name not in only)
+
     by_service = defaultdict(list)
     for tid, trip in trips.items():
         by_service[trip.get("service_id", "")].append(tid)
@@ -270,7 +286,7 @@ def run_like(timetable: dict, entry: dict) -> list:
         exc = calendar_dates.get(sid, {})
         if not _runs(calendar.get(sid), exc, like) or _runs(calendar.get(sid), exc, day):
             continue
-        held = [t for t in tids if (route.get(trips[t].get("route_id", "")) or {}).get("short_name") in held_back]
+        held = [t for t in tids if is_held(t)]
         if len(held) == len(tids):
             continue
         if held:
@@ -314,7 +330,9 @@ def apply(timetable: dict, corrections: list | None = None) -> list:
             dates = sorted({day for _sid, day in drop_overlap_duplicates(timetable, entry)})
         elif entry["kind"] in ("run_like", "notice"):
             day, like, noc = entry["date"], entry["like_date"], entry["noc"]
-            on_day, on_like = operator_trips(timetable, noc, day), operator_trips(timetable, noc, like)
+            only = entry.get("only_routes")
+            on_day, on_like = (operator_trips(timetable, noc, day, only),
+                               operator_trips(timetable, noc, like, only))
             if not on_like or on_day > entry["max_share"] * on_like:
                 log.info("Correction %s: not applied, %s's data has %d journeys on %s against %d on %s",
                          entry["id"], noc, on_day, day, on_like, like)

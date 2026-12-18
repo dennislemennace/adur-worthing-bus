@@ -100,6 +100,32 @@ def test_stagecoach_boxing_day_runs_sunday_buses_but_not_the_overnight_route():
     assert [(r["date"], r["noc"], r["services"], r["trips"]) for r in rows] == [("20261226", "SCSO", 1, 3)]
 
 
+SCSO_NYE = {"id": "scso-nye", "kind": "run_like", "noc": "SCSO", "date": "20261231", "like_date": "20270103",
+            "only_routes": ["700", "N700"], "max_share": 0.25,
+            "summary": "Stagecoach runs a Saturday service on the 700.", "url": "u"}
+
+
+def test_a_route_limited_day_runs_only_the_named_routes():
+    """31 December 2026: Stagecoach's page gives the Worthing area a Saturday
+    service, N700 included, but its data has no 700, N700 or 701 that day while
+    other Stagecoach routes run. The operator as a whole is above max_share, so
+    only the named routes are measured and moved."""
+    tt = _timetable()
+    tt["routes"]["S9"] = {"noc": "SCSO", "short_name": "9"}
+    for t in ("x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8"):   # a busy route sharing the calendar
+        tt["trips"][t] = {"route_id": "S9", "service_id": "SSUN"}
+    tt["trips"]["x0"] = {"route_id": "S9", "service_id": "S9DAYS"}
+    tt["calendar_dates"]["S9DAYS"] = {"20261231": "1", "20270103": "1"}
+    rows = tc.apply(tt, [SCSO_NYE])
+    assert _runs(tt, "SSUN", "20261231")
+    assert {tt["trips"][t]["service_id"] for t in ("s1", "s2", "s3", "n1")} == {"SSUN"}
+    other = tt["trips"]["x1"]["service_id"]
+    assert other != "SSUN" and not _runs(tt, other, "20261231"), "route 9 is moved off the day"
+    for day in ("20270103", "20261220", "20261226"):
+        assert _runs(tt, other, day) == _runs(tt, "SSUN", day)
+    assert [(r["date"], r["noc"], r["services"], r["trips"]) for r in rows] == [("20261231", "SCSO", 1, 4)]
+
+
 def test_a_notice_changes_nothing_and_is_recorded_for_the_board():
     tt = _timetable()
     before = copy.deepcopy(tt)
