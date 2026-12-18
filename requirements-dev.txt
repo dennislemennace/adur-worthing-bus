@@ -15,7 +15,7 @@
 
 pytest==9.2.0   # curated-data integrity checks in tests/
 # Pyflakes rules only (ruff.toml): undefined names and unused imports.
-ruff==0.17.6
+ruff==0.17.7
 # The image scripts import PIL. It was never in either requirements file, so
 # a clean checkout could not run scripts/build_icons.py or
 # scripts/prepare_brand_mark.py — which is how "reproducible" quietly stops
