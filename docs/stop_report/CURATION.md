@@ -1,8 +1,8 @@
-# Stop Report: curation list (S0.1)
+# Stop Report: curation list
 
 Every body that may be responsible for part of a Sussex bus stop, and what is
 known so far. The owner decided on 17 December 2026 that all of Sussex is fully
-curated for v1. Gate S0: nothing ships with an unverified address.
+curated for v1. Nothing ships with an unverified address.
 
 **Method.** Don't research about 250 parish councils one by one:
 - ask each district or borough for its **shelter schedule**: which shelters it
@@ -48,7 +48,7 @@ reference:
 - one row names Arundel Town Council.
 
 The grid references mean each shelter can be matched to its NaPTAN stop by
-position in S1 (`shelter_owners.json`). Its licence is not stated: ask Arun
+position later (`shelter_owners.json`). Its licence is not stated: ask Arun
 before publishing anything per shelter.
 
 ## To research
@@ -71,6 +71,32 @@ before publishing anything per shelter.
 | Bus operators in Sussex | All | A verified customer contact for flags and timetables, for each operator running local services. Take the list from the DVSA registrations for traffic area K (`scripts/build_registrations.py` reads them). Brighton & Hove Buses and Metrobus, Stagecoach South and Compass Travel first | Each operator's own contact page |
 | NaPTAN | All | The local transport authority keeps each area's records (DfT's NaPTAN pages say so). Confirm each LTA's contact for wrong stop names or places | County and city emails |
 
+## Found on 17 December 2026 (committee papers; not yet addresses)
+
+Neither council publishes a "who looks after which part of a stop" page like
+West Sussex's. Their committee papers say this much, which the emails in
+`docs/requests/shelter-schedules.md` should confirm:
+
+- **Brighton & Hove:** 508 bus shelters. The 204 with advertising are cleaned
+  and maintained by Clear Channel under a concession that pays the council a
+  fee; the other 304 are the council's. The council decides where new shelters
+  go (ranked by boardings, exposure and distance to the next shelter) and
+  says new real-time signs are usually paid for by developments.
+  Sources: [Bus and taxi shelters concession agreement](https://democracy.brighton-hove.gov.uk/documents/s195286/Bus%20Taxi%20Shelters%20Concession%20agreement.html?CT=2);
+  [Environment, Transport & Sustainability Committee, 14 January 2020, draft minutes](https://democracy.brighton-hove.gov.uk/documents/s82225/draft%20minutes%2020.01.14.pdf).
+- **East Sussex:** the county council has been upgrading stops itself since
+  2021, hard standings, poles, flags (255) and timetable cases (228), so
+  unlike West Sussex the flag and timetable case look like the county's, not
+  the operator's. It shares a shelter and hard-standing works contract with
+  West Sussex (extended to 31 March 2028). Some town councils keep their own
+  shelters: Hailsham Town Council maintains several (01323 841702).
+  Sources: [ESCC Lead Member for Transport and Environment, Appendix 1](https://democracy.eastsussex.gov.uk/documents/s60114/Appendix%201.html?CT=2);
+  [contract award notice](https://www.find-tender.service.gov.uk/Notice/002478-2023);
+  [Hailsham Town Council](https://www.hailsham-tc.gov.uk/?p=18488).
+
+Nothing here goes into `contacts.json` or `responsibility.json` until a
+council's own page or reply confirms it.
+
 ## Questions to put to the owner
 
 - **FixMyStreet.** Its public pages don't show which councils take bus-stop
@@ -78,5 +104,5 @@ before publishing anything per shelter.
   .gov.uk address. Ask the councils in the district emails, or ask mySociety,
   whether bus stop and shelter categories exist for Sussex councils.
 - **No email route.** A body that takes reports only by web form gets the
-  "Open their form" fallback (plan, section 2.2). West Sussex's highways forms
+  "Open their form" fallback. West Sussex's highways forms
   are the first of these.

@@ -1106,7 +1106,7 @@ def main(argv=None):
         return 1
 
     # A derived figure that cannot say which data produced it cannot be checked,
-    # and the timetable is rebuilt weekly. See the evidence-provenance skill.
+    # and the timetable is rebuilt weekly. See docs/EVIDENCE_PROVENANCE.md.
     version = _timetable_version(Path(args.timetable))
     files = snapshot_files(args.snapshots)
     rt_files = gtfs_rt_files(args.gtfs_rt) if args.gtfs_rt else []

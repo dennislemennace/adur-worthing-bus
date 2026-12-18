@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""W0.4 spike, engine (a): time r5py on the Sussex network, and check how far
+"""Engine trial, engine (a): time r5py on the Sussex network, and check how far
 the plain-Python Connection Scan engine (b) agrees with it (decision D-10).
 
 Runs on a GitHub runner (.github/workflows/snls-spike.yml): r5py needs Java

@@ -246,17 +246,17 @@ stop-issue:other
 
 | # | Step | Who |
 |---|------|-----|
-| 0 | ~~Create the 11 labels above~~ **DONE 2026-08-30** — all 11 exist on the live repo | Claude |
+| 0 | ~~Create the 11 labels above~~ **DONE 2026-08-30** — all 11 exist on the live repo | Developer |
 | 1 | Cloudflare account — free, no card required | **you** |
-| 2 | `cd worker && npx wrangler kv namespace create RATE_LIMIT`, paste the id over `REPLACE_WITH_KV_NAMESPACE_ID` at `wrangler.toml:28` | Claude |
+| 2 | `cd worker && npx wrangler kv namespace create RATE_LIMIT`, paste the id over `REPLACE_WITH_KV_NAMESPACE_ID` at `wrangler.toml:28` | Developer |
 | 3 | Turnstile → Add site → **Managed** widget. Domains: `worthingbrightonbus.co.uk` and `dennislemennace.github.io` (the Pages URL still redirects across, and stays allowed so a rollback needs no dashboard change), plus `127.0.0.1` only while testing | **you** |
 | 4 | Fine-grained PAT: this repo only, **Issues: Read and write**, nothing else. Set an expiry you will notice; diary the rotation | **you** |
-| 5 | `npx wrangler secret put GITHUB_TOKEN / TURNSTILE_SECRET / IP_SALT` (`openssl rand -hex 32` for the salt) | Claude |
-| 6 | `npx wrangler deploy`, note the URL | Claude |
-| 7 | Point `GITHUB_REPO` at a **scratch repo**, submit one of each kind, verify labels / dedupe / sanitiser, revert | Claude |
-| 8 | Set `CONFIG.SUBMIT_ENDPOINT` (replacing the `YOUR-WORKER` sentinel) and `CONFIG.TURNSTILE_SITE_KEY` in `app.js` | Claude |
-| 9 | Remove `127.0.0.1` from `ALLOWED_ORIGINS`, redeploy | Claude |
-| 10 | Live smoke test; approve the test issue with `scripts/add_suggestion.py` | Claude |
+| 5 | `npx wrangler secret put GITHUB_TOKEN / TURNSTILE_SECRET / IP_SALT` (`openssl rand -hex 32` for the salt) | Developer |
+| 6 | `npx wrangler deploy`, note the URL | Developer |
+| 7 | Point `GITHUB_REPO` at a **scratch repo**, submit one of each kind, verify labels / dedupe / sanitiser, revert | Developer |
+| 8 | Set `CONFIG.SUBMIT_ENDPOINT` (replacing the `YOUR-WORKER` sentinel) and `CONFIG.TURNSTILE_SITE_KEY` in `app.js` | Developer |
+| 9 | Remove `127.0.0.1` from `ALLOWED_ORIGINS`, redeploy | Developer |
+| 10 | Live smoke test; approve the test issue with `scripts/add_suggestion.py` | Developer |
 
 **Step 2 note:** `kv namespace` (with a space) requires Wrangler ≥ 3.60.0; below
 that the form is `kv:namespace`. The README already uses the modern form — add
@@ -438,7 +438,7 @@ decision once the restyle has settled.
 
 ### The missing verification loop
 
-No one can currently see the rendered page from the agent side. Every visual bug
+No one can currently see the rendered page from the development side. Every visual bug
 so far survived for that reason — the CARTO "API KEY REQUIRED" watermark
 (HTTP 200, so nothing caught it) and the Phase 1b collapse trap.
 
@@ -464,36 +464,6 @@ it looks for `/opt/google/chrome/chrome`. The script sidesteps that entirely by
 talking to whatever is listening on the debug port.
 
 Extend this in Phase 3 with light/dark baselines per view.
-
----
-
-## Skills
-
-### Already installed
-
-| Skill | Where | Use |
-|-------|-------|-----|
-| `ui-ux-pro-max` | plugin, enabled | 161 palettes, 57 font pairings, 99 UX guidelines, searchable → P3.1 |
-| `frontend-design` | `~/.claude/skills` | Aesthetic direction, explicitly anti-generic → decision (a) |
-
-### Worth enabling from the `ecc` marketplace
-
-Already registered in `~/.claude/settings.json` under `extraKnownMarketplaces`;
-enable via `/plugin`.
-
-| Skill | Phase | Why |
-|-------|-------|-----|
-| `click-path-audit` | 1b | Scoped exactly to this bug class — "functions individually work but cancel each other out, leave the UI in an inconsistent state" |
-| `browser-qa` | all | Playwright visual verification; closes the loop described above |
-| `accessibility` | 3.6 | WCAG 2.2 AA, semantic ARIA |
-| `make-interfaces-feel-better` | 3.3 | Spacing, typography, hit areas, interaction states |
-| `design-system` | 3.1 | Token audit and styling-PR review |
-| `security-review` | 1 | Endpoint gating checklist |
-| `seo` | 3.6 | OG tags, structured data, Core Web Vitals |
-| `production-audit` | pre-launch | Local-evidence readiness check |
-
-Skip `motion-ui` and `frontend-patterns` — both React-oriented, and the plain-JS
-plus View Transitions route suits this codebase better.
 
 ---
 

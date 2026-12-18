@@ -1,8 +1,8 @@
 # Where the operators' notices can come from (27 November 2026)
 
-Batch 4.1 of `docs/PLAN_2026-11-26.md`: for each source you named, its
+For each source you named, its
 robots.txt, its terms of reuse, and whether its notices can be read without
-running the page's JavaScript. The plan's rule was that a source failing the
+running the page's JavaScript. The rule was that a source failing the
 check is dropped or becomes link only, and that you are told why.
 
 | Source | robots.txt | Terms of reuse | Notices readable | Verdict |

@@ -1,0 +1,128 @@
+{
+ "_comment": "Written by scripts/snls/origins.py; the rows are in build/snls/origins.csv. Do not edit by hand.",
+ "generated_on": "2026-12-18",
+ "output_areas": 5573,
+ "residents": 1705513,
+ "centroids": "the ONS boundary file's point inside each area (not population-weighted)",
+ "method": "Census 2021 output areas in the 13 Sussex districts, each placed at its centroid, with residents, households, households with no car or van, residents 65+ and under 16, residents disabled under the Equality Act, the IMD 2025 decile of its LSOA, and its 2021 rural-urban class. Each district's residents are checked against the Census's own district total (within 0.5%).",
+ "districts": {
+  "Adur": {
+   "output_areas": 214,
+   "residents": 64525,
+   "census_total": 64544,
+   "difference_pct": -0.029,
+   "within_half_a_percent": true
+  },
+  "Arun": {
+   "output_areas": 548,
+   "residents": 164860,
+   "census_total": 164889,
+   "difference_pct": -0.018,
+   "within_half_a_percent": true
+  },
+  "Brighton and Hove": {
+   "output_areas": 936,
+   "residents": 277121,
+   "census_total": 277103,
+   "difference_pct": 0.006,
+   "within_half_a_percent": true
+  },
+  "Chichester": {
+   "output_areas": 403,
+   "residents": 124043,
+   "census_total": 124069,
+   "difference_pct": -0.021,
+   "within_half_a_percent": true
+  },
+  "Crawley": {
+   "output_areas": 357,
+   "residents": 118509,
+   "census_total": 118491,
+   "difference_pct": 0.015,
+   "within_half_a_percent": true
+  },
+  "Eastbourne": {
+   "output_areas": 358,
+   "residents": 101693,
+   "census_total": 101685,
+   "difference_pct": 0.008,
+   "within_half_a_percent": true
+  },
+  "Hastings": {
+   "output_areas": 311,
+   "residents": 91011,
+   "census_total": 90996,
+   "difference_pct": 0.016,
+   "within_half_a_percent": true
+  },
+  "Horsham": {
+   "output_areas": 464,
+   "residents": 146754,
+   "census_total": 146779,
+   "difference_pct": -0.017,
+   "within_half_a_percent": true
+  },
+  "Lewes": {
+   "output_areas": 330,
+   "residents": 99887,
+   "census_total": 99909,
+   "difference_pct": -0.022,
+   "within_half_a_percent": true
+  },
+  "Mid Sussex": {
+   "output_areas": 465,
+   "residents": 152518,
+   "census_total": 152566,
+   "difference_pct": -0.031,
+   "within_half_a_percent": true
+  },
+  "Rother": {
+   "output_areas": 317,
+   "residents": 93093,
+   "census_total": 93113,
+   "difference_pct": -0.021,
+   "within_half_a_percent": true
+  },
+  "Wealden": {
+   "output_areas": 502,
+   "residents": 160128,
+   "census_total": 160150,
+   "difference_pct": -0.014,
+   "within_half_a_percent": true
+  },
+  "Worthing": {
+   "output_areas": 368,
+   "residents": 111371,
+   "census_total": 111340,
+   "difference_pct": 0.028,
+   "within_half_a_percent": true
+  }
+ },
+ "sources": [
+  {
+   "name": "Census 2021 TS045, TS007A (via build/regional/census_sussex_oa.csv), TS007B and TS038 (Nomis)",
+   "url": "https://www.nomisweb.co.uk/",
+   "licence": "Open Government Licence v3.0"
+  },
+  {
+   "name": "ONS Output Areas (December 2021) boundaries with 2021 rural-urban classification",
+   "url": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/OA_2021_EW_BGC_V2_RUC/FeatureServer/0",
+   "licence": "Open Government Licence v3.0; OS and ONS Crown copyright"
+  },
+  {
+   "name": "English Indices of Deprivation 2025, File 7 (MHCLG, corrected 17 November 2025)",
+   "url": "https://assets.publishing.service.gov.uk/media/691ded56d140bbbaa59a2a7d/File_7_IoD2025_All_Ranks_Scores_Deciles_Population_Denominators.csv",
+   "licence": "Open Government Licence v3.0"
+  }
+ ],
+ "caveats": [
+  {
+   "text": "Until the ONS population-weighted centroids are used, each area sits at a point the ONS boundary file gives, inside the area but not weighted to where people live.",
+   "direction": "small in towns, where areas are a few streets; in large rural areas it can put people further from, or nearer to, a stop than they live"
+  },
+  {
+   "text": "Census 2021 counts people where they lived in March 2021.",
+   "direction": "areas that have grown since are under-counted"
+  }
+ ]
+}

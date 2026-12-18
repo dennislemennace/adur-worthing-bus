@@ -1,4 +1,4 @@
-# Dependency update pull requests (audit problem 13, 29 Nov 2026).
+# Dependency update pull requests (29 Nov 2026).
 #
 # Weekly and grouped, so one maintainer gets at most a couple of pull requests
 # a week rather than one per package. Each is tested by ci.yml like any other

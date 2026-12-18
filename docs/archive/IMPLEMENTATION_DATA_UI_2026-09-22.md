@@ -1,6 +1,6 @@
 # Data and visual-tool implementation
 
-Updated 23 September 2026 against application baseline `ec9f12c7940ca0ba4bd452cb33ebf67ba8e0c28a`. This is the implementation and validation record for the [Claude Code handoff](CLAUDE_HANDOFF_DATA_UI_2026-09-22.md). The original reviews remain historical records.
+Updated 23 September 2026 against application baseline `ec9f12c7940ca0ba4bd452cb33ebf67ba8e0c28a`. This is the implementation and validation record for the September 2026 data and visual-tool review. The original reviews remain historical records.
 
 **Implemented and verified locally; not committed, deployed or verified in production.** The journey-time tool remains behind `?preview=1`. Historical derivative repair is not raw-feed rematching. The machine-readable [validation record](../reliability/implementation-validation-2026-09-23.json) preserves the input hashes, counts and tested code hashes.
 

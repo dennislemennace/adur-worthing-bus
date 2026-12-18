@@ -1,5 +1,5 @@
-"""The Sussex network build (scripts/regional/build_network.py, Bus Service
-Watch W1.1): routes serving Sussex or its buffer are kept whole, routes far
+"""The Sussex network build (scripts/regional/build_network.py, for Bus
+Service Watch): routes serving Sussex or its buffer are kept whole, routes far
 away are dropped, and the output is a consistent GTFS."""
 import csv
 import io

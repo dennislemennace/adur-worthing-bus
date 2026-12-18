@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build the Sussex bus network: every route that serves Sussex, whole.
 
-Bus Service Watch W1.1 (docs/plans/BUS_SERVICE_WATCH.md), shared with the
-comparison tool (every Sussex ward, step 3) and Stop Report (every Sussex
-stop with its routes, S1). The corridor timetable (scripts/build_timetable.py)
+Bus Service Watch's network, shared with the
+comparison tool (every Sussex ward) and Stop Report (every Sussex
+stop with its routes). The corridor timetable (scripts/build_timetable.py)
 keeps only the coast box and trims routes to it, so it cannot answer anything
 Sussex-wide; this keeps routes whole.
 

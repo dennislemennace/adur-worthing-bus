@@ -1,5 +1,5 @@
 {
- "_comment": "Stop Report (docs/plans/STOP_REPORT.md, S0.2, section 5.5): the email each responsible body receives. Plain text, no tracking, no links except the map. {placeholders} are filled on the device. DRAFT for the owner to read. One email per body, sent by the reporter from their own email app.",
+ "_comment": "Stop Report: the email each responsible body receives. Plain text, no tracking, no links except the map. {placeholders} are filled on the device. DRAFT for the owner to read. One email per body, sent by the reporter from their own email app.",
  "status": "draft",
  "subject": "Bus stop report: {problem_summary} at {stop_name} ({atco_code}), {locality}",
  "body": [

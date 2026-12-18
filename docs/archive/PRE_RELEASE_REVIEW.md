@@ -2,7 +2,7 @@
 
 **Reviewed:** 8 September 2026
 **Code baseline:** `89c4497` — `Publish route proposals with a script instead of by hand`
-**Starting point:** `CODE_CONTEXT_SNAPSHOT.md`, then source, data, tests, browser behaviour and limited read-only production checks.
+**Starting point:** source, data, tests, browser behaviour and limited read-only production checks.
 **Disposition:** **Do not promote this version as a public-ready release yet.**
 
 This is an audit, not an implementation patch. Application code, curated data, deployment configuration and existing tests are unchanged. The pre-existing, untracked context snapshot is preserved.

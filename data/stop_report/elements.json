@@ -1,5 +1,5 @@
 {
- "_comment": "Stop Report (docs/plans/STOP_REPORT.md, S0.2, sections 3.1 to 3.3): the parts of a bus stop a reporter can choose, and the problems for each, in plain words. DRAFT for the owner to read every label. Who is responsible comes from responsibility.json by element id, never from here.",
+ "_comment": "Stop Report: the parts of a bus stop a reporter can choose, and the problems for each, in plain words. DRAFT for the owner to read every label. Who is responsible comes from responsibility.json by element id, never from here.",
  "status": "draft",
  "faults": [
   {"id": "pole", "label": "The pole", "help": "The post that holds the bus stop sign.",

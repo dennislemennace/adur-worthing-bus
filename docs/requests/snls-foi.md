@@ -1,7 +1,7 @@
-# Draft: FOI requests on socially necessary local services (W0.5)
+# Draft: FOI requests on socially necessary local services
 
 For the owner to send (not sent by anyone yet). Written 17 December 2026 for
-Bus Service Watch (`docs/plans/BUS_SERVICE_WATCH.md`, W0.5). The same request
+Bus Service Watch. The same request
 goes to each Sussex local transport authority, and to the Sussex & Brighton
 Strategic Authority, through WhatDoTheyKnow, as FOI/13765 did.
 

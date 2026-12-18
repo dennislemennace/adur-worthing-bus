@@ -1,5 +1,5 @@
 {
-  "_comment": "Derived statistics, recomputed by scripts/build_evidence.py on every timetable rebuild. Do not hand-edit: a figure typed in here will drift away from the data it claims to describe. See .claude/skills/evidence-provenance.",
+  "_comment": "Derived statistics, recomputed by scripts/build_evidence.py on every timetable rebuild. Do not hand-edit: a figure typed in here will drift away from the data it claims to describe. See docs/EVIDENCE_PROVENANCE.md.",
   "id": "bhcc-wscc-boundary-effect",
   "sides": {
     "west": "West Sussex",

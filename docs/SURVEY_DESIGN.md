@@ -274,14 +274,14 @@ What happens on sending (a new `/survey` route on the existing Worker):
 | Step | Who | When |
 |---|---|---|
 | Agree this design, and the open questions below | You | Now |
-| `survey.html` and its script, both modes, offline queue, accessibility checks | Claude | 1–2 sessions |
-| Worker `/survey`: validation, R2, email, rate-limit binding, volunteer codes; tests | Claude | 1 session |
+| `survey.html` and its script, both modes, offline queue, accessibility checks | Developer | 1–2 sessions |
+| Worker `/survey`: validation, R2, email, rate-limit binding, volunteer codes; tests | Developer | 1 session |
 | Cloudflare: email set up, your address verified, R2 area, secrets, Worker deploy (manual) | You, with steps written out | After the build |
-| Privacy notice "Survey" section; volunteer briefing sheet and C7 show card (PDF) | Claude | With the build |
+| Privacy notice "Survey" section; volunteer briefing sheet and C7 show card (PDF) | Developer | With the build |
 | Pilot: five people, timed, wording fixed | You | Mid-December |
 | Web launch | You | After the pilot. December's strike days (1, 10, 19) colour experiences, so note them as a caveat |
 | In-person sessions alongside January's fieldwork | You and volunteers | January, in term time |
-| `scripts/survey_export.py`, results page, Network Updates article | Claude | February, feeding Phase 4 (re-aiming the objectives at the combined authority) |
+| `scripts/survey_export.py`, results page, Network Updates article | Developer | February, feeding Phase 4 (re-aiming the objectives at the combined authority) |
 
 ## 10. Decisions (30 November 2026, by you)
 

@@ -7,7 +7,7 @@ whole routes from the Sussex network, one dated week) and its people
 (data/regional/ward_census_sussex.json: Census 2021); the three councils and
 England outside London from DfT's own statistics. Each measure says what is
 divided by what and how, and the file says which data, as of when, and which
-way each known bias runs (.claude/skills/evidence-provenance). Asked for on 16
+way each known bias runs (docs/EVIDENCE_PROVENANCE.md). Asked for on 16
 and 17 December 2026 ("regional statistical comparison tool").
 
 Route view's ward cards (scripts/build_localities.py) copy the same ward

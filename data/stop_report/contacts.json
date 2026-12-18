@@ -1,5 +1,5 @@
 {
- "_comment": "Stop Report (docs/plans/STOP_REPORT.md, S0.1): who to tell about a problem at a bus stop. DRAFT: no page or app reads this yet, and Gate S0 requires the owner's sign-off before any address is used. Every entry carries the page it was read from and when; verified is true only for an address read on the body's own page. Schema checked by tests/test_curated_data.py. The research still to do is in docs/stop_report/CURATION.md.",
+ "_comment": "Stop Report: who to tell about a problem at a bus stop. DRAFT: no page or app reads this yet, and the owner signs off every address before it is used. Every entry carries the page it was read from and when; verified is true only for an address read on the body's own page. Schema checked by tests/test_curated_data.py. The research still to do is in docs/stop_report/CURATION.md.",
  "status": "draft",
  "contacts": [
   {

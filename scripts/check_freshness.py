@@ -4,7 +4,7 @@ Fares, ticket zones and councillors change, and nothing tells this site when
 they do: a price checked in August is quoted in December as if it were
 current. Every curated file already says when it was checked (`checked_on`,
 the rule in tests/test_curated_data.py); this reads those dates and says which
-are past their limit (audit problem 9, 27 November 2026).
+are past their limit (27 November 2026).
 
     python scripts/check_freshness.py                  # a table, exit 0
     python scripts/check_freshness.py --notices n.tsv  # also warning lines
@@ -41,6 +41,12 @@ RULES = [
     ("destinations", "Destination guides", "data/destinations.json", 183, "oldest"),
     ("destination-names", "Destination names on the board", "data/destination_names.json", 183, "oldest"),
     ("stop-access", "Station step-free access details", "data/station_access.json", 183, "oldest"),
+    # Stop Report sends a stranger's report to these addresses: each is re-read
+    # at its source twice a year.
+    ("stop-report-contacts", "Stop Report: who to tell about a stop, and how", "data/stop_report/contacts.json",
+     180, "oldest"),
+    ("stop-report-rules", "Stop Report: who looks after each part of a stop", "data/stop_report/responsibility.json",
+     180, "oldest"),
 ]
 
 

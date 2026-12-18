@@ -1,6 +1,6 @@
 # Lessons from other bus trackers (27 November 2026)
 
-Batch 2.2 of `docs/PLAN_2026-11-26.md`. Each source was read on 27 November
+Each source was read on 27 November
 2026, from its public pages and its README. Each lesson is marked **adopt**,
 **already** (we do it), **later** or **skip**, with the reason. No code was
 copied. bristolbusbot is AGPL-3.0, Travigo GPL-3.0, OneBusAway's web frontend

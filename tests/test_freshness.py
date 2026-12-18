@@ -75,3 +75,22 @@ def test_warning_lines_name_each_stale_kind_and_end_with_a_sweep(tmp_path):
 def test_every_rule_reads_the_real_file():
     for row in cf.check():
         assert row["detail"] not in ("file missing", "no checked_on dates", "no as_of date"), row
+
+
+def test_stop_report_contacts_and_rules_are_rechecked_twice_a_year(tmp_path):
+    """Stop Report sends a stranger's report to the addresses in these files,
+    so each is re-read at its source every 180 days. Warned about weekly, never failing a run: a stale address is a
+    reason to look, not a reason to stop the timetable."""
+    rules = {r[0]: r for r in cf.RULES}
+    for key, path in (("stop-report-contacts", "data/stop_report/contacts.json"),
+                      ("stop-report-rules", "data/stop_report/responsibility.json")):
+        assert key in rules, f"{path} is not checked for staleness"
+        _, _, rule_path, limit, how = rules[key]
+        assert (rule_path, limit, how) == (path, 180, "oldest")
+    (tmp_path / "data" / "stop_report").mkdir(parents=True)
+    (tmp_path / "data" / "stop_report" / "contacts.json").write_text(json.dumps(
+        {"contacts": [{"id": "a", "checked_on": "2026-12-17"}, {"id": "b", "checked_on": "2026-06-19"}]}))
+    rows = {r["key"]: r for r in cf.check(now=datetime(2026, 12, 17, 12, tzinfo=ZoneInfo("Europe/London")),
+                                           root=tmp_path)}
+    assert rows["stop-report-contacts"]["stale"] and rows["stop-report-contacts"]["age"] == 181, \
+        "one address 181 days old makes the file stale"
