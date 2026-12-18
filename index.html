@@ -460,6 +460,19 @@
             </label>
           </fieldset>
 
+          <!-- Shown from 1 December until 6am on New Year's Day (festive.js). -->
+          <fieldset class="a11y-group" id="festive-group" hidden>
+            <legend>Christmas</legend>
+            <label class="a11y-choice a11y-choice--toggle">
+              <input type="checkbox" id="festive-snow">
+              <span>Snow on the map
+                <small>A light snowfall over the map until New Year's Day. Reduce motion
+                above always stops it.</small>
+                <small class="festive-snow-note" id="festive-snow-note" hidden></small>
+              </span>
+            </label>
+          </fieldset>
+
           <!-- The live view's language (i18n.js, 30 November 2026). Offered to
                everyone once the translations are checked; until then only with
                ?preview=1 (CONFIG.LANGUAGES_PUBLIC). Options are built by app.js,
@@ -1787,6 +1800,7 @@
   <!-- Main application script -->
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="festive.js"></script>
   <script src="conference.js"></script>
   <script src="discover.js"></script>
   <script src="tour-figures.js"></script>
