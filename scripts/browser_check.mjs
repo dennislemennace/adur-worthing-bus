@@ -3446,6 +3446,14 @@ async function checkBoardNext(page, where) {
       departures: [{ service: "700", operator: "SCSO", destination: "Old Steine",
         aimed_departure: soon(6), expected_departure: null, status: "Scheduled", delay_seconds: null }] });
     const buttons = [...document.querySelectorAll("#board-filter button")].map(b => b.textContent.trim());
+    // The 60's own six-hour board is part of the fixture too: from the real timetable it held a
+    // bus whenever one was due within six hours, the block rightly stayed hidden, and the check
+    // failed by time of day. Every other request (the next times) still goes to the local API.
+    const realApi = window.apiFetch;
+    window.__realApiBoardNext = realApi;
+    window.apiFetch = async path => path.startsWith("/api/departures?") && /[?&]service=60(&|$)/.test(path)
+      ? { stop_name: "High Street", live: false, live_reason: "not_configured", departures: [] }
+      : realApi(path);
     document.querySelector('#board-filter button[data-service="60"]').click();
     return JSON.stringify({ buttons });
   })()`));
@@ -3466,7 +3474,9 @@ async function checkBoardNext(page, where) {
     JSON.stringify(next));
   await checkLayout(page, `next times from the timetable — ${where}`);
   await checkContrastBothThemes(page, `next times from the timetable — ${where}`);
-  await page.evaluate(`(() => { document.querySelector('#board-filter button[data-service=""]')?.click(); closePanel(); return ""; })()`);
+  await page.evaluate(`(() => { document.querySelector('#board-filter button[data-service=""]')?.click(); closePanel();
+    if (window.__realApiBoardNext) { window.apiFetch = window.__realApiBoardNext; delete window.__realApiBoardNext; }
+    return ""; })()`);
   const hidden = await page.evaluate(`document.getElementById("board-next").hidden`);
   check(`the next-times block goes when All is chosen again — ${where}`, hidden === true, String(hidden));
   await sleep(400);
