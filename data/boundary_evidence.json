@@ -6,12 +6,12 @@
     "east": "Brighton & Hove"
   },
   "headline": "Bus service is measurably thinner on the West Sussex side of the Brighton & Hove boundary.",
-  "as_of": "2026-12-18",
-  "computed_at": "2026-12-18T04:32:06+00:00",
+  "as_of": "2026-12-20",
+  "computed_at": "2026-12-20T09:18:02+00:00",
   "data_version": {
     "source": "Bus Open Data Service, South East regional GTFS bundle",
     "artefact": "data/timetable.sqlite",
-    "sha256": "3bdc73a58b68c60cfe734fa3a281a365004fa488d8e822f41ea93859787f40cb"
+    "sha256": "c685cefd2fd21dc37fec351fd393f4f6894092da855faf185da17ebef78411d1"
   },
   "measured_week": {
     "monday": "2027-01-04",
