@@ -101,7 +101,7 @@ def load_observations(patterns, *, compact=False, row_filter=None, with_schedule
         methods.add(doc.get("method_version", "unknown"))
         sources.append({"file": path.name, "sha256": source_hash,
                         **{k: doc.get(k) for k in ("day", "data_version", "method_version",
-                                                  "method", "caveats", "coverage", "as_of", "provenance")}})
+                                                  "method", "caveats", "coverage", "as_of", "provenance", "recording_box")}})
     meta = {"files": len(sources), "days": sorted(days),
             "data_versions": sorted(versions), "method_versions": sorted(methods, key=str),
             "sources": sources}

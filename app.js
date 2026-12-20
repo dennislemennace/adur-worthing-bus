@@ -5572,7 +5572,7 @@ const jtDelay = {
   // figure the map does not.
   service: null, direction: null, slot: "08-10", day: "weekday", pendingService: null,
   // Detailed's own controls.
-  dayType: "weekday", time: "08-10", hour: 8, exploratory: false,
+  dayType: "weekday", time: "08-10", hour: 8, exploratory: false, context: true,
   layer: null, legend: null, lines: new Map(), epoch: 0, selected: null, fittedFor: "",
 };
 
@@ -5611,6 +5611,35 @@ function delayCellFor(doc, stretchId, slot) {
   if (!cells.length) return null;
   return cells.sort((a, b) => (Number(Boolean(b.sample_sufficient)) - Number(Boolean(a.sample_sufficient)))
     || ((b.journeys || 0) - (a.journeys || 0)))[0];
+}
+
+/** Whether a cell is past the floor and current (scripts/delay_selection.py sufficient). */
+function delayPastFloor(cell, floor) {
+  return Boolean(cell && cell.sample_sufficient && cell.median_gained_secs != null && !cell.historical_only
+    && (cell.journeys || 0) >= ((floor && floor.journeys) || 30)
+    && (cell.distinct_days || 0) >= ((floor && floor.distinct_days) || 5));
+}
+
+/** What a stretch shows at a slot: one answer for its line, popup, list and CSV.
+ *  kind is "direct" (a figure for this period), "context" (too few journeys in
+ *  the period, so the whole day's figure, labelled as such), "insufficient" or
+ *  "none". Exact-hour mode stays strict: no context. A file from before
+ *  selection_version 2 has no context, and its cells go through delayCellFor as
+ *  they always did. scripts/delay_selection.py resolve is the same rule. */
+function delayResolve(doc, stretchId, slot) {
+  const floor = (doc && doc.floor) || { journeys: 30, distinct_days: 5 };
+  if (!doc || (doc.selection_version || 1) < 2) {
+    const cell = delayCellFor(doc, stretchId, slot);
+    return { kind: delayPastFloor(cell, floor) ? "direct" : cell ? "insufficient" : "none", cell, context: null };
+  }
+  const direct = (doc.cells || []).find(c => c.stretch === stretchId && c.winner && c.day_type === slot.dayType
+    && (slot.resolution === "hour" ? c.resolution === "hour" && c.hour === slot.hour
+      : c.resolution === "period" && c.period === slot.period)) || null;
+  if (delayPastFloor(direct, floor)) return { kind: "direct", cell: direct, context: null };
+  const context = slot.resolution === "period"
+    ? (doc.context_cells || []).find(c => c.stretch === stretchId && c.day_type === slot.dayType) || null : null;
+  if (delayPastFloor(context, floor)) return { kind: "context", cell: direct, context };
+  return { kind: direct ? "insufficient" : "none", cell: direct, context: null };
 }
 
 /** How many of a way's stretches the map colours at a time of day: those
@@ -5655,13 +5684,31 @@ function delayOneIn(cell) {
 
 /** What a stretch says when it is picked: the same words on the map and in the
  *  panel, so a reader without a mouse or without colour gets all of it. */
-function delayStretchHtml(stretch, cell, floor, slot, exploratory = false, way = null, events = []) {
+function delayStretchHtml(stretch, cell, floor, slot, exploratory = false, way = null, events = [], context = null) {
   const name = s => escapeHtml(prettifyName(s || ""));
   way = way || (stretch.direction === "westbound" ? "Westbound"
     : stretch.direction === "eastbound" ? "Eastbound" : "Both ways");
   let body;
+  const shown = context || cell;
   const enough = cell && delayBand(cell, floor) !== "none";
-  if (cell && (enough || exploratory)) {
+  if (context && !enough) {
+    // Too few journeys at this time, so the whole day's figure, said as such.
+    const days = slot.dayType === "weekend" ? "weekend" : "weekday";
+    const why = cell?.historical_only ? "Only older evidence is available for this time."
+      : cell && cell.journeys >= floor.journeys && cell.distinct_days < floor.distinct_days
+      ? `Only ${cell.distinct_days} service dates recorded, ${floor.distinct_days} needed.`
+      : cell ? `${cell.journeys} qualifying ${cell.journeys === 1 ? "journey" : "journeys"} in the ${
+      escapeHtml(slot.label.toLowerCase())}, ${floor.journeys} needed.` : `No qualifying journeys in the ${
+      escapeHtml(slot.label.toLowerCase())}.`;
+    const verb = context.median_gained_secs < 0 ? "make up" : "lose";
+    body = `<p><strong>All ${days} hours.</strong> ${why} Showing all ${days} hours instead.</p>
+      <p>Across the whole day buses usually ${verb} <strong>${delayAmount(context.median_gained_secs)}</strong>
+        here: the middle of ${context.journeys} journeys over ${context.distinct_days} days${
+        context.first_day ? `, ${escapeHtml(context.first_day)} to ${escapeHtml(context.last_day)}` : ""}.
+        This is not a figure for the ${escapeHtml(slot.label.toLowerCase())} itself.</p>`;
+  } else if (cell?.historical_only && !exploratory) {
+    body = "<p>Only older evidence is available for this time.</p>";
+  } else if (cell && (enough || exploratory)) {
     const verb = cell.median_gained_secs < 0 ? "make up" : "lose";
     body = `<p>${enough ? "" : "<strong>Early evidence only.</strong> "}Buses usually ${verb}
         <strong>${delayAmount(cell.median_gained_secs)}</strong> here, compared with the
@@ -5677,8 +5724,10 @@ function delayStretchHtml(stretch, cell, floor, slot, exploratory = false, way =
   return `<strong>${name(stretch.from_name)} to ${name(stretch.to_name)}</strong>
     <p class="jt-provenance">${escapeHtml(way)}, ${escapeHtml(slot.hint)}.</p>
     ${body}
-    ${cell?.excluded_by && Object.keys(cell.excluded_by).length ? `<p class="jt-provenance">Recorded disruption conditions:
-      ${Object.entries(cell.excluded_by).map(([id,n]) => {
+    ${shown?.variant_conflict?.length ? `<p><strong>Estimates differ across qualifying groups.</strong> Bands include ${escapeHtml(shown.variant_conflict.join(", "))}.</p>` : ""}
+    ${shown?.candidate_id ? `<p class="jt-provenance">Sample ${escapeHtml(shown.candidate_id)} · ${escapeHtml(shown.first_day)} to ${escapeHtml(shown.last_day)} · ${escapeHtml((shown.origins || []).join(", "))}</p>` : ""}
+    ${shown?.excluded_by && Object.keys(shown.excluded_by).length ? `<p class="jt-provenance">Recorded disruption conditions:
+      ${Object.entries(shown.excluded_by).map(([id,n]) => {
         const event = events.find(e => e.id === id);
         return `${n} affected traversals — ${escapeHtml(event ? `${event.summary} (${event.from} to ${event.to})` : id)}`;
       }).join('; ')}.
@@ -5721,10 +5770,12 @@ function hideDelayMapPanel() {
   clearDelayMap();
 }
 
-function delayLegendHtml() {
+function delayLegendHtml(withContext = false) {
   return `<p class="delay-legend-title">Time buses lose on each stretch</p>
     <ul class="delay-legend">
       ${DELAY_BANDS.map(b => `<li><span class="delay-swatch delay-swatch--${b.key}"></span>${escapeHtml(b.label)}</li>`).join("")}
+      ${withContext ? `<li><span class="delay-swatch delay-swatch--context"></span>Dash-dot: all weekday or
+        weekend hours (too few journeys at this time)</li>` : ""}
       <li><span class="delay-swatch delay-swatch--none"></span>Not enough journeys yet</li>
     </ul>`;
 }
@@ -5745,8 +5796,9 @@ function drawDelayMap(drawn, onPick) {
     const weight = DELAY_WEIGHT[item.band] || 3;
     L.polyline(latlngs, { className: "delay-casing", weight: weight + 4, interactive: false }).addTo(layer);
     const line = L.polyline(latlngs, {
-      className: `delay-line delay-line--${item.band}${item.exploratory ? " delay-line--exploratory" : ""}`,
-      weight, dashArray: item.band === "none" ? "6 6" : null,
+      className: `delay-line delay-line--${item.band}${item.exploratory ? " delay-line--exploratory" : ""}${
+        item.kind === "context" ? " delay-line--context" : ""}`,
+      weight, dashArray: item.band === "none" ? "6 6" : item.kind === "context" ? "12 5 2 5" : null,
     });
     line.on("click", () => onPick(item.stretch.id));
     line.addTo(layer);
@@ -5769,15 +5821,23 @@ function drawDelayMap(drawn, onPick) {
 
 function delayCsv(drawn, doc, slot) {
   const header = ["service", "operator", "direction", "from_atco", "from_name", "to_atco", "to_name",
-    "day_type", "time", "band", "median_gained_secs", "journeys", "distinct_days", "traversals",
-    "at_least_600s", "sample_sufficient", "schedule_era", "data_versions", "approximate_geometry"];
+    "day_type", "time", "evidence", "evidence_period", "band", "median_gained_secs", "journeys", "distinct_days",
+    "traversals", "at_least_600s", "sample_sufficient", "window_days", "first_day", "last_day", "selection",
+    "schedule_era", "data_versions", "approximate_geometry", "candidate_id", "origins", "conflicting_bands"];
   const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
-  const rows = drawn.map(({ stretch, cell, band }) => [doc.service, doc.operator, stretch.direction,
-    stretch.from_atco, stretch.from_name, stretch.to_atco, stretch.to_name, slot.dayType,
-    slot.resolution === "hour" ? `hour ${slot.hour}` : slot.period, band,
-    cell?.median_gained_secs, cell?.journeys, cell?.distinct_days, cell?.traversals, cell?.at_least_600s,
-    cell?.sample_sufficient, cell?.schedule_era, (cell?.data_versions || []).join(" "),
-    stretch.approximate].map(q).join(","));
+  const rows = drawn.map(({ stretch, cell, band, kind, context }) => {
+    // The figure the line shows: the period's own, or the whole day's, never mixed up.
+    const shown = kind === "context" ? context : cell;
+    const requested = slot.resolution === "hour" ? `hour ${slot.hour}` : slot.period;
+    return [doc.service, doc.operator, stretch.direction,
+      stretch.from_atco, stretch.from_name, stretch.to_atco, stretch.to_name, slot.dayType, requested,
+      kind || (band === "none" ? "none" : "direct"),
+      kind === "context" ? "all hours" : band === "none" ? "" : requested, band,
+      shown?.median_gained_secs, shown?.journeys, shown?.distinct_days, shown?.traversals, shown?.at_least_600s,
+      shown?.sample_sufficient, shown?.window_days, shown?.first_day, shown?.last_day, shown?.selection,
+      shown?.schedule_era, (shown?.data_versions || []).join(" "), stretch.approximate,
+      shown?.candidate_id, shown?.origins?.join(" "), shown?.variant_conflict?.join(" ")].map(q).join(",");
+  });
   return [header.join(","), ...rows].join("\n") + "\n";
 }
 
@@ -5917,24 +5977,41 @@ async function renderDelayMapPanel() {
   const floor = doc.floor || mapIndex.floor || { journeys: 30, distinct_days: 5 };
   const exploratory = view === "detailed" && jtDelay.exploratory;
   const rank = { red: 4, amber: 3, yellow: 2, green: 1, none: 0 };
+  const withContext = jtDelay.context !== false;
   const way = doc.stretches.filter(s => s.direction === jtDelay.direction).map(stretch => {
-    const cell = delayCellFor(doc, stretch.id, slot);
-    let band = delayBand(cell, floor);
+    const got = delayResolve(doc, stretch.id, slot);
+    const cell = got.cell;
+    let kind = got.kind;
+    let band = kind === "direct" ? delayBand(cell, floor) : "none";
     let early = false;
+    // The whole day's figure, only where a bus runs the stretch at this time,
+    // and only while the reader keeps context on.
+    if (kind === "context" && withContext && delayStretchRuns(stretch, slot)) {
+      band = delayBand(got.context, floor);
+    } else if (kind === "context") {
+      kind = cell ? "insufficient" : "none";
+    }
     if (band === "none" && exploratory && cell && cell.median_gained_secs != null) {
       band = delayBand({ ...cell, sample_sufficient: true }, null);
       early = true;
     }
-    return { stretch, cell, band, exploratory: early };
+    return { stretch, cell, band, exploratory: early, kind, context: kind === "context" ? got.context : null };
   });
   const drawn = way.filter(d => delayShown(d, slot, exploratory));
   const idle = way.length - drawn.length;
-  const sufficient = drawn.filter(d => d.band !== "none" && !d.exploratory).length;
+  const sufficient = drawn.filter(d => d.band !== "none" && !d.exploratory && d.kind !== "context").length;
+  const contextual = drawn.filter(d => d.kind === "context").length;
+  const grey = drawn.length - sufficient - contextual;
   const collected = (doc.days_collected || []).length;
   const idleNote = idle ? ` ${idle} ${idle === 1 ? "stretch has" : "stretches have"} no buses
        timetabled at this time, so ${idle === 1 ? "it is" : "they are"} left off.` : "";
   const status = !drawn.length && idle
     ? `No buses are timetabled this way at this time (${slot.hint}).`
+    : contextual
+    ? `Of ${drawn.length} stretches timetabled now: ${sufficient} coloured for this time
+       (at least ${floor.journeys} journeys over ${floor.distinct_days} days), ${contextual} by all
+       ${slot.dayType === "weekend" ? "weekend" : "weekday"} hours instead (dash-dot),
+       ${grey} not enough journeys yet.${idleNote}`
     : sufficient
     ? `${sufficient} of ${drawn.length} stretches have enough journeys to colour
        (at least ${floor.journeys} journeys over ${floor.distinct_days} days).${idleNote}`
@@ -5968,8 +6045,13 @@ async function renderDelayMapPanel() {
           jtDelay.exploratory ? " checked" : ""}> Show stretches below the evidence floor
           (exploratory, hatched)</label>
       </div>`;
+  // Context is offered only where a file has it, and never in exact-hour mode.
+  const contextControl = (doc.context_cells || []).length && slot.resolution === "period"
+    ? `<label class="delay-exploratory"><input type="checkbox" data-delay-context${
+        withContext ? " checked" : ""}> Where this time has too few journeys, show all
+        ${slot.dayType === "weekend" ? "weekend" : "weekday"} hours (dash-dot)</label>` : "";
   const list = [...drawn].sort((a, b) => (rank[b.band] - rank[a.band])
-    || ((b.cell?.median_gained_secs ?? -1e9) - (a.cell?.median_gained_secs ?? -1e9)));
+    || (((b.context || b.cell)?.median_gained_secs ?? -1e9) - ((a.context || a.cell)?.median_gained_secs ?? -1e9)));
 
   panel.innerHTML = `${intro}
     <div class="delay-body">
@@ -5981,30 +6063,37 @@ async function renderDelayMapPanel() {
         ${delayDirectionChipsHtml(directions, wayLabel, jtDelay.direction)}
       </div>
       ${timeControls}
+      ${contextControl}
       <p class="delay-status" role="status">${status}</p>
       ${(() => { const s = services.find(x => x.file === jtDelay.service);
         return s ? routeReportCardHtml(routeReportHref(s.service, s.operator, index), s.service) : ""; })()}
-      <div class="delay-legend-panel">${delayLegendHtml()}</div>
+      <div class="delay-legend-panel">${delayLegendHtml(contextual > 0)}</div>
       <div class="delay-detail" aria-live="polite"></div>
       <details class="delay-list-wrap"${view === "detailed" ? " open" : ""}>
         <summary>Every stretch, most time lost first (${list.length})</summary>
-        <ol class="delay-list">${list.map(({ stretch, cell, band, exploratory: early }) =>
-          `<li><button type="button" class="jt-link" data-delay-stretch="${escapeAttr(stretch.id)}">${
+        <ol class="delay-list">${list.map(({ stretch, cell, band, exploratory: early, kind, context }) => {
+          const shown = kind === "context" ? context : cell;
+          return `<li><button type="button" class="jt-link" data-delay-stretch="${escapeAttr(stretch.id)}">${
             escapeHtml(prettifyName(stretch.from_name))} to ${escapeHtml(prettifyName(stretch.to_name))}</button>
-            <span class="delay-list-value"><span class="delay-swatch delay-swatch--${band}"></span>${
-              band !== "none" ? `${early ? "early evidence, " : ""}${cell.median_gained_secs < 0 ? "makes up" : "loses"} ${
-                delayAmount(cell.median_gained_secs)}` : "not enough journeys yet"}</span></li>`).join("")}</ol>
+            <span class="delay-list-value"><span class="delay-swatch delay-swatch--${band}${
+              kind === "context" ? " delay-swatch--context" : ""}"></span>${
+              band !== "none" ? `${early ? "early evidence, " : ""}${kind === "context"
+                ? `all ${slot.dayType === "weekend" ? "weekend" : "weekday"} hours, ` : ""}${
+                shown.median_gained_secs < 0 ? "makes up" : "loses"} ${
+                delayAmount(shown.median_gained_secs)}` : "not enough journeys yet"}</span></li>`; }).join("")}</ol>
       </details>
       ${view === "detailed" ? `<p class="jt-entry-actions">
         <button type="button" class="btn-secondary" data-delay-csv>Download these stretches (CSV)</button></p>
-        <p class="jt-method">${escapeHtml(doc.method || "")} ${escapeHtml(doc.pooling || "")}</p>
+        <p class="jt-method">${escapeHtml(doc.method || "")} ${escapeHtml(doc.pooling || "")} ${
+          escapeHtml(doc.selection || "")}</p>
         <ul class="jt-method">${(doc.caveats || []).map(c => `<li>${escapeHtml(c)}</li>`).join("")}</ul>` : ""}
     </div>`;
 
   const pick = id => {
     const item = drawn.find(d => d.stretch.id === id);
     if (!item) return;
-    const html = delayStretchHtml(item.stretch, item.cell, floor, slot, exploratory, wayLabel(item.stretch.direction), doc.analysis_events || []);
+    const html = delayStretchHtml(item.stretch, item.cell, floor, slot, exploratory, wayLabel(item.stretch.direction),
+      doc.analysis_events || [], item.kind === "context" ? item.context : null);
     const detail = panel.querySelector(".delay-detail");
     if (detail) detail.innerHTML = html;
     for (const [lineId, line] of jtDelay.lines) {
@@ -6031,6 +6120,9 @@ async function renderDelayMapPanel() {
   };
 
   drawDelayMap(drawn, pick);
+  // The map's own legend names the dash-dot line only while one is drawn.
+  const mapLegend = document.querySelector(".delay-legend-map");
+  if (mapLegend) mapLegend.innerHTML = delayLegendHtml(contextual > 0);
   const fitKey = `${jtDelay.service}|${jtDelay.direction}`;
   if (jtDelay.fittedFor !== fitKey && drawn.length && state.map) {
     jtFitMap(L.latLngBounds(drawn.flatMap(d => d.stretch.geometry)), 14);
@@ -6044,11 +6136,12 @@ async function renderDelayMapPanel() {
   panel.onchange = event => {
     const t = event.target;
     const keep = ["data-delay-service", "data-delay-daytype", "data-delay-time",
-                  "data-delay-exploratory", "data-delay-hour"].find(a => t.hasAttribute(a));
+                  "data-delay-exploratory", "data-delay-context", "data-delay-hour"].find(a => t.hasAttribute(a));
     if (t.matches("[data-delay-service]")) { jtDelay.service = t.value; jtDelay.selected = null; }
     else if (t.matches("[data-delay-daytype]")) jtDelay.dayType = t.value;
     else if (t.matches("[data-delay-time]")) jtDelay.time = t.value;
     else if (t.matches("[data-delay-exploratory]")) jtDelay.exploratory = t.checked;
+    else if (t.matches("[data-delay-context]")) jtDelay.context = t.checked;
     else if (t.matches("[data-delay-hour]")) jtDelay.hour = Number(t.value);
     else return;
     redrawKeeping(`[${keep}]`);

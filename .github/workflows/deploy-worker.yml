@@ -66,6 +66,22 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Supply the same dated recording area as the nightly build
+        if: steps.creds.outputs.ready == 'true' && steps.ref.outputs.ok == 'true'
+        env:
+          RECORD_BBOX: ${{ vars.RECORD_BBOX }}
+          RECORD_BBOX_FROM: ${{ vars.RECORD_BBOX_FROM }}
+        run: |
+          python3 - <<'PYBOX'
+          import json, os, pathlib
+          config = pathlib.Path("worker/wrangler.toml")
+          values = ["RECORD_BBOX", "RECORD_BBOX_FROM"]
+          text = config.read_text()
+          assert text.count("[vars]") == 1
+          config.write_text(text.replace("[vars]", "[vars]\n" + "\n".join(
+              f"{key} = {json.dumps(os.environ[key])}" for key in values)))
+          PYBOX
+
       - name: Deploy
         if: steps.creds.outputs.ready == 'true' && steps.ref.outputs.ok == 'true'
         uses: cloudflare/wrangler-action@v3

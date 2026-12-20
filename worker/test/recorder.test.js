@@ -621,3 +621,32 @@ test("a refusal says what the feed said and where the request came from", async 
     assert.ok(!line.includes("secret-key-123"), "the key reached the log");
   }
 });
+
+// ── The recording box: a wider western edge only when set ───────────────────
+
+const askedFor = async (over) => {
+  const urls = [];
+  await recordSnapshot(env(over), at("2026-09-16T11:45:00Z"), async (url) => {
+    urls.push(String(url));
+    return new Response("<Siri/>", { status: 200 });
+  });
+  return urls.map(u => new URL(u).searchParams.get("boundingBox"));
+};
+
+test("both feeds ask for the usual box unless a wider one is set", async () => {
+  assert.deepEqual(await askedFor({}), ["-0.42,50.78,-0.10,50.87", "-0.42,50.78,-0.10,50.87"]);
+});
+
+test("a wider western edge (the Durrington and Aldsworth pilot) reaches both feeds", async () => {
+  const wide = "-0.435,50.78,-0.10,50.87";
+  assert.deepEqual(await askedFor({ RECORD_BBOX: wide }), await askedFor({}));
+  assert.deepEqual(await askedFor({ RECORD_BBOX: wide, RECORD_BBOX_FROM: "2026-09-17" }), await askedFor({}));
+  assert.deepEqual(await askedFor({ RECORD_BBOX: wide, RECORD_BBOX_FROM: "2026-09-16" }), [wide, wide]);
+});
+
+test("a box that would narrow, move or garble the recording is ignored", async () => {
+  for (const bad of ["-0.40,50.78,-0.10,50.87", "-0.435,50.80,-0.10,50.87", "-0.435,50.78,-0.20,50.87",
+    "-0.6,50.78,-0.10,50.87", "nonsense", "-0.435,50.78,-0.10"]) {
+    assert.deepEqual(await askedFor({ RECORD_BBOX: bad, RECORD_BBOX_FROM: "2026-09-16" }), ["-0.42,50.78,-0.10,50.87", "-0.42,50.78,-0.10,50.87"], bad);
+  }
+});

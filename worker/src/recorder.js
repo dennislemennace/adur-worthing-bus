@@ -32,6 +32,32 @@ const BODS_GTFS_RT = "https://data.bus-data.dft.gov.uk/api/v1/gtfsrtdatafeed/";
 // The same box the API watches: Adur, Worthing and the Brighton coast.
 const BBOX = "-0.42,50.78,-0.10,50.87";
 
+// A wider box for a pilot, only when the Worker is given one (RECORD_BBOX,
+// "W,S,E,N"): the western edge at -0.435 takes in Tesco in Durrington and
+// Aldsworth Avenue, where the 700 and 701 end just outside the usual box. It
+// may only widen the usual box, by no more than WIDEN_MAX degrees a side,
+// never narrow or move it, so a typo cannot quietly stop recording part of
+// the area. Anything else is logged and the usual box kept. Removing the
+// variable is the way back. Every other limit, cap and cadence is unchanged.
+const WIDEN_MAX = 0.1;
+function recordingBox(env, when) {
+  const wanted = env && env.RECORD_BBOX;
+  const start = env?.RECORD_BBOX_FROM;
+  if (!wanted || !/^\d{4}-\d{2}-\d{2}$/.test(start) || !Number.isFinite(Date.parse(start))
+      || new Date(start).toISOString().slice(0, 10) !== start || LONDON_DATE.format(when) < start) return BBOX;
+  const usual = BBOX.split(",").map(Number);
+  const box = String(wanted).split(",").map(Number);
+  const [w, s, e, n] = box, [uw, us, ue, un] = usual;
+  const ok = box.length === 4 && box.every(Number.isFinite)
+    && w <= uw && s <= us && e >= ue && n >= un
+    && uw - w <= WIDEN_MAX && us - s <= WIDEN_MAX && e - ue <= WIDEN_MAX && n - un <= WIDEN_MAX;
+  if (!ok) {
+    console.error("RECORD_BBOX ignored: it must widen the usual box by at most 0.1 degrees a side");
+    return BBOX;
+  }
+  return String(wanted);
+}
+
 // London time, for the SIRI feed only. Its 285 KB a minute is worth spending
 // only while buses are running.
 const RECORD_FROM = "05:00";
@@ -265,7 +291,7 @@ export async function recordSnapshot(env, when, fetchImpl = fetch) {
   const rt = isJourneyFeedTime(when)
     ? await storeFeed(env, fetchImpl, gtfsRtKey(when), when,
                       `${BODS_GTFS_RT}?api_key=${encodeURIComponent(env.BODS_API_KEY)}`
-                      + `&boundingBox=${BBOX}`, "application/x-protobuf")
+                      + `&boundingBox=${recordingBox(env, when)}`, "application/x-protobuf")
     : { stored: false, reason: "out_of_window" };
 
   // SIRI is the expensive one — 285 KB against 34 KB — so it keeps to the
@@ -278,7 +304,7 @@ export async function recordSnapshot(env, when, fetchImpl = fetch) {
   }
 
   const key = snapshotKey(when);
-  const url = `${BODS_FEED}?api_key=${encodeURIComponent(env.BODS_API_KEY)}&boundingBox=${BBOX}`;
+  const url = `${BODS_FEED}?api_key=${encodeURIComponent(env.BODS_API_KEY)}&boundingBox=${recordingBox(env, when)}`;
   const started = Date.now();
   try {
     const res = await fetchImpl(url, { signal: AbortSignal.timeout(45_000) });
@@ -297,7 +323,7 @@ export async function recordSnapshot(env, when, fetchImpl = fetch) {
     if (body.byteLength > MAX_FEED_BYTES) return {recorded:false, reason:'payload_budget', key, rt};
     await env.SNAPSHOTS.put(key, body, {
       httpMetadata: { contentType: "application/xml" },
-      customMetadata: { recordedAt: when.toISOString() },
+      customMetadata: { recordedAt: when.toISOString(), recordingBox: recordingBox(env, when) },
     });
     console.log(`snapshot ${key}: ${Math.round(body.byteLength / 1024)} KB in ${Date.now() - started} ms`
                 + (rt.stored ? `, rt ${Math.round(rt.bytes / 1024)} KB` : `, rt ${rt.reason}`));
@@ -340,7 +366,7 @@ async function storeFeed(env, fetchImpl, key, when, url, contentType) {
     if (body.byteLength > MAX_FEED_BYTES) return {stored:false, reason:'payload_budget'};
     await env.SNAPSHOTS.put(key, body, {
       httpMetadata: { contentType },
-      customMetadata: { recordedAt: when.toISOString() },
+      customMetadata: { recordedAt: when.toISOString(), recordingBox: recordingBox(env, when) },
     });
     return { stored: true, bytes: body.byteLength, key };
   } catch (err) {
@@ -352,7 +378,7 @@ async function storeFeed(env, fetchImpl, key, when, url, contentType) {
 export const _internals = {
   isRecordingTime, isJourneyFeedTime, snapshotKey, gtfsRtKey, keyDay,
   pruneAndMeasure, withinBudget, readUsage, archivedDays,
-  RECORD_FROM, RECORD_TO, BBOX,
+  RECORD_FROM, RECORD_TO, BBOX, recordingBox,
   RETENTION_DAYS, MAX_STORED_BYTES, MAX_STORED_OBJECTS, USAGE_REFRESH_MINUTE, USAGE_KEY,
   RT_OBJECTS_PER_DAY, SIRI_OBJECTS_PER_DAY,
 };

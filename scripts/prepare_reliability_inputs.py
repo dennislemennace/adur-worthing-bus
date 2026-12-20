@@ -11,6 +11,7 @@ from datetime import date, timedelta
 import gzip
 import http.client
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -59,7 +60,8 @@ def prepare(day, current, previous, release_base, repository, out, summaries):
     prior = {s["day"]: dict(s) for s in previous.get("observation_sources", [])}
     end = max([day, *previous.get("days", [])])
     first = (date.fromisoformat(end) - timedelta(days=WINDOW_DAYS - 1)).isoformat()
-    first_long = (date.fromisoformat(end) - timedelta(days=LONG_WINDOW_DAYS - 1)).isoformat()
+    map_days = 90 if os.environ.get("DELAY_MAP_DAYS") == "90" else LONG_WINDOW_DAYS
+    first_long = (date.fromisoformat(end) - timedelta(days=map_days - 1)).isoformat()
     relevant = lambda d: first_long <= d <= end or d[:7] == day[:7]
     expected = {d for d in prior if relevant(d)}
     # Dated summaries establish legacy days; preserve the complete immutable
@@ -96,7 +98,11 @@ def prepare(day, current, previous, release_base, repository, out, summaries):
             if start <= source_day <= end:
                 window = out / folder / name
                 window.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, window)
+                if folder == "window-long":
+                    if not window.exists() or not window.samefile(path):
+                        os.link(path, window)
+                else:
+                    shutil.copyfile(path, window)
         if source_day[:7] == day[:7]:
             month = out / "month" / name
             month.parent.mkdir(parents=True, exist_ok=True)

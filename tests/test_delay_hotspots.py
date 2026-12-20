@@ -508,7 +508,7 @@ def test_a_stretch_outside_the_recorded_box_is_not_drawn_unless_measured(tt, tmp
     pattern_id, pattern = _real_stretch(tt)
     beyond = set(pattern["atcos"][31:])
     inside = [a for a in ps.stops_in_box(tt) if a not in beyond]
-    monkeypatch.setattr(ps, "stops_in_box", lambda _tt: inside)
+    monkeypatch.setattr(ps, "stops_in_box", lambda _tt, _day=None: inside)
 
     def westbound_ends(cells, out):
         build_map(_empty_result(cells=cells), tt, DAY, out)

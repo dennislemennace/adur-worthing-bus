@@ -9045,6 +9045,14 @@ html.a11y-reduce-motion .jt-swap:active { transform: none; }
 .delay-swatch--yellow { background: var(--delay-yellow); height: 5px; }
 .delay-swatch--amber  { background: var(--delay-amber); height: 6px; }
 .delay-swatch--red    { background: var(--delay-red); height: 7px; }
+.delay-swatch--context {
+  height: 5px;
+  background: repeating-linear-gradient(to right, var(--delay-yellow) 0 9px, transparent 9px 12px,
+    var(--delay-yellow) 12px 14px, transparent 14px 17px);
+}
+.delay-swatch--context.delay-swatch--green  { background: repeating-linear-gradient(to right, var(--delay-green) 0 9px, transparent 9px 12px, var(--delay-green) 12px 14px, transparent 14px 17px); }
+.delay-swatch--context.delay-swatch--amber  { background: repeating-linear-gradient(to right, var(--delay-amber) 0 9px, transparent 9px 12px, var(--delay-amber) 12px 14px, transparent 14px 17px); }
+.delay-swatch--context.delay-swatch--red    { background: repeating-linear-gradient(to right, var(--delay-red) 0 9px, transparent 9px 12px, var(--delay-red) 12px 14px, transparent 14px 17px); }
 .delay-swatch--none {
   height: 3px;
   background: repeating-linear-gradient(to right, var(--delay-none) 0 5px, transparent 5px 9px);
@@ -9080,6 +9088,10 @@ html.a11y-reduce-motion .jt-swap:active { transform: none; }
 .delay-line--red    { stroke: var(--delay-red); }
 .delay-line--none   { stroke: var(--delay-none); }
 .delay-line--exploratory { stroke-opacity: .6; stroke-dasharray: 3 5; }
+/* All weekday or weekend hours, where the period itself has too few journeys:
+   the band's colour with a dash-dot pattern, never the grey dashes of "not
+   enough journeys" and never a solid line that reads as the period's own. */
+.delay-line--context { stroke-dasharray: 12 5 2 5; }
 
 /* OpenStreetMap paints main roads orange, yellow and red. While the delay map
    is showing, the base goes grey so those colours mean only one thing. */

@@ -26,8 +26,11 @@ def stretch(sid, lat, lon):
 
 
 def cell(sid, secs, journeys=40, days=6, period="10-16", latest=True):
+    # As the map builder writes a cell: sample_sufficient is the floor's verdict, and the map
+    # colours nothing without it.
     return {"stretch": sid, "day_type": "weekday", "resolution": "period", "period": period,
-            "journeys": journeys, "distinct_days": days, "median_gained_secs": secs, "latest": latest}
+            "journeys": journeys, "distinct_days": days, "median_gained_secs": secs, "latest": latest,
+            "sample_sufficient": journeys >= 30 and days >= 5}
 
 
 def test_a_ward_counts_only_the_stretches_the_delay_map_colours():

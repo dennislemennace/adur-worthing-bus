@@ -8,6 +8,7 @@ missing data and uncertain matching must not become precise hotspot claims.
 import argparse
 from importlib import metadata
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -47,12 +48,43 @@ BOX_MIN_LAT, BOX_MAX_LAT = 50.78, 50.87
 BOX_MIN_LON, BOX_MAX_LON = -0.42, -0.10
 
 
-def stops_in_box(tt):
-    """Every stop inside the recorded box, as ATCO codes."""
+# A wider box for a pilot, as worker/src/recorder.js takes it: RECORD_BBOX
+# ("W,S,E,N") from the day RECORD_BBOX_FROM, widening the usual box by at most
+# PILOT_WIDEN_MAX degrees a side and never narrowing or moving it. A day before
+# that date is processed against the box it was recorded with. Without both
+# settings, or with a box that does not only widen, the usual box: removing them
+# is the way back. The public geography (api/main.py, stops, wards, route lines)
+# is a separate thing and does not follow it.
+PILOT_WIDEN_MAX = 0.1
+
+
+def recording_box(day=None):
+    """The box a day was recorded with: {"west", "south", "east", "north"}."""
+    if isinstance(day, str):
+        day = date.fromisoformat(day)
+    usual = {"west": BOX_MIN_LON, "south": BOX_MIN_LAT, "east": BOX_MAX_LON, "north": BOX_MAX_LAT}
+    wanted, since = os.environ.get("RECORD_BBOX"), os.environ.get("RECORD_BBOX_FROM")
+    if not wanted or not since:
+        return usual
+    try:
+        w, s, e, n = (float(x) for x in wanted.split(","))
+        start = date.fromisoformat(since)
+    except ValueError:
+        return usual
+    widens = (w <= usual["west"] and s <= usual["south"] and e >= usual["east"] and n >= usual["north"]
+              and max(usual["west"] - w, usual["south"] - s, e - usual["east"], n - usual["north"]) <= PILOT_WIDEN_MAX)
+    if not widens or (day if day is not None else date.today()) < start:
+        return usual
+    return {"west": w, "south": s, "east": e, "north": n}
+
+
+def stops_in_box(tt, day=None):
+    """Every stop inside the box `day` was recorded with (default: today's), as ATCO codes."""
+    box = recording_box(day)
     return [atco for atco, stop in tt.stops.items()
             if stop.get("lat") is not None
-            and BOX_MIN_LAT <= stop["lat"] <= BOX_MAX_LAT
-            and BOX_MIN_LON <= stop["lon"] <= BOX_MAX_LON]
+            and box["south"] <= stop["lat"] <= box["north"]
+            and box["west"] <= stop["lon"] <= box["east"]]
 
 # How near a bus must come to a stop for its nearest approach to count as an
 # arrival. Generous enough for GPS scatter and a stop set back from the road;
@@ -442,7 +474,7 @@ def record_schedule(tt, day, atcos=None):
     run-time profile, so each trip names its pattern and profile and carries
     only its start time and headsign.
     """
-    atcos = stops_in_box(tt) if atcos is None else list(atcos)
+    atcos = stops_in_box(tt, day) if atcos is None else list(atcos)
     # Wider than the matching window, deliberately. Matching looks two hours
     # past the day because that is when buses are on the road to be seen; a
     # timetable can schedule a service day's journey as late as 47:59, and one
@@ -502,7 +534,7 @@ def observe_day(tt, day, snapshots, atcos=None):
     `(observations, coverage)`. Coverage counts scheduled journeys against
     those ever tracked — the denominator every figure derived from this needs.
     """
-    atcos = stops_in_box(tt) if atcos is None else list(atcos)
+    atcos = stops_in_box(tt, day) if atcos is None else list(atcos)
     instances, _scheduled = trip_match.build_instances(
         tt, day, atcos, (-7200, 93600))
     origin = service_origin(day)
@@ -1094,7 +1126,7 @@ def main(argv=None):
     # There is deliberately no flag to override this. A day the timetable does
     # not cover cannot be measured against it at all — the answer is to fetch
     # the build that was in force, not to proceed and publish nothing.
-    missing_cohorts = tt.uncovered_cohorts(day, CORRIDOR_ATCOS if args.corridor_only else stops_in_box(tt))
+    missing_cohorts = tt.uncovered_cohorts(day, CORRIDOR_ATCOS if args.corridor_only else stops_in_box(tt, day))
     if not tt.covers_day(day) or missing_cohorts:
         first, last = tt.service_window()
         where = f"{first}..{last}" if first else "no dated calendar at all"
@@ -1143,6 +1175,7 @@ def main(argv=None):
         "method": METHOD,
         "method_version": METHOD_VERSION,
         "caveats": CAVEATS,
+        "recording_box": recording_box(day),
         "as_of": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "data_version": version,
         "coverage": coverage,

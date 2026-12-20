@@ -1,0 +1,344 @@
+{
+ "docs": {
+  "legacy": {
+   "floor": {
+    "journeys": 30,
+    "distinct_days": 5
+   },
+   "cells": [
+    {
+     "stretch": "A",
+     "resolution": "period",
+     "period": "08-10",
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 60,
+     "distinct_days": 8,
+     "sample_sufficient": true,
+     "schedule_era": "old",
+     "latest": false,
+     "id": "A-old"
+    },
+    {
+     "stretch": "A",
+     "resolution": "period",
+     "period": "08-10",
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 31,
+     "distinct_days": 8,
+     "sample_sufficient": true,
+     "schedule_era": "new",
+     "latest": true,
+     "id": "A-new"
+    },
+    {
+     "stretch": "B",
+     "resolution": "period",
+     "period": "08-10",
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 40,
+     "distinct_days": 8,
+     "sample_sufficient": true,
+     "latest": true,
+     "id": "B-1"
+    },
+    {
+     "stretch": "B",
+     "resolution": "period",
+     "period": "08-10",
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 45,
+     "distinct_days": 8,
+     "sample_sufficient": true,
+     "latest": true,
+     "id": "B-2"
+    },
+    {
+     "stretch": "B",
+     "resolution": "period",
+     "period": "08-10",
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 99,
+     "distinct_days": 8,
+     "sample_sufficient": false,
+     "latest": true,
+     "id": "B-thin"
+    },
+    {
+     "stretch": "C",
+     "resolution": "period",
+     "period": "08-10",
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 29,
+     "distinct_days": 8,
+     "sample_sufficient": false,
+     "latest": true,
+     "id": "C-thin"
+    },
+    {
+     "stretch": "D",
+     "resolution": "period",
+     "period": "08-10",
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 40,
+     "distinct_days": 4,
+     "sample_sufficient": true,
+     "latest": true,
+     "id": "D-short"
+    }
+   ]
+  },
+  "v2": {
+   "floor": {
+    "journeys": 30,
+    "distinct_days": 5
+   },
+   "selection_version": 2,
+   "cells": [
+    {
+     "stretch": "A",
+     "resolution": "period",
+     "period": "08-10",
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 40,
+     "distinct_days": 8,
+     "sample_sufficient": true,
+     "winner": true,
+     "latest": true,
+     "id": "A-win"
+    },
+    {
+     "stretch": "B",
+     "resolution": "period",
+     "period": "08-10",
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 19,
+     "distinct_days": 8,
+     "sample_sufficient": false,
+     "winner": true,
+     "latest": true,
+     "id": "B-thin"
+    },
+    {
+     "stretch": "C",
+     "resolution": "period",
+     "period": "08-10",
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 40,
+     "distinct_days": 8,
+     "sample_sufficient": false,
+     "winner": true,
+     "latest": true,
+     "historical_only": true,
+     "id": "C-old"
+    },
+    {
+     "stretch": "A",
+     "resolution": "hour",
+     "period": null,
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 12,
+     "distinct_days": 8,
+     "sample_sufficient": false,
+     "hour": 8,
+     "winner": true,
+     "latest": true,
+     "id": "A-h8"
+    }
+   ],
+   "context_cells": [
+    {
+     "stretch": "A",
+     "resolution": "day",
+     "period": null,
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 40,
+     "distinct_days": 8,
+     "sample_sufficient": true,
+     "latest": false,
+     "id": "A-day"
+    },
+    {
+     "stretch": "B",
+     "resolution": "day",
+     "period": null,
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 120,
+     "distinct_days": 8,
+     "sample_sufficient": true,
+     "latest": false,
+     "id": "B-day"
+    },
+    {
+     "stretch": "E",
+     "resolution": "day",
+     "period": null,
+     "day_type": "weekday",
+     "median_gained_secs": 90,
+     "journeys": 10,
+     "distinct_days": 8,
+     "sample_sufficient": false,
+     "latest": false,
+     "id": "E-day"
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "name": "legacy: latest era only, even with more journeys elsewhere",
+   "doc": "legacy",
+   "stretch": "A",
+   "slot": {
+    "day_type": "weekday",
+    "resolution": "period",
+    "period": "08-10"
+   },
+   "kind": "direct",
+   "cell": "A-new",
+   "context": null
+  },
+  {
+   "name": "legacy: past the floor first, then most journeys",
+   "doc": "legacy",
+   "stretch": "B",
+   "slot": {
+    "day_type": "weekday",
+    "resolution": "period",
+    "period": "08-10"
+   },
+   "kind": "direct",
+   "cell": "B-2",
+   "context": null
+  },
+  {
+   "name": "legacy: under the floor",
+   "doc": "legacy",
+   "stretch": "C",
+   "slot": {
+    "day_type": "weekday",
+    "resolution": "period",
+    "period": "08-10"
+   },
+   "kind": "insufficient",
+   "cell": "C-thin",
+   "context": null
+  },
+  {
+   "name": "legacy: thirty journeys but four days",
+   "doc": "legacy",
+   "stretch": "D",
+   "slot": {
+    "day_type": "weekday",
+    "resolution": "period",
+    "period": "08-10"
+   },
+   "kind": "insufficient",
+   "cell": "D-short",
+   "context": null
+  },
+  {
+   "name": "legacy: nothing for the weekend",
+   "doc": "legacy",
+   "stretch": "A",
+   "slot": {
+    "day_type": "weekend",
+    "resolution": "period",
+    "period": "08-10"
+   },
+   "kind": "none",
+   "cell": null,
+   "context": null
+  },
+  {
+   "name": "v2: the winner is direct",
+   "doc": "v2",
+   "stretch": "A",
+   "slot": {
+    "day_type": "weekday",
+    "resolution": "period",
+    "period": "08-10"
+   },
+   "kind": "direct",
+   "cell": "A-win",
+   "context": null
+  },
+  {
+   "name": "v2: a thin period falls back to the whole day",
+   "doc": "v2",
+   "stretch": "B",
+   "slot": {
+    "day_type": "weekday",
+    "resolution": "period",
+    "period": "08-10"
+   },
+   "kind": "context",
+   "cell": "B-thin",
+   "context": "B-day"
+  },
+  {
+   "name": "v2: older evidence alone is never current, and no context exists",
+   "doc": "v2",
+   "stretch": "C",
+   "slot": {
+    "day_type": "weekday",
+    "resolution": "period",
+    "period": "08-10"
+   },
+   "kind": "insufficient",
+   "cell": "C-old",
+   "context": null
+  },
+  {
+   "name": "v2: exact-hour mode stays strict, no context",
+   "doc": "v2",
+   "stretch": "A",
+   "slot": {
+    "day_type": "weekday",
+    "resolution": "hour",
+    "hour": 8
+   },
+   "kind": "insufficient",
+   "cell": "A-h8",
+   "context": null
+  },
+  {
+   "name": "v2: a thin whole-day figure is not context",
+   "doc": "v2",
+   "stretch": "E",
+   "slot": {
+    "day_type": "weekday",
+    "resolution": "period",
+    "period": "08-10"
+   },
+   "kind": "none",
+   "cell": null,
+   "context": null
+  },
+  {
+   "name": "v2: no figure at all for another stretch",
+   "doc": "v2",
+   "stretch": "Z",
+   "slot": {
+    "day_type": "weekday",
+    "resolution": "period",
+    "period": "08-10"
+   },
+   "kind": "none",
+   "cell": null,
+   "context": null
+  }
+ ]
+}

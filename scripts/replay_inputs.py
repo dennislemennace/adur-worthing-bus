@@ -8,7 +8,7 @@ PATHS = (
     'api/timetable_db.py', 'api/place_names.py', 'scripts/observation_contract.py',
     'scripts/reliability_stats.py', 'scripts/recorded_inputs.py',
     'scripts/build_journey_times.py', 'scripts/journey_times_codec.py',
-    'scripts/query_reliability.py', 'scripts/build_delay_hotspots.py',
+    'scripts/query_reliability.py', 'scripts/build_delay_hotspots.py', 'scripts/delay_selection.py',
     'scripts/check_published.py', 'scripts/publication_bundle.py',
     'scripts/prepare_reliability_inputs.py', 'scripts/archive_reliability_evidence.py',
     'scripts/analysis_exclusions.py', 'scripts/replay_inputs.py',

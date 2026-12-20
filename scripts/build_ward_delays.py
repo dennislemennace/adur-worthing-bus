@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from build_evidence import in_rings  # noqa: E402
+import delay_selection  # noqa: E402
 
 SLOTS = (("weekday", "10-16"), ("weekday", "16-18"))
 DEFAULT_FLOOR = {"journeys": 30, "distinct_days": 5}
@@ -64,14 +65,14 @@ def ward_for(point, wards):
 
 
 def counted_cell(doc, stretch_id, day_type, period, floor):
-    """The cell the delay map would colour this stretch with, or None."""
-    good = [c for c in doc.get("cells") or []
-            if c.get("stretch") == stretch_id and c.get("latest") is not False
-            and c.get("day_type") == day_type and c.get("resolution") == "period" and c.get("period") == period
-            and (c.get("journeys") or 0) >= floor["journeys"]
-            and (c.get("distinct_days") or 0) >= floor["distinct_days"]
-            and c.get("median_gained_secs") is not None]
-    return max(good, key=lambda c: c.get("journeys") or 0) if good else None
+    """The cell the delay map colours this stretch with as the period's own figure, or None.
+
+    The map's own rule (scripts/delay_selection.py resolve), direct figures only:
+    a whole day's context figure, or older evidence alone, never counts towards
+    a ward's period figures."""
+    got = delay_selection.resolve({**doc, "floor": floor}, stretch_id,
+                                  {"day_type": day_type, "resolution": "period", "period": period})
+    return got["cell"] if got["kind"] == "direct" else None
 
 
 def build(docs, localities, as_of=None):

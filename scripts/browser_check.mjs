@@ -5091,6 +5091,84 @@ async function checkDelayMap(page, viewport) {
   check(`delay map ${viewport}: fits the screen`, result.bodyWidth <= result.width + 1, `${result.bodyWidth}px on ${result.width}px`);
 }
 
+/** The whole-day context (selection_version 2): a stretch with too few journeys
+ *  at the time shown, but enough across the day, is drawn in its band's colour
+ *  with a dash-dot pattern, said as "all weekday hours", never as the period's
+ *  own figure, and goes when the reader switches context off. */
+async function checkDelayMapContext(page, viewport) {
+  const r = JSON.parse(await page.evaluate(`(async () => {
+    const build = "e".repeat(64), day = "2026-09-21";
+    const floor = {journeys: 30, distinct_days: 5};
+    const days = ["2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22"];
+    const cell = (stretch, over) => ({stretch, latest: true, winner: true, day_type: "weekday", resolution: "period",
+      period: "08-10", traversals: 40, at_least_600s: 8, journeys: 40, distinct_days: 6,
+      median_gained_secs: 200, sample_sufficient: true, schedule_era: "e", data_versions: ["t"], ...over});
+    const geo = n => [[50.823 + n * 0.004, -0.321 + n * 0.03], [50.826 + n * 0.004, -0.30 + n * 0.03]];
+    const mapDoc = {build_id: build, schema_version: 1, selection_version: 2, service: "700", operator: "SCSO", floor,
+      days_collected: days, method: "Context fixture", pooling: "", selection: "Per slot.", caveats: ["Fixture"],
+      stretches: ["c1", "c2", "c3"].map((id, n) => ({id, direction: "westbound", from_atco: "A" + n, to_atco: "B" + n,
+        from_name: "From " + n, to_name: "To " + n, headsign: "Worthing", geometry: geo(n), approximate: false})),
+      cells: [cell("c1"), cell("c2", {journeys: 19, traversals: 19, distinct_days: 6, sample_sufficient: false,
+        median_gained_secs: 40}), cell("c3", {journeys: 4, traversals: 4, distinct_days: 2, sample_sufficient: false})],
+      context_cells: [cell("c2", {resolution: "day", period: undefined, winner: undefined, latest: false,
+        journeys: 120, traversals: 120, distinct_days: 20, median_gained_secs: 30,
+        first_day: "2026-08-01", last_day: "2026-09-22"})]};
+    const mapIndex = {schema_version: 1, floor, days_collected: days,
+      services: [{service: "700", operator: "SCSO", file: "hotspot-map-700-SCSO.json", stretches: 3, sufficient_cells: 1, days_collected: 6}]};
+    const index = {build_id: build, days: [day], services: [], artifacts: {
+      "hotspot-map-index.json": {file: "builds/" + build + "/hotspot-map-index.json"},
+      "hotspot-map-700-SCSO.json": {file: "builds/" + build + "/hotspot-map-700-SCSO.json"}}};
+    journeyTimesCache.set("index.json", index);
+    journeyTimesCache.set("builds/" + build + "/hotspot-map-index.json", mapIndex);
+    journeyTimesCache.set("builds/" + build + "/hotspot-map-700-SCSO.json", mapDoc);
+    CONFIG.DELAY_MAP_PUBLIC = true; CONFIG.JOURNEY_TIMES_DETAILED_PUBLIC = false; jtEntry.view = undefined;
+    Object.assign(jtDelay, {service: null, direction: null, slot: "08-10", day: "weekday", time: "08-10", hour: 8,
+      dayType: "weekday", exploratory: false, context: true, selected: null, fittedFor: "", pendingService: null});
+    setViewMode("journeytimes");
+    document.querySelector('#jt-sections [data-jt-section="delays"]').click();
+    await new Promise(r => setTimeout(r, 400));
+    const panel = document.getElementById("jt-delay-panel");
+    const ctx = document.querySelector(".delay-line--context"), none = document.querySelector(".delay-line--none");
+    const stroke = el => el ? getComputedStyle(el).stroke : "";
+    const wasDark = document.documentElement.classList.contains("dark-mode");
+    document.documentElement.classList.remove("dark-mode");
+    const light = stroke(ctx), lightNone = stroke(none);
+    document.documentElement.classList.add("dark-mode");
+    const dark = stroke(ctx);
+    document.documentElement.classList.toggle("dark-mode", wasDark);
+    const status = panel.querySelector(".delay-status")?.textContent.replace(/\\s+/g, " ") || "";
+    const legend = panel.querySelectorAll(".delay-legend-panel .delay-legend li").length;
+    const toggle = panel.querySelector("[data-delay-context]");
+    const toggleBox = toggle?.closest("label")?.getBoundingClientRect();
+    panel.querySelector(".delay-list-wrap")?.setAttribute("open", "");
+    panel.querySelector('[data-delay-stretch="c2"]')?.click();
+    const detail = panel.querySelector(".delay-detail")?.textContent.replace(/\\s+/g, " ") || "";
+    const dash = ctx?.getAttribute("stroke-dasharray") || "";
+    const greyDash = none?.getAttribute("stroke-dasharray") || "";
+    toggle.checked = false; toggle.dispatchEvent(new Event("change", {bubbles: true}));
+    await new Promise(r => setTimeout(r, 400));
+    const afterOff = document.querySelectorAll(".delay-line--context").length;
+    const greyAfterOff = document.querySelectorAll(".delay-line--none").length;
+    setViewMode("live"); await new Promise(r => setTimeout(r, 300));
+    CONFIG.DELAY_MAP_PUBLIC = false; jtEntry.view = undefined; jtEntry.section = "journey"; jtDelay.context = true;
+    return JSON.stringify({drawn: !!ctx, dash, greyDash, light, dark, lightNone, status, legend, detail,
+      toggleH: toggleBox ? Math.round(toggleBox.height) : 0, afterOff, greyAfterOff});
+  })()`));
+  check(`delay map context ${viewport}: a thin period with a full day is drawn dash-dot in its colour`,
+    r.drawn && r.dash === "12 5 2 5" && r.dash !== r.greyDash && r.light && r.light !== r.lightNone,
+    JSON.stringify({ drawn: r.drawn, dash: r.dash, grey: r.greyDash, light: r.light, none: r.lightNone }));
+  check(`delay map context ${viewport}: its colour comes from the theme in both themes`,
+    r.light && r.dark && r.light !== r.dark, `${r.light} / ${r.dark}`);
+  check(`delay map context ${viewport}: the count says coloured, all hours and not enough apart`,
+    /1 coloured for this time/.test(r.status) && /1 by all weekday hours instead/.test(r.status)
+      && /1 not enough journeys yet/.test(r.status) && r.legend === 6, `${r.status} (legend ${r.legend})`);
+  check(`delay map context ${viewport}: the stretch says it is all weekday hours, not the period's figure`,
+    /All weekday hours/.test(r.detail) && /19 qualifying journeys/.test(r.detail) && /not a figure for the/.test(r.detail),
+    r.detail.slice(0, 200));
+  check(`delay map context ${viewport}: the reader can switch context off, and the stretch goes grey`,
+    r.toggleH >= 44 && r.afterOff === 0 && r.greyAfterOff === 2, `switch ${r.toggleH}px; after: ${r.afterOff} context, ${r.greyAfterOff} grey`);
+}
+
 /** Two services make one trip, and the busier is not the lowest-numbered.
  *
  *  The service list used to be set before it was rebuilt for the new pair, so
@@ -5854,7 +5932,8 @@ if (process.argv.includes("--journey-review")) {
   await checkSelectedFareRoute(page);
   await checkJourneySimple(page, VIEWPORTS[0].name);
   await checkDelayMap(page, VIEWPORTS[0].name);
-await checkPublishedDelayMap(page, VIEWPORTS[0].name);
+  await checkDelayMapContext(page, VIEWPORTS[0].name);
+  await checkPublishedDelayMap(page, VIEWPORTS[0].name);
   for (const vp of VIEWPORTS.slice(1)) {
     const p = await openPage(vp);
     await checkPlannerControls(p, vp.name);
@@ -5864,6 +5943,7 @@ await checkPublishedDelayMap(page, VIEWPORTS[0].name);
     await checkJourneyReview(p, vp.name);
     await checkJourneySimple(p, vp.name);
     await checkDelayMap(p, vp.name);
+    await checkDelayMapContext(p, vp.name);
     await screenshot(p, `journey-review-${vp.name}`);
     p.ws.close();
   }
@@ -5939,6 +6019,7 @@ await checkJourneyKept(page, VIEWPORTS[0].name);
 await checkJourneyReview(page, VIEWPORTS[0].name);
 await checkJourneySimple(page, VIEWPORTS[0].name);
 await checkDelayMap(page, VIEWPORTS[0].name);
+await checkDelayMapContext(page, VIEWPORTS[0].name);
 await checkPublishedDelayMap(page, VIEWPORTS[0].name);
 await shootThemes(page);
 await checkPanelCollapse(page);   // must stay last — see the note on the function
@@ -5997,6 +6078,7 @@ for (const vp of VIEWPORTS.slice(1)) {
   await checkJourneyReview(p, vp.name);
   await checkJourneySimple(p, vp.name);
   await checkDelayMap(p, vp.name);
+  await checkDelayMapContext(p, vp.name);
   p.ws.close();
 }
 

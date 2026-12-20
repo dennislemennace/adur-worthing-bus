@@ -241,6 +241,31 @@ def check_hotspot_map(doc, name, fails, size=None, raw=None):
                   and (cell.get("distinct_days") or 0) >= floor.get("distinct_days", 5))
         if cell.get("sample_sufficient") and not clears:
             fails.add("delay map cell claims sufficiency below the floor", where)
+        # A whole day's figure is context, never a period's or an hour's.
+        if cell.get("resolution") not in ("period", "hour"):
+            fails.add("delay map presents a whole-day figure as a period's", where)
+    # One chosen figure per stretch and slot (selection_version 2): two would let a
+    # reader pick whichever suited it.
+    if (doc.get("selection_version") or 1) >= 2:
+        seen = set()
+        for cell in doc.get("cells") or []:
+            if not cell.get("winner"):
+                continue
+            slot = (cell.get("stretch"), cell.get("day_type"), cell.get("resolution"),
+                    cell.get("period") if cell.get("resolution") == "period" else cell.get("hour"))
+            if slot in seen:
+                fails.add("delay map names two winners for one slot", f"{name} {slot}")
+            seen.add(slot)
+    for cell in doc.get("context_cells") or []:
+        where = f"{name} {cell.get('stretch')} context {cell.get('day_type')}"
+        if cell.get("stretch") not in stretches:
+            fails.add("delay map context names a stretch it does not draw", where)
+        if cell.get("resolution") != "day" or cell.get("latest") is not False or cell.get("winner"):
+            fails.add("delay map context could be read as a period's figure", where)
+        clears = ((cell.get("journeys") or 0) >= floor.get("journeys", 30)
+                  and (cell.get("distinct_days") or 0) >= floor.get("distinct_days", 5))
+        if cell.get("sample_sufficient") and not clears:
+            fails.add("delay map cell claims sufficiency below the floor", where)
 
 
 DIVERSIONS_MAX_BYTES = 1024 * 1024

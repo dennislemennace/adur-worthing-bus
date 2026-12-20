@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 
 from observation_contract import LONDON, row_identity
 import analysis_exclusions as ax                                  # noqa: E402
+import delay_selection as sel                                     # noqa: E402
 
 
 def entry_period(epoch):
@@ -195,6 +196,10 @@ def build_hotspots(rows, meta, min_journeys=30, min_days=5, max_interval_secs=18
             if second["timing_point_order"] != first["timing_point_order"] + 1:
                 excluded["missing_intermediate_timing_point"] += 1
                 continue
+            if (first.get("origin", "wbb") != second.get("origin", "wbb")
+                    or first.get("archive_batch") != second.get("archive_batch")):
+                excluded["mixed_evidence"] += 1
+                continue
             if any(first.get(k) != second.get(k) for k in ("operator", "service", "route_pattern", "vehicle", "direction", "data_version", "method_version")):
                 excluded["inconsistent_traversal_identity"] += 1
                 continue
@@ -222,6 +227,8 @@ def build_hotspots(rows, meta, min_journeys=30, min_days=5, max_interval_secs=18
             traversals.append({
                 **({"exclusions": marks} if marks else {}),
                 "journey_id": list(identity), "trip_id": first["trip_id"], "day": first["day"],
+                # Where the evidence came from: WBB's own recording, or a validated archive supplement.
+                "origin": first.get("origin") or "wbb",
                 **{k: first.get(k) for k in ("operator", "service", "route_pattern", "direction", "data_version", "method_version", "match")},
                 "from_atco": first["atco"], "to_atco": second["atco"],
                 "from_name": first.get("stop_name", ""), "to_name": second.get("stop_name", ""),
@@ -253,7 +260,8 @@ def build_hotspots(rows, meta, min_journeys=30, min_days=5, max_interval_secs=18
                       "pattern, call pair, schedule era (weekly builds pooled only where their promises agree within a minute), "
                       "compatible method family (5, 6 and 7 pooled), day type, and observed London entry period (cells) or hour (hour_cells).",
             "data_versions": meta.get("data_versions", []), "method_versions": meta.get("method_versions", []),
-            "input_manifest": [{k: s.get(k) for k in ("file", "sha256", "day", "data_version", "method_version")}
+            **({"supplements": meta["supplements"]} if meta.get("supplements") else {}),
+            "input_manifest": [{k: s.get(k) for k in ("file", "sha256", "day", "data_version", "method_version", "recording_box")}
                                for s in meta.get("sources", [])],
             "floor": {"journeys": min_journeys, "distinct_days": min_days, "max_endpoint_interval_secs": max_interval_secs},
             "caveats": ["Preview: sample sufficiency is not independent validation or proof of congestion.",
@@ -414,7 +422,82 @@ def timetabled_hours(schedules, sections):
             for stretch in set(sections.values())}
 
 
-def build_map(result, tt, day, out_dir):
+SELECTION_METHOD = (
+    "One figure per stretch, day type and period or hour, from traversals whose departure and scheduled "
+    "section time the forward timetable still promises, and whose scheduled and observed entry fall in the "
+    "same period (hour, for hours). First one route pattern, call pair, schedule era and method family; "
+    "failing the floor, eras of the same pattern and call pair pooled, each journey counted once and "
+    "measured against its own schedule. Shortest available qualifying window. "
+    "Context (context_cells) is a separate whole-day figure for the stretch and day type, never a period's.")
+
+# Fields a chosen cell carries beyond MAP_CELL_FIELDS: how it was chosen and from what span.
+SELECTED_FIELDS = ("selection", "window_days", "first_day", "last_day", "eras_pooled", "candidates",
+                   "variant_conflict", "historical_only", "duplicates_dropped")
+
+
+def _select_cells(legs, entry, sections, add_section, tt, promises, floor, map_day, windows=(63,)):
+    """The chosen cells, the context cells and the counts of traversals left out, for one service."""
+    excluded = Counter()
+    slots, whole_day = defaultdict(list), defaultdict(list)
+    for leg in legs:
+        key = (leg["route_pattern"], leg["from_sequence"], leg["to_sequence"])
+        reason = sel.eligibility(leg, promises)
+        if reason == "no_current_promise":
+            excluded[reason] += 1
+            continue
+        if key not in sections:
+            pattern = entry["patterns"].get(leg["route_pattern"])
+            if not pattern or leg["to_sequence"] >= len(pattern["atcos"]):
+                excluded["pattern_not_drawn_today"] += 1
+                continue
+            trip_id, headsign, _shaped = entry["trip"][leg["route_pattern"]]
+            add_section(leg["route_pattern"], pattern, leg["from_sequence"], leg["to_sequence"], headsign,
+                        pattern_geometry(tt, pattern, trip_id))
+        stretch = sections[key]
+        # A whole-day figure needs no period to agree: the period is what it does without.
+        whole_day[(stretch, leg["day_type"])].append(leg)
+        if reason:
+            excluded[reason] += 1
+        else:
+            slots[(stretch, leg["day_type"], "period", leg["period"])].append(leg)
+        if int(leg["scheduled_depart_secs"]) // 3600 % 24 == leg["hour"]:
+            slots[(stretch, leg["day_type"], "hour", leg["hour"])].append(leg)
+        else:
+            excluded["hour_cell_scheduled_and_observed_hour_differ"] += 1
+
+    def cell_from(stretch, dtype, resolution, at, chosen):
+        marked = Counter(i for leg in chosen["_legs"] for i in leg.get("exclusions") or ())
+        cell = {"stretch": stretch, "resolution": resolution, "day_type": dtype,
+                **({"period": at} if resolution == "period" else {"hour": at} if resolution == "hour" else {}),
+                **{k: chosen.get(k) for k in ("schedule_era", "method_family", "method_versions",
+                                               "median_gained_secs", "p90_gained_secs", "at_least_600s",
+                                               "traversals", "journeys", "distinct_days")},
+                "data_versions": sorted({short_version(v) for v in chosen["data_versions"]}),
+                # Older evidence only is kept, flagged, and never coloured as current.
+                "sample_sufficient": bool(chosen["sample_sufficient"] and not chosen.get("historical_only")),
+                "latest": True, "winner": True, "candidate_id": chosen["candidate_id"],
+                "origins": sorted({leg.get("origin", "wbb") for leg in chosen["_legs"]}),
+                **{k: chosen[k] for k in SELECTED_FIELDS if chosen.get(k) not in (None, False)},
+                **({"excluded_by": dict(sorted(marked.items()))} if marked else {})}
+        return cell
+
+    cells = []
+    for (stretch, dtype, resolution, at), group in sorted(slots.items(), key=lambda kv: str(kv[0])):
+        chosen = sel.choose(group, floor, map_day, windows=windows)
+        if chosen:
+            cells.append(cell_from(stretch, dtype, resolution, at, chosen))
+    context = []
+    for (stretch, dtype), group in sorted(whole_day.items(), key=lambda kv: str(kv[0])):
+        chosen = sel.choose(group, floor, map_day, windows=windows)
+        if chosen:
+            cell = cell_from(stretch, dtype, "day", None, chosen)
+            cell["latest"] = False   # never a period's figure, to any reader
+            del cell["winner"]
+            context.append(cell)
+    return cells, context, excluded
+
+
+def build_map(result, tt, day, out_dir, context=False, selection="per-slot"):
     """Per-service map files: every timing-point stretch, and what was measured on it.
 
     Every stretch of the day's timetable is drawn, measured or not, so that an
@@ -427,7 +510,7 @@ def build_map(result, tt, day, out_dir):
     line, not a stack of them; every variant's figures are kept.
     """
     from datetime import timedelta
-    from process_snapshots import record_schedule, stops_in_box
+    from process_snapshots import record_schedule, recording_box, stops_in_box
     from build_journey_times import document_name
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -435,11 +518,21 @@ def build_map(result, tt, day, out_dir):
     # Littlehampton — and a stretch with no stop inside it can never be
     # measured, so it would wait for journeys forever. Measured evidence still
     # lands wherever it is.
-    recorded = set(stops_in_box(tt))
     first = date.fromisoformat(day) if isinstance(day, str) else day
-    schedule = record_schedule(tt, first)
-    fortnight = [(first, schedule)] + [(first + timedelta(days=n), record_schedule(tt, first + timedelta(days=n)))
-                                  for n in range(1, TIMETABLED_DAYS)]
+    # The box the map day was recorded with, said in every file, so a wider
+    # pilot box (RECORD_BBOX) is never mistaken for the usual one.
+    saved_box = next((s.get("recording_box") for s in result.get("input_manifest", [])
+                      if s["day"] == first.isoformat()), None)
+    box = saved_box or recording_box(first)
+    recorded = ({atco for atco, stop in tt.stops.items() if stop.get("lat") is not None
+                 and sel.in_box((stop["lat"], stop["lon"]), box)} if saved_box else set(stops_in_box(tt, first)))
+    # Keep the replay's capture area fixed across the forward timetable.
+    stop_args = (sorted(recorded),) if saved_box else ()
+    fortnight = []
+    for n in range(TIMETABLED_DAYS):
+        service_day = first + timedelta(days=n)
+        fortnight.append((service_day, record_schedule(tt, service_day, *stop_args)))
+    schedule = fortnight[0][1]
 
     shaped_cache = {}
 
@@ -457,26 +550,42 @@ def build_map(result, tt, day, out_dir):
         return shaped_cache[trip_id]
 
     services = defaultdict(lambda: {"patterns": {}, "trip": {}, "timepoints": {}})
-    for trip_id, pattern_id, profile_ref, _start, headsign in schedule["trips"]:
-        pattern = schedule["patterns"][pattern_id]
-        entry = services[(pattern["service"], pattern.get("operator") or "")]
-        entry["patterns"][pattern_id] = pattern
-        # The trip whose road shape draws the pattern: the first that has one.
-        # About half the feed's trips carry no shape, and simply taking the
-        # first trip drew eleven patterns as straight lines between stops when
-        # another journey on the identical route could have drawn the road.
-        held = entry["trip"].get(pattern_id)
-        if held is None:
-            entry["trip"][pattern_id] = (trip_id, headsign, has_shape(trip_id))
-        elif not held[2] and has_shape(trip_id):
-            entry["trip"][pattern_id] = (trip_id, headsign, True)
-        flags = tuple(schedule["profiles"][profile_ref]["timepoints"])
-        counts = entry["timepoints"].setdefault(pattern_id, Counter())
-        counts[flags] += 1
+    select = "traversals" in result and selection != "legacy"
+    # A Friday map must include Saturday-only services and variant call pairs.
+    for _, daily in (fortnight if select else fortnight[:1]):
+        for trip_id, pattern_id, profile_ref, _start, headsign in daily["trips"]:
+            pattern = daily["patterns"][pattern_id]
+            entry = services[(pattern["service"], pattern.get("operator") or "")]
+            entry["patterns"][pattern_id] = pattern
+            # The trip whose road shape draws the pattern: the first that has one.
+            # About half the feed's trips carry no shape, and simply taking the
+            # first trip drew eleven patterns as straight lines between stops when
+            # another journey on the identical route could have drawn the road.
+            held = entry["trip"].get(pattern_id)
+            if held is None:
+                entry["trip"][pattern_id] = (trip_id, headsign, has_shape(trip_id))
+            elif not held[2] and has_shape(trip_id):
+                entry["trip"][pattern_id] = (trip_id, headsign, True)
+            flags = tuple(daily["profiles"][profile_ref]["timepoints"])
+            counts = entry["timepoints"].setdefault(pattern_id, Counter())
+            counts[flags] += 1
 
     cells_by_service = defaultdict(list)
     for cell in result["cells"] + result["hour_cells"]:
         cells_by_service[(cell["service"], cell.get("operator") or "")].append(cell)
+
+    # With the traversals at hand (the nightly build), each slot's figure is
+    # chosen afresh from those the forward timetable still promises, one winner
+    # per stretch, day type and period or hour (scripts/delay_selection.py).
+    # Without them (an evidence file built before) the cells are drawn as
+    # before, filtered by their era's `latest`.
+    # selection="legacy" writes the files as before this choice existed: the writer's rollback.
+    source_days = sorted({s["day"] for s in result.get("input_manifest", []) if s.get("day")})
+    windows = (63, 90) if source_days and source_days[0] <= (first - timedelta(days=63)).isoformat() else (63,)
+    promises = sel.forward_promises(fortnight) if select else set()
+    legs_by_service = defaultdict(list)
+    for leg in result.get("traversals") or []:
+        legs_by_service[(leg["service"], leg.get("operator") or "")].append(leg)
 
     index = []
     for (service, operator) in sorted(set(services) | set(cells_by_service)):
@@ -502,15 +611,22 @@ def build_map(result, tt, day, out_dir):
         for pattern_id, pattern in entry["patterns"].items():
             trip_id, headsign, _shaped = entry["trip"][pattern_id]
             projected = pattern_geometry(tt, pattern, trip_id)
-            flags = entry["timepoints"][pattern_id].most_common(1)[0][0]
-            points = [i for i, f in enumerate(flags) if f == 1]
-            for i, j in zip(points, points[1:]):
-                if recorded.isdisjoint(pattern["atcos"][i:j + 1]):
-                    continue
-                add_section(pattern_id, pattern, i, j, headsign, projected)
+            profiles = entry["timepoints"][pattern_id]
+            for flags in (profiles if select else [profiles.most_common(1)[0][0]]):
+                points = [i for i, f in enumerate(flags) if f == 1]
+                for i, j in zip(points, points[1:]):
+                    if recorded.isdisjoint(pattern["atcos"][i:j + 1]):
+                        continue
+                    add_section(pattern_id, pattern, i, j, headsign, projected)
 
-        cells = []
-        for cell in cells_by_service.get((service, operator), []):
+        cells, context_cells, excluded = [], [], Counter()
+        if select:
+            cells, context_cells, excluded = _select_cells(
+                legs_by_service.get((service, operator), []), entry, sections, add_section, tt,
+                promises, result["floor"], first, windows)
+            if not context:            # the whole-day context is written only when switched on
+                context_cells = []
+        for cell in ([] if select else cells_by_service.get((service, operator), [])):
             key = (cell["route_pattern"], cell["from_sequence"], cell["to_sequence"])
             if key not in sections:
                 pattern = entry["patterns"].get(cell["route_pattern"])
@@ -549,39 +665,89 @@ def build_map(result, tt, day, out_dir):
             continue
         # The era a reader should see first: the one holding the latest day.
         latest = {}
-        for cell in cells_by_service.get((service, operator), []):
+        for cell in ([] if select else cells_by_service.get((service, operator), [])):
             key = (cell["route_pattern"], cell["from_sequence"], cell["to_sequence"])
             if key in sections:
                 newest = max(cell.get("days") or [""])
                 held = latest.get(sections[key])
                 if held is None or newest > held[0]:
                     latest[sections[key]] = (newest, cell["schedule_era"])
-        for cell in cells:
+        for cell in ([] if select else cells):
             cell["latest"] = latest.get(cell["stretch"], (None, None))[1] == cell.get("schedule_era")
         for stretch_key, hours in timetabled_hours(fortnight, sections).items():
             stretches[stretch_key]["timetabled_hours"] = hours
 
         name = f"hotspot-map-{document_name(service, operator)}.json"
         doc = {"schema_version": 1, "service": service, "operator": operator,
-               "as_of": result["as_of"], "timetable_day": schedule["day"],
+               "as_of": result["as_of"], "timetable_day": schedule["day"], "recording_box": box,
                "timetabled_days": [fortnight[0][0].isoformat(), fortnight[-1][0].isoformat()],
                "floor": result["floor"], "method": result["method"], "pooling": result.get("pooling"),
                "caveats": result["caveats"],
                "analysis_events": result.get('analysis_events', []),
+               **({"supplements": result["supplements"]} if result.get("supplements") else {}),
                "days_collected": sorted({d for c in cells_by_service.get((service, operator), [])
                                          for d in c.get("days", [])}),
                "stretches": sorted(stretches.values(), key=lambda s: (s["direction"], s["id"])),
-               "cells": cells}
+               "cells": cells,
+               **({"selection_version": sel.SELECTION_VERSION, "selection": SELECTION_METHOD, "source_days": source_days, "windows": windows,
+                   "context_cells": context_cells, "selection_excluded": dict(sorted(excluded.items()))}
+                  if select else {})}
         (out_dir / name).write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
         index.append({"service": service, "operator": operator, "file": name,
                       "stretches": len(stretches),
                       "sufficient_cells": sum(1 for c in cells if c.get("sample_sufficient")),
+                      **({"context_cells": sum(1 for c in context_cells if c.get("sample_sufficient"))}
+                         if select else {}),
                       "days_collected": len(doc["days_collected"])})
     (out_dir / "hotspot-map-index.json").write_text(json.dumps({
-        "schema_version": 1, "as_of": result["as_of"], "floor": result["floor"],
+        "schema_version": 1, "as_of": result["as_of"], "floor": result["floor"], "recording_box": box,
         "days_collected": result.get("days_collected", []), "timetable_day": schedule["day"],
         "services": index}, separators=(",", ":"), sort_keys=True) + "\n")
     return index
+
+
+SUPPLEMENT_REQUIRED = ("day", "operator", "trip_id", "stop_index", "timepoint", "match", "scheduled_epoch",
+                       "observed_epoch", "observed_interval_epoch", "source_reports", "source_file_sha256",
+                       "method_version", "data_version", "origin")
+
+
+def merge_supplements(rows, paths):
+    """WBB's rows plus validated supplement rows WBB does not already have.
+
+    A supplement is refused whole if its manifest's digest does not match it,
+    its schema is not 1, or any row lacks the evidence a replay needs: an
+    unreplayable supplement never contributes a little. A journey call WBB
+    measured itself is always WBB's."""
+    from backfill_store import SUPPLEMENT_SCHEMA, StoreError
+    native = {(r.get("day"), r.get("operator") or "", r.get("trip_id"), r.get("stop_index")) for r in rows}
+    merged, used = list(rows), []
+    for path in paths:
+        path = Path(path)
+        body = (path / "supplement.json").read_bytes()
+        manifest = json.loads((path / "MANIFEST.json").read_text())
+        if manifest.get("sha256") != hashlib.sha256(body).hexdigest():
+            raise StoreError(f"{path}: the supplement does not match its manifest")
+        doc = json.loads(body)
+        if doc.get("schema") != SUPPLEMENT_SCHEMA or doc.get("origin") != "bods-archive":
+            raise StoreError(f"{path}: not a schema {SUPPLEMENT_SCHEMA} archive supplement")
+        if doc.get("experimental") or manifest.get("schema") != SUPPLEMENT_SCHEMA or manifest.get("plan") != doc.get("plan"):
+            raise StoreError("unapproved or mismatched supplement evidence")
+        bad = [r for r in doc.get("rows") or [] if any(r.get(k) in (None, "", []) for k in SUPPLEMENT_REQUIRED)]
+        if bad:
+            raise StoreError(f"{path}: {len(bad)} rows lack the evidence a replay needs")
+        added = 0
+        for r in doc["rows"]:
+            if (r["origin"] != "bods-archive" or r.get("archive_batch") != doc.get("plan")
+                    or not all(ref.get("archive_member") for ref in r["source_reports"])):
+                raise StoreError("missing archive evidence")
+            ident = (r["day"], r["operator"] or "", r["trip_id"], r["stop_index"])
+            if ident in native:
+                continue
+            native.add(ident)
+            merged.append(r)
+            added += 1
+        used.append({"supplement": manifest.get("plan"), "sha256": manifest["sha256"], "rows_added": added})
+    return merged, used
 
 
 def main(argv=None):
@@ -593,11 +759,23 @@ def main(argv=None):
     ap.add_argument("--timetable", help="timetable.sqlite, for stretch geometry (needed with --map-out)")
     ap.add_argument("--map-day", help="the day whose timetable defines the stretches drawn "
                                       "(default: the newest observed day)")
+    ap.add_argument("--context", action="store_true",
+                    help="also write each stretch's whole-day figure (context_cells), shown where a period "
+                         "has too few journeys; off by default")
+    ap.add_argument("--selection", choices=("per-slot", "legacy"), default="per-slot",
+                    help="per-slot: one figure per stretch and slot from journeys the forward timetable still "
+                         "promises (default); legacy: the files as before, by each era's latest day (rollback)")
+    ap.add_argument("--supplement", nargs="*", default=[],
+                    help="validated archive supplements (scripts/import_delay_backfill.py); off by default. "
+                         "WBB's own observations always win")
     ap.add_argument("--exclude", action="store_true",
                     help="leave out traversals during recorded diversions and closures "
                          "(data/analysis_exclusions.json) instead of only marking them")
     args = ap.parse_args(argv)
     rows, meta = load_observations(args.observations, row_filter=lambda row: row.get("timepoint") == 1)
+    if args.supplement:
+        rows, used = merge_supplements(rows, args.supplement)
+        meta = {**meta, "supplements": used}
     result = build_hotspots(rows, meta, exclusions=ax.load(), coords=ax.stop_coords(),
                             drop_excluded=args.exclude)
     out = Path(args.out); out.parent.mkdir(parents=True, exist_ok=True)
@@ -614,7 +792,7 @@ def main(argv=None):
         from api.timetable_db import Timetable
         tt = Timetable(Path(args.timetable), allow_fetch=False)
         day = args.map_day or max(meta.get("days") or [date.today().isoformat()])
-        index = build_map(result, tt, day, args.map_out)
+        index = build_map(result, tt, day, args.map_out, context=args.context, selection=args.selection)
         print(f"{len(index)} service map files, "
               f"{sum(s['sufficient_cells'] for s in index)} cells at the floor → {args.map_out}")
     return 0
