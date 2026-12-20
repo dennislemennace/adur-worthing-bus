@@ -1,14 +1,14 @@
 {
  "_comment": "Areas side by side for compare.html, written by scripts/build_comparisons.py from data/regional/ward_buses_sussex.json and data/regional/ward_census_sussex.json. Do not edit by hand. Schema checked by tests/test_curated_data.py; figures by tests/test_comparisons_build.py.",
- "generated_on": "2026-12-18",
- "as_of": "2026-12-18",
+ "generated_on": "2026-12-20",
+ "as_of": "2026-12-20",
  "measured_week": {
   "monday": "2027-01-04",
   "saturday": "2027-01-09",
   "sunday": "2027-01-10"
  },
  "data_version": {
-  "timetable": "published timetable for the week of 2027-01-04 (Saturday 2027-01-09, Sunday 2027-01-10), whole routes, ward figures built 2026-12-18; Sussex network built 2026-12-18 from the BODS South East GTFS (sha256 737a9237d017)",
+  "timetable": "published timetable for the week of 2027-01-04 (Saturday 2027-01-09, Sunday 2027-01-10), whole routes, ward figures built 2026-12-20; Sussex network built 2026-12-20 from the BODS South East GTFS (sha256 50e82942b60b)",
   "census": "Census 2021 (census day 2021-03-21), built 2026-12-17",
   "dft": "DfT bus statistics, year ending March 2026, read 2026-12-17"
  },
@@ -527,17 +527,17 @@
    "district": "Crawley",
    "wards": 13,
    "values": {
-    "per_stop_monday": 94.5,
-    "per_1000_residents_monday": 310.3,
+    "per_stop_monday": 95.0,
+    "per_1000_residents_monday": 311.8,
     "per_stop_saturday": 89.2,
     "per_1000_residents_saturday": 293.0,
-    "per_stop_sunday": 58.9,
-    "per_1000_residents_sunday": 193.5,
+    "per_stop_sunday": 59.4,
+    "per_1000_residents_sunday": 195.0,
     "residents_per_stop": 305,
     "routes_monday": 53,
     "last_monday": "03:59",
     "last_sunday": "03:59",
-    "night_monday": 1922,
+    "night_monday": 1923,
     "households_no_car_pct": 20.6,
     "residents_65_plus_pct": 13.3
    }
@@ -2617,17 +2617,17 @@
    "district": "Crawley",
    "wards": 1,
    "values": {
-    "per_stop_monday": 143.0,
-    "per_1000_residents_monday": 1083.5,
+    "per_stop_monday": 144.7,
+    "per_1000_residents_monday": 1096.8,
     "per_stop_saturday": 138.3,
     "per_1000_residents_saturday": 1048.1,
-    "per_stop_sunday": 101.4,
-    "per_1000_residents_sunday": 768.1,
+    "per_stop_sunday": 103.0,
+    "per_1000_residents_sunday": 780.9,
     "residents_per_stop": 132,
     "routes_monday": 36,
     "last_monday": "03:59",
     "last_sunday": "03:59",
-    "night_monday": 617,
+    "night_monday": 618,
     "households_no_car_pct": 23.6,
     "residents_65_plus_pct": 11.6
    }
@@ -2683,12 +2683,12 @@
    "district": "Crawley",
    "wards": 1,
    "values": {
-    "per_stop_monday": 70.9,
-    "per_1000_residents_monday": 284.3,
+    "per_stop_monday": 72.7,
+    "per_1000_residents_monday": 291.2,
     "per_stop_saturday": 69.0,
     "per_1000_residents_saturday": 276.5,
-    "per_stop_sunday": 45.3,
-    "per_1000_residents_sunday": 181.7,
+    "per_stop_sunday": 47.1,
+    "per_1000_residents_sunday": 188.6,
     "residents_per_stop": 250,
     "routes_monday": 29,
     "last_monday": "03:59",
