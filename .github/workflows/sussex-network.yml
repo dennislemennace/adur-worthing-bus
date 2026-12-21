@@ -40,7 +40,7 @@ jobs:
       # bytes; a run started by hand downloads it afresh.
       - name: Fetch the timetable run's BODS feed
         if: ${{ github.event_name == 'workflow_run' }}
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: bods-south-east-gtfs
           path: build/regional
