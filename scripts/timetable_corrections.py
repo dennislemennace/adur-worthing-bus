@@ -1,8 +1,8 @@
 """Correct BODS's GTFS calendars where its conversion is shown to be wrong.
 
 The curated entries live in data/timetable_corrections.json, each with its
-evidence, caveats, source and the feed version it was checked against. Two
-kinds, both from the 2026 holiday season (docs/reliability/
+evidence, caveats, source and the feed version it was checked against. The
+kinds, all from the 2026 holiday season (docs/reliability/
 bods-2026-holiday-conversion.md):
 
 ``move_exception``
@@ -26,6 +26,8 @@ bods-2026-holiday-conversion.md):
     A calendar of a fortnight or less with no running day left, whose removals
     include 25 December or 1 January on a day its pattern runs: the services
     that run only on Christmas Day or New Year's Day. Those days are put back.
+    A calendar that also stops on an ordinary day (one not in ``holidays``) is
+    a timetable that was replaced, not a holiday service, and is left alone.
 
 ``drop_overlap_duplicates``
     Two timetable periods of one operator that both claim the day one ends and
@@ -44,17 +46,34 @@ bods-2026-holiday-conversion.md):
     that run on the entry's reference day run on the day too. Routes in
     ``except_routes`` (overnight buses that "will not run") are moved to an
     identical copy of a shared calendar first, so they stay off that day and
-    every other day is unchanged. With ``only_routes``, every other route of
-    the operator is held back the same way, and only the named routes'
-    journeys are measured against ``max_share``.
+    every other day is unchanged. With ``only_routes`` (route numbers) or
+    ``only_route_ids`` (for one of several routes with the same number), every
+    other route of the operator is held back the same way, and only the named
+    routes' journeys are measured against ``max_share``. Another operator's
+    journeys on a shared calendar are always held back.
+
+    With ``instead_of``, the data gives the day another day's buses by mistake
+    (Compass's Sunday routes on Christmas Eve): they come off first, on the
+    same terms as ``no_service`` below, or the entry stands down.
+
+    ``last_buses`` are the last departures the operator lists for the day: per
+    route and first stop, nothing leaves later. One with ``ends_at`` runs only
+    that far, as a copy of the journey for that day under its own ``headsign``.
+
+``no_service``
+    An operator says it runs nothing on ``dates``, but its data lists some of
+    the buses of ``like_date``. They come off. Applied only while every journey
+    listed that day is also one of ``like_date``'s, the sign of the mistake: a
+    timetable of the day's own is left alone.
 
 ``notice``
     The operator's day cannot be rebuilt from its data (a Saturday service with
     an early finish; special timetables): nothing is changed, and the day is
     recorded so the board can say why that operator's times are missing.
 
-Both stand down by themselves once the operator's journeys on the day are more
-than ``max_share`` of those on the reference day: the data has been fixed.
+``run_like`` and ``notice`` stand down by themselves once the operator's journeys
+on the day are more than ``max_share`` of those on the reference day: the data
+has been fixed.
 
 Nothing here guesses beyond the entries: a date not named in a correction is
 never touched. Every change is returned for the timetable's corrections table,
@@ -163,6 +182,7 @@ def move_exception(calendar: dict, calendar_dates: dict, entry: dict) -> list:
 def restore_only_day(calendar: dict, calendar_dates: dict, entry: dict) -> list:
     """[(service_id, date restored)], changing `calendar_dates` in place."""
     span = int(entry.get("max_span_days", 14))
+    holidays = set(entry.get("holidays") or []) | set(entry["dates"])
     changed = []
     for sid, exc in calendar_dates.items():
         cal = calendar.get(sid)
@@ -174,14 +194,11 @@ def restore_only_day(calendar: dict, calendar_dates: dict, entry: dict) -> list:
             continue
         if any(v == "1" for v in exc.values()):
             continue        # it runs on a day of its own, inside its dates or not
-        runs = False
-        for i in range(days):
-            d = start + timedelta(days=i)
-            kind = exc.get(_stamp(d))
-            if kind == "1" or (kind is None and _pattern_runs(cal, d)):
-                runs = True
-                break
-        if runs:
+        # Every day its pattern runs must be a removed holiday. One still
+        # running means it is not an only-day service; an ordinary day removed
+        # means the timetable was replaced (Stagecoach's 63 and 70, December 2026).
+        pattern = [_stamp(d) for d in (start + timedelta(days=i) for i in range(days)) if _pattern_runs(cal, d)]
+        if any(exc.get(stamp) != "0" or stamp not in holidays for stamp in pattern):
             continue
         for stamp in entry["dates"]:
             if exc.get(stamp) == "0" and _pattern_runs(cal, _day(stamp)):
@@ -254,81 +271,168 @@ def _service_trips(timetable: dict) -> dict:
     return out
 
 
-def operator_trips(timetable: dict, noc: str, stamp: str, routes=None) -> int:
-    """How many of the operator's journeys run on the day; with `routes`, only
-    those routes' journeys."""
+def _wanted_routes(timetable: dict, entry: dict) -> set:
+    """The operator's route_ids an entry covers: those it names, or all of them."""
+    names, ids = set(entry.get("only_routes") or []), set(entry.get("only_route_ids") or [])
+    return {rid for rid, r in timetable["routes"].items() if r.get("noc") == entry["noc"]
+            and ((not names and not ids) or r.get("short_name") in names or rid in ids)}
+
+
+def _running(timetable: dict, routes: set, stamp: str) -> set:
+    """The trip_ids of those routes that run on the day."""
     calendar, calendar_dates = timetable["calendar"], timetable["calendar_dates"]
-    if routes is None:
-        return sum(n.get(noc, 0) for sid, n in _service_trips(timetable).items()
-                   if _runs(calendar.get(sid), calendar_dates.get(sid, {}), stamp))
-    wanted = {rid for rid, r in timetable["routes"].items()
-              if r.get("noc") == noc and r.get("short_name") in set(routes)}
-    return sum(1 for trip in timetable["trips"].values()
-               if trip.get("route_id") in wanted
-               and _runs(calendar.get(trip.get("service_id", "")),
-                         calendar_dates.get(trip.get("service_id", ""), {}), stamp))
+    runs = {}
+    out = set()
+    for tid, trip in timetable["trips"].items():
+        if trip.get("route_id") in routes:
+            sid = trip.get("service_id", "")
+            if sid not in runs:
+                runs[sid] = _runs(calendar.get(sid), calendar_dates.get(sid, {}), stamp)
+            if runs[sid]:
+                out.add(tid)
+    return out
 
 
-def run_like(timetable: dict, entry: dict) -> list:
-    """[service_id] now running on entry["date"] because it runs on entry["like_date"]."""
-    calendar, calendar_dates, trips = timetable["calendar"], timetable["calendar_dates"], timetable["trips"]
-    noc, day, like = entry["noc"], entry["date"], entry["like_date"]
-    held_back = set(entry.get("except_routes", []))
-    only = set(entry["only_routes"]) if entry.get("only_routes") else None
-    route = timetable["routes"]
-
-    # A journey the operator's data already runs on the day (same route, first
-    # stop and time) is not added again: at the stand-down share some are
-    # already there, and copying the whole reference day ran them twice.
+def _journeys(timetable: dict) -> dict:
+    """trip_id -> (route_id, first stop, its time): which bus it is, whatever
+    calendar it is on."""
     first = {}
     for stop_id, entries in (timetable.get("stop_times") or {}).items():
         for secs, tid, seq, *_ in entries:
             if tid not in first or seq < first[tid][0]:
                 first[tid] = (seq, stop_id, secs)
+    trips = timetable["trips"]
+    return {tid: (trips[tid].get("route_id", ""), stop, secs)
+            for tid, (_seq, stop, secs) in first.items() if tid in trips}
 
-    def journey(tid):
-        f = first.get(tid)
-        return (trips[tid].get("route_id", ""), f[1], f[2]) if f else None
 
-    already = {journey(t) for t, trip in trips.items()
-               if (route.get(trip.get("route_id", "")) or {}).get("noc") == noc
-               and _runs(calendar.get(trip.get("service_id", "")), calendar_dates.get(trip.get("service_id", ""), {}), day)
-               and journey(t) is not None}
+def _by_service(timetable: dict) -> dict:
+    """service_id -> [trip_id]."""
+    out = defaultdict(list)
+    for tid, trip in timetable["trips"].items():
+        out[trip.get("service_id", "")].append(tid)
+    return out
+
+
+def _free_name(timetable: dict, name: str) -> str:
+    """`name`, numbered if a service already uses it: a name in use would
+    overwrite another service's calendar."""
+    used = (set(timetable["calendar"]) | set(timetable["calendar_dates"])
+            | {t.get("service_id", "") for t in timetable["trips"].values()})
+    free, n = name, 2
+    while free in used:
+        free, n = f"{name}~{n}", n + 1
+    return free
+
+
+def _set_day(timetable: dict, sid: str, day: str, kind: str, stay: list, name: str) -> None:
+    """Make service `sid` run ("1") or not ("0") on `day`. The journeys in
+    `stay` keep the days they had: they move to an identical copy first."""
+    calendar, calendar_dates = timetable["calendar"], timetable["calendar_dates"]
+    if stay:
+        twin = _free_name(timetable, f"{sid}~{name}")
+        if sid in calendar:
+            calendar[twin] = dict(calendar[sid])
+        calendar_dates[twin] = dict(calendar_dates.get(sid, {}))
+        for tid in stay:
+            timetable["trips"][tid]["service_id"] = twin
+    calendar_dates.setdefault(sid, {})[day] = kind
+
+
+def _clock(text: str) -> int:
+    """"21:20" (or "24:15", past midnight) as seconds of the service day."""
+    hours, minutes = text.split(":")
+    return int(hours) * 3600 + int(minutes) * 60
+
+
+def take_off(timetable: dict, entry: dict, day: str, like: str) -> list | None:
+    """[service_id] taken off `day`, where the data gives the operator that
+    day the buses of `like` by mistake. None when a journey that day is not one
+    of `like`'s: the day has a timetable of its own, and is left alone."""
+    routes = _wanted_routes(timetable, entry)
+    journey = _journeys(timetable)
+    on_day, on_like = _running(timetable, routes, day), _running(timetable, routes, like)
+    if not {journey.get(t) for t in on_day} <= {journey.get(t) for t in on_like}:
+        return None
+    changed = []
+    for sid, tids in sorted(_by_service(timetable).items()):
+        if on_day.intersection(tids):
+            _set_day(timetable, sid, day, "0", [t for t in tids if t not in on_day], entry["id"])
+            changed.append(sid)
+    return changed
+
+
+def _shortened(timetable: dict, cut: dict, sid: str) -> None:
+    """Add to service `sid` a copy of each journey in `cut` ({trip_id: its last
+    bus entry}) that ends at the entry's `ends_at`, under its headsign."""
+    trips, stop_times = timetable["trips"], timetable["stop_times"]
+    calls = defaultdict(list)
+    for stop_id, entries in stop_times.items():
+        for e in entries:
+            if e[1] in cut:
+                calls[e[1]].append((e[2], stop_id, e))
+    for tid, bus in cut.items():
+        ends = [seq for seq, stop_id, _e in calls[tid] if stop_id == bus["ends_at"]]
+        if not ends:
+            log.warning("The %s from %s at %s does not call at %s: left out",
+                        bus["route"], bus["from"], bus["time"], bus["ends_at"])
+            continue
+        copy = f"{tid}~{sid}"
+        trips[copy] = {**trips[tid], "service_id": sid, "headsign": bus["headsign"]}
+        for seq, stop_id, e in calls[tid]:
+            if seq <= min(ends):
+                stop_times[stop_id].append((e[0], copy, *e[2:]))
+
+
+def run_like(timetable: dict, entry: dict) -> list:
+    """[service_id] now running on entry["date"] because it runs on entry["like_date"]."""
+    calendar, calendar_dates, trips = timetable["calendar"], timetable["calendar_dates"], timetable["trips"]
+    day, like, route = entry["date"], entry["like_date"], timetable["routes"]
+    wanted = _wanted_routes(timetable, entry)
+    held_back = set(entry.get("except_routes", []))
+    last = {(b["route"], b["from"]): b for b in entry.get("last_buses", [])}
+
+    # A journey the operator's data already runs on the day (same route, first
+    # stop and time) is not added again: at the stand-down share some are
+    # already there, and copying the whole reference day ran them twice.
+    journey = _journeys(timetable)
+    mine = {rid for rid, r in route.items() if r.get("noc") == entry["noc"]}
+    already = {journey.get(t) for t in _running(timetable, mine, day)} - {None}
 
     def is_held(tid):
-        name = (route.get(trips[tid].get("route_id", "")) or {}).get("short_name")
-        return (name in held_back or (only is not None and name not in only)
-                or journey(tid) in already)
+        rid = trips[tid].get("route_id", "")
+        return (rid not in wanted or route[rid].get("short_name") in held_back
+                or journey.get(tid) in already or tid in late or tid in cut)
 
-    used = set(calendar) | set(calendar_dates) | {t.get("service_id", "") for t in trips.values()}
+    # After the last bus the operator lists from a stop, nothing leaves it; the
+    # last one itself may stop short, and then only its shortened copy runs.
+    late, cut = set(), {}
+    if last:
+        for tid in _running(timetable, wanted, like):
+            bus = journey.get(tid)
+            end = last.get((route[trips[tid]["route_id"]].get("short_name"), bus[1])) if bus else None
+            if end is None or is_held(tid):
+                continue
+            if bus[2] > _clock(end["time"]):
+                late.add(tid)
+            elif bus[2] == _clock(end["time"]) and "ends_at" in end:
+                cut[tid] = end
 
-    by_service = defaultdict(list)
-    for tid, trip in trips.items():
-        by_service[trip.get("service_id", "")].append(tid)
     changed = []
-    for sid, tids in sorted(by_service.items()):
-        if any((route.get(trips[t].get("route_id", "")) or {}).get("noc") != noc for t in tids):
-            continue                    # never another operator's buses
+    for sid, tids in sorted(_by_service(timetable).items()):
         exc = calendar_dates.get(sid, {})
         if not _runs(calendar.get(sid), exc, like) or _runs(calendar.get(sid), exc, day):
             continue
         held = [t for t in tids if is_held(t)]
         if len(held) == len(tids):
             continue
-        if held:
-            # A fresh name: one already in use would overwrite another
-            # service's calendar.
-            twin, n = f"{sid}~{entry['id']}", 2
-            while twin in used:
-                twin, n = f"{sid}~{entry['id']}~{n}", n + 1
-            used.add(twin)
-            if sid in calendar:
-                calendar[twin] = dict(calendar[sid])
-            calendar_dates[twin] = dict(exc)
-            for t in held:
-                trips[t]["service_id"] = twin
-        calendar_dates.setdefault(sid, {})[day] = "1"
+        _set_day(timetable, sid, day, "1", held, entry["id"])
         changed.append(sid)
+    if cut:
+        short = _free_name(timetable, entry["id"])
+        calendar_dates[short] = {day: "1"}
+        _shortened(timetable, cut, short)
+        changed.append(short)
     return changed
 
 
@@ -359,11 +463,29 @@ def apply(timetable: dict, corrections: list | None = None) -> list:
             dates = list(entry["dates"])
         elif entry["kind"] == "drop_overlap_duplicates":
             dates = sorted({day for _sid, day in drop_overlap_duplicates(timetable, entry)})
+        elif entry["kind"] == "no_service":
+            noc = entry["noc"]
+            for day in entry["dates"]:
+                off = take_off(timetable, entry, day, entry["like_date"])
+                if not off:
+                    log.info("Correction %s: not applied on %s, %s", entry["id"], day,
+                             f"{noc} has a timetable of its own" if off is None else f"{noc} has no journeys")
+                    continue
+                trips = _service_trips(timetable)
+                row = tally[(day, entry["id"], noc)]
+                row[0].update(off)
+                row[1] += sum(trips[sid].get(noc, 0) for sid in off)
+                log.info("Correction %s: %d journeys of %s taken off %s", entry["id"], row[1], noc, day)
+            continue
         elif entry["kind"] in ("run_like", "notice"):
             day, like, noc = entry["date"], entry["like_date"], entry["noc"]
-            only = entry.get("only_routes")
-            on_day, on_like = (operator_trips(timetable, noc, day, only),
-                               operator_trips(timetable, noc, like, only))
+            wanted = _wanted_routes(timetable, entry)
+            on_like = len(_running(timetable, wanted, like))
+            if on_like and entry.get("instead_of") and \
+                    take_off(timetable, entry, day, entry["instead_of"]) is None:
+                log.info("Correction %s: not applied, %s has a timetable of its own on %s", entry["id"], noc, day)
+                continue
+            on_day = len(_running(timetable, wanted, day))
             if not on_like or on_day > entry["max_share"] * on_like:
                 log.info("Correction %s: not applied, %s's data has %d journeys on %s against %d on %s",
                          entry["id"], noc, on_day, day, on_like, like)

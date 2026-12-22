@@ -48,8 +48,13 @@ COVERAGE_DAYS = 14
 # New Year's Day that Stagecoach publishes only on its own site (the board says
 # so: data/timetable_corrections.json). New Year's Eve is not listed: its
 # Saturday service is restored by a correction, so a gap there is still a fault.
+# Compass runs no buses on Christmas Day or Boxing Day, and none of Stagecoach's
+# New Year's Day buses are in the data. Every such day in the corrections file
+# must be here, or the build that takes the wrong buses off would be refused.
 # Entries are dated, so each one lapses by itself.
 EXPECTED_GAPS = {
+    "COMT": {date(2026, 12, 25), date(2026, 12, 26)},
+    "SCSO": {date(2027, 1, 1)},
     ("SCSO", "700"): {date(2027, 1, 1)},
 }
 

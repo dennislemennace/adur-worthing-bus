@@ -1740,7 +1740,7 @@ def test_timetable_corrections_carry_their_evidence():
     _assert_unique_ids(entries, "timetable_corrections.json")
     for e in entries:
         assert e["kind"] in ("move_exception", "restore_only_day", "drop_overlap_duplicates",
-                             "run_like", "notice"), e["id"]
+                             "run_like", "notice", "no_service"), e["id"]
         for key in ("summary", "evidence", "data_version"):
             assert _nonempty_str(e.get(key)) and "\u2014" not in e[key], (e["id"], key)
         assert e["caveats"] and all(_nonempty_str(c) for c in e["caveats"]), e["id"]
@@ -1751,7 +1751,13 @@ def test_timetable_corrections_carry_their_evidence():
             # An operator's own page says how it runs the day: the operator, the day, the
             # day it is measured against, and how empty the data must be for it to apply.
             assert re.fullmatch(r"[A-Z]{4}", e["noc"]) and 0 < e["max_share"] < 1, e["id"]
-            dates = [e["date"], e["like_date"]]
+            dates = [e["date"], e["like_date"], *([e["instead_of"]] if "instead_of" in e else [])]
+            for bus in e.get("last_buses", []):
+                assert re.fullmatch(r"\d{2}:\d{2}", bus["time"]) and bus["route"] and bus["from"], e["id"]
+                assert ("ends_at" in bus) == ("headsign" in bus), f"{e['id']}: a bus that stops short says where"
+        elif e["kind"] == "no_service":
+            assert re.fullmatch(r"[A-Z]{4}", e["noc"]), e["id"]
+            dates = [*e["dates"], e["like_date"]]
         else:
             dates = e["dates"] if e["kind"] == "restore_only_day" else [e["from_date"], e["to_date"]]
         assert dates and all(re.fullmatch(r"20\d{6}", d) for d in dates), e["id"]
