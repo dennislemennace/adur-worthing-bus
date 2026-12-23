@@ -4,7 +4,7 @@
 
 Over Christmas and New Year the national timetable data does not always match
 what the bus companies say they will run. Where we can, our boards show what
-the companies' own Christmas pages say (read on 22 December 2026):
+the companies' own Christmas pages say (read on 22 and 23 December 2026):
 
 - **Christmas Eve:** Compass runs its school holiday timetable, with earlier
   last buses on the 37, 47 and 52. Metrobus's 270 and 272 run.
@@ -15,13 +15,11 @@ the companies' own Christmas pages say (read on 22 December 2026):
 - **New Year's Eve:** Stagecoach runs its Saturday timetable, with earlier last
   buses on the 701 and on routes from Chichester. Compass runs its school
   holiday timetable.
-- **New Year's Day: Stagecoach's buses do run, but our boards cannot show
-  them.** Its special timetables are not in the national data. The 700 between
-  Worthing and Brighton runs every 30 minutes: 07:00 to 19:00 from Worthing,
-  08:15 to 20:15 from Brighton. The 5, 11 and 701 run about every hour, and
-  the 700 between Chichester and Littlehampton about every 30 minutes. The full
-  times are on [Stagecoach's Christmas page][sc]. Compass runs its Sunday
-  timetable.
+- **New Year's Day:** round Worthing, Stagecoach runs only the 5, 11, 700 and
+  701, to special timetables that are not in the national data. We copied them
+  from [Stagecoach's Christmas page][sc]. The times at the main stops are
+  Stagecoach's. **The times at the stops in between are our estimate**, so allow
+  a few minutes. Compass runs its Sunday timetable.
 
 The rest of this page is the evidence for each change.
 
@@ -144,7 +142,7 @@ by 19 November 2026.
 | Thu 31 Dec | Compass: "normal School Holiday service" ([page][ct]) | 102 journeys, all Sunday's | those come off; the timetable of 18 February runs: 522 journeys |
 | Fri 1 Jan | Compass: "Sunday service only" ([page][ct]) | the 47 and 52, but no 37 or 37B | both run as on Sunday 27 December |
 | Fri 1 Jan | Metrobus: "Friday 1st January - Sunday service" ([page][mb], updated 17 Nov 2026) | no journeys against 913 on Sun 27 Dec | its 27 December calendars run |
-| Fri 1 Jan | Stagecoach South: "Special timetables on services 5, 11, 700 & 701" ([page][sc]) | no journeys | our boards cannot show them; the top of this page says how often they run |
+| Fri 1 Jan | Stagecoach South: "Special timetables on services 5, 11, 700 & 701" ([page][sc]) | no journeys on any of the four, against 292 on Sun 3 Jan | added 23 December from its own timetables, 134 journeys (below) |
 
 [sc]: https://www.stagecoachbus.com/promos-and-offers/south/christmas-and-new-year-bus-timetables
 [mb]: https://www.metrobus.co.uk/christmas
@@ -156,6 +154,18 @@ and 70 (Horsham, Haslemere and Guildford) looked like that: a newer one
 replaced it, so every weekday from 22 December had been taken out. The rule put
 back 25 December and 1 January, and this site listed 52 journeys on each day
 that will not run. A calendar that stops on any ordinary day is now left alone.
+
+**New Year's Day, from Stagecoach's own timetables.** Its page links one for
+each route (files dated 27 November 2026), giving the times at the main stops. We
+added every journey they print: 23 on the 5, 22 on the 11, 60 on the 700 and 29
+on the 701. The printed times are used as they are. Where a bus waits, the board
+gives the time it leaves. Each journey calls at its route's usual stops, and a
+stop between two printed ones keeps its usual share of the time between them, to
+the nearest minute. Checked by reading the finished timetable back against the
+four files: every time they print is there, apart from arrivals before a wait,
+and nothing else appears at those stops. The 69 and the 700s west of
+Littlehampton also run, but none of their stops is on our boards, so they are
+not added.
 
 **Corrected since the first check.** Stagecoach's Christmas Eve was missing on
 9 December (62 journeys). BODS's file of 22 December has it: 1,234 journeys,
@@ -180,9 +190,9 @@ routes on each day are the ones its [page][bh] lists, and the last buses we
 compared for Christmas Eve (routes 1, 2, 6, 25, 46 and 49) match.
 
 **Still missing.** These run, but are not in the data, and we have not added
-them:
+them. All but the last are outside the area our boards cover:
 
-- Stagecoach's New Year's Day buses: the 5, 11, 69, 700 and 701;
+- Stagecoach's 69, and its 700s west of Littlehampton, on New Year's Day;
 - its extra 700s between Chichester and Bognor Regis on New Year's Eve, from
   21:15 until after 04:00;
 - its 700 between Chichester, Havant and Portsmouth on 24 and 31 December;

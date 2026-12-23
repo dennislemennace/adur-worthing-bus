@@ -853,13 +853,14 @@ def test_a_build_no_worse_than_the_live_timetable_is_not_refused(tmp_path):
     assert "gh release download timetable-latest -p timetable.sqlite -O served-timetable.sqlite" in workflow
 
 
-def test_a_published_holiday_gap_does_not_refuse_the_build(tmp_path):
-    """The 700's New Year's Day runs to special timetables Stagecoach publishes
-    only on its own site, so no feed has it; a build should not be refused for
-    that day. Any other day missing is still a fault."""
+def test_a_published_holiday_gap_does_not_refuse_the_build(tmp_path, monkeypatch):
+    """A day an operator is known not to run (EXPECTED_GAPS) should not refuse a
+    build; here, the 700 on New Year's Day. Any other day missing is still a
+    fault."""
     from datetime import date
     import check_timetable
 
+    monkeypatch.setattr(check_timetable, "EXPECTED_GAPS", {("SCSO", "700"): {date(2027, 1, 1)}})
     served = _operators_db(tmp_path / "served.sqlite", end_date="20270101")
     candidate = _operators_db(tmp_path / "candidate.sqlite", end_date="20270101")
     for con in (served, candidate):  # Stagecoach's other routes run every day

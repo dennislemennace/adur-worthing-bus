@@ -221,22 +221,421 @@
       "expires": "2026-12-31"
     },
     {
-      "id": "stagecoach-2026-new-years-day-missing",
-      "kind": "notice",
+      "id": "stagecoach-2026-new-years-day-timetables",
+      "kind": "add_journeys",
       "noc": "SCSO",
       "date": "20270101",
-      "like_date": "20270103",
-      "max_share": 0.25,
-      "summary": "Stagecoach runs special New Year's Day timetables that are not in the national data, so its buses do not show here. The 700 runs about every 30 minutes, and the 5, 11 and 701 every hour. The last 700 leaves Worthing for Brighton at 19:00 and Brighton at 20:15. Stagecoach's Christmas page has the full times.",
-      "evidence": "Stagecoach South's Christmas page (no date shown; read 11 December 2026) gives New Year's Day in the Worthing, Brighton and Littlehampton section as \"Special timetables on services 5, 11, 700 & 701\", with timetables linked from the page. In our build of 9 December, Stagecoach South has no journeys on Friday 1 January, against 788 on Sunday 3 January. The timetables linked there (read 22 December) run the 700 from Worthing to Brighton every 30 minutes from 07:00 to 19:00 and from Brighton every 30 minutes from 08:15 to 20:15; the 5 every hour from Worthing, 08:30 to 18:30; the 11 every hour from Worthing, 08:37 to 18:37; and the 701 every hour from Lancing, 07:25 to 19:25.",
+      "sheets": [
+        {
+          "route": "5",
+          "route_id": "132899",
+          "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Timetables/South/Worthing/Christmas%202026/5%20WG%20NYD%20Public%20Timetable.pdf",
+          "calls": [
+            {
+              "stop": "4400WO0250",
+              "name": "Worthing, South Street(J)",
+              "times": "08:30 09:30 10:30 11:30 12:30 13:30 14:30 15:30 16:30 17:30 18:30"
+            },
+            {
+              "stop": "4400WO0230",
+              "name": "Worthing Station (Cross St)",
+              "times": "08:34 09:34 10:34 11:34 12:34 13:34 14:34 15:34 16:34 17:34 18:34"
+            },
+            {
+              "stop": "4400WO0236",
+              "name": "Broadwater, Church",
+              "times": "08:40 09:40 10:40 11:40 12:40 13:40 14:40 15:40 16:40 17:40 18:40"
+            },
+            {
+              "stop": "4400WO0030",
+              "name": "Durrington, Lamb Inn",
+              "times": "08:50 09:50 10:50 11:50 12:50 13:50 14:50 15:50 16:50 17:50 18:50"
+            },
+            {
+              "stop": "4400WO0528",
+              "name": "Durrington, Hobart Close",
+              "times": "08:57 09:57 10:57 11:57 12:57 13:57 14:57 15:57 16:57 17:57 18:57"
+            }
+          ]
+        },
+        {
+          "route": "5",
+          "route_id": "132899",
+          "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Timetables/South/Worthing/Christmas%202026/5%20WG%20NYD%20Public%20Timetable.pdf",
+          "calls": [
+            {
+              "stop": "4400WO0528",
+              "name": "Durrington, Hobart Close",
+              "times": "07:58 08:58 09:58 10:58 11:58 12:58 13:58 14:58 15:58 16:58 17:58 18:58"
+            },
+            {
+              "stop": "4400WO0013",
+              "name": "W.Durrington, Tesco adj",
+              "times": "08:06 09:06 10:06 11:06 12:06 13:06 14:06 15:06 16:06 17:06 18:06 19:06"
+            },
+            {
+              "stop": "4400WO0031",
+              "name": "Durrington, Lamb Inn",
+              "times": "08:13 09:13 10:13 11:13 12:13 13:13 14:13 15:13 16:13 17:13 18:13 19:13"
+            },
+            {
+              "stop": "4400WO0240",
+              "name": "Broadwater, Church",
+              "times": "08:23 09:23 10:23 11:23 12:23 13:23 14:23 15:23 16:23 17:23 18:23 19:23"
+            },
+            {
+              "stop": "4400WO0229",
+              "name": "Worthing Station (Outside)",
+              "times": "08:29 09:29 10:29 11:29 12:29 13:29 14:29 15:29 16:29 17:29 18:29 19:29"
+            },
+            {
+              "stop": "4400WO0247",
+              "name": "Worthing, South Street(K)",
+              "times": "08:34 09:34 10:34 11:34 12:34 13:34 14:34 15:34 16:34 17:34 18:34 19:34"
+            }
+          ]
+        },
+        {
+          "route": "11",
+          "route_id": "132905",
+          "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Timetables/South/Worthing/Christmas%202026/11%20WG%20NYD%20Public%20Timetable.pdf",
+          "calls": [
+            {
+              "stop": "4400WO0247",
+              "name": "Worthing, South Street (K)",
+              "times": "08:37 09:37 10:37 11:37 12:37 13:37 14:37 15:37 16:37 17:37 18:37"
+            },
+            {
+              "stop": "4400WO0284",
+              "name": "Goring Road, Wallace Ave",
+              "times": "08:47 09:47 10:47 11:47 12:47 13:47 14:47 15:47 16:47 17:47 18:47"
+            },
+            {
+              "stop": "4400WO0306",
+              "name": "Goring, Aldsworth Ave Shops",
+              "times": "08:53 09:53 10:53 11:53 12:53 13:53 14:53 15:53 16:53 17:53 18:53"
+            },
+            {
+              "stop": "4400LH0162",
+              "name": "Ferring, War Memorial",
+              "times": "08:57 09:57 10:57 11:57 12:57 13:57 14:57 15:57 16:57 17:57 18:57"
+            },
+            {
+              "stop": "4400LH0113",
+              "name": "E.Preston, Arun Court",
+              "times": "09:09 10:09 11:09 12:09 13:09 14:09 15:09 16:09 17:09 18:09 19:09"
+            },
+            {
+              "stop": "4400LH0019",
+              "name": "Rustington Shops, The Street",
+              "times": "09:18 10:18 11:18 12:18 13:18 14:18 15:18 16:18 17:18 18:18 19:18"
+            },
+            {
+              "stop": "4400LH1700",
+              "name": "Anchor Springs Temporary Stop A",
+              "times": "09:25 10:25 11:25 12:25 13:25 14:25 15:25 16:25 17:25 18:25 19:25"
+            }
+          ]
+        },
+        {
+          "route": "11",
+          "route_id": "132905",
+          "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Timetables/South/Worthing/Christmas%202026/11%20WG%20NYD%20Public%20Timetable.pdf",
+          "calls": [
+            {
+              "stop": "4400LH1700",
+              "name": "Anchor Springs Temporary Stop A",
+              "times": "09:32 10:32 11:32 12:32 13:32 14:32 15:32 16:32 17:32 18:32 19:32"
+            },
+            {
+              "stop": "4400LH0018",
+              "name": "Rustington Shops, The Street",
+              "times": "09:40 10:40 11:40 12:40 13:40 14:40 15:40 16:40 17:40 18:40 19:40"
+            },
+            {
+              "stop": "4400LH0114",
+              "name": "E.Preston, Arun Court",
+              "times": "09:48 10:48 11:48 12:48 13:48 14:48 15:48 16:48 17:48 18:48 19:48"
+            },
+            {
+              "stop": "4400LH0679",
+              "name": "Ferring, War Memorial",
+              "times": "10:00 11:00 12:00 13:00 14:00 15:00 16:00 17:00 18:00 19:00 20:00"
+            },
+            {
+              "stop": "4400WO0307",
+              "name": "Goring, Aldsworth Ave Shops",
+              "times": "10:04 11:04 12:04 13:04 14:04 15:04 16:04 17:04 18:04 19:04 20:04"
+            },
+            {
+              "stop": "4400WO0285",
+              "name": "Goring Road, Wallace Ave",
+              "times": "10:11 11:11 12:11 13:11 14:11 15:11 16:11 17:11 18:11 19:11 20:11"
+            },
+            {
+              "stop": "4400WO0248",
+              "name": "Worthing, South Street (M)",
+              "times": "10:23 11:23 12:23 13:23 14:23 15:23 16:23 17:23 18:23 19:23 20:23"
+            }
+          ]
+        },
+        {
+          "route": "700",
+          "route_id": "132921",
+          "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Timetables/South/Worthing/Christmas%202026/700%20WG%20NYD%20Public%20Timetable.pdf",
+          "calls": [
+            {
+              "stop": "4400WO0013",
+              "name": "W.Durrington, Tesco adj",
+              "times": "- 07:00 - 08:00 08:30 09:00 09:30 10:00 10:30 11:00 11:30 12:00 12:30 13:00 13:30 14:00 14:30 15:00 15:30 16:00 16:30 17:00 17:30 18:00 18:30 18:45 19:05 19:35 20:05 20:35"
+            },
+            {
+              "stop": "4400WO0285",
+              "name": "Goring Road, Wallace Ave",
+              "times": "- 07:12 - 08:12 08:42 09:12 09:42 10:12 10:42 11:12 11:42 12:12 12:42 13:12 13:42 14:12 14:42 15:12 15:42 16:12 16:42 17:12 17:42 18:12 18:42 18:53 19:13 19:43 20:13 20:43"
+            },
+            {
+              "stop": "4400WO0254",
+              "name": "Worthing, M Parade (G) Arr",
+              "times": "- 07:25 - 08:25 08:55 09:25 09:55 10:25 10:55 11:25 11:55 12:25 12:55 13:25 13:55 14:25 14:55 15:25 15:55 16:25 16:55 17:25 17:55 18:25 18:55 19:00 19:20 19:50 20:20 20:50"
+            },
+            {
+              "stop": "4400WO0254",
+              "name": "Worthing, M Parade (G) Dep",
+              "times": "07:00 07:30 08:00 08:30 09:00 09:30 10:00 10:30 11:00 11:30 12:00 12:30 13:00 13:30 14:00 14:30 15:00 15:30 16:00 16:30 17:00 17:30 18:00 18:30 19:00 - - - - -"
+            },
+            {
+              "stop": "4400AD0064",
+              "name": "The New Sussex Hotel",
+              "times": "07:11 07:41 08:11 08:41 09:11 09:41 10:11 10:41 11:11 11:41 12:11 12:41 13:11 13:41 14:11 14:41 15:11 15:41 16:11 16:41 17:11 17:41 18:11 18:41 19:11 - - - - -"
+            },
+            {
+              "stop": "4400AD0204",
+              "name": "Shoreham, High Street",
+              "times": "07:21 07:51 08:21 08:51 09:21 09:51 10:21 10:51 11:21 11:51 12:21 12:51 13:21 13:51 14:21 14:51 15:21 15:51 16:21 16:51 17:21 17:51 18:21 18:51 19:21 - - - - -"
+            },
+            {
+              "stop": "149000006115",
+              "name": "Portslade, A259-StationRd",
+              "times": "07:36 08:06 08:36 09:06 09:36 10:06 10:36 11:06 11:36 12:06 12:36 13:06 13:36 14:06 14:36 15:06 15:36 16:06 16:36 17:06 17:36 18:06 18:36 19:06 19:36 - - - - -"
+            },
+            {
+              "stop": "149000006099",
+              "name": "Hove, King Alfred",
+              "times": "07:43 08:13 08:43 09:13 09:43 10:13 10:43 11:13 11:43 12:13 12:43 13:13 13:43 14:13 14:43 15:13 15:43 16:13 16:43 17:13 17:43 18:13 18:43 19:13 19:43 - - - - -"
+            },
+            {
+              "stop": "149000007828",
+              "name": "Brighton, Old Steine (S3)",
+              "times": "08:00 08:30 09:00 09:30 10:00 10:30 11:00 11:30 12:00 12:30 13:00 13:30 14:00 14:30 15:00 15:30 16:00 16:30 17:00 17:30 18:00 18:30 19:00 19:30 20:00 - - - - -"
+            }
+          ]
+        },
+        {
+          "route": "700",
+          "route_id": "132921",
+          "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Timetables/South/Worthing/Christmas%202026/700%20WG%20NYD%20Public%20Timetable.pdf",
+          "calls": [
+            {
+              "stop": "149000007828",
+              "name": "Brighton, Old Steine (S3)",
+              "times": "- - - - - 08:15 08:45 09:15 09:45 10:15 10:45 11:15 11:45 12:15 12:45 13:15 13:45 14:15 14:45 15:15 15:45 16:15 16:45 17:15 17:45 18:15 18:45 19:15 19:45 20:15"
+            },
+            {
+              "stop": "149000007990",
+              "name": "Brighton Churchill Sq(C5)",
+              "times": "- - - - - 08:23 08:53 09:23 09:53 10:23 10:53 11:23 11:53 12:23 12:53 13:23 13:53 14:23 14:53 15:23 15:53 16:23 16:53 17:23 17:53 18:23 18:53 19:23 19:53 20:23"
+            },
+            {
+              "stop": "149000007099",
+              "name": "Hove, King Alfred",
+              "times": "- - - - - 08:35 09:05 09:35 10:05 10:35 11:05 11:35 12:05 12:35 13:05 13:35 14:05 14:35 15:05 15:35 16:05 16:35 17:05 17:35 18:05 18:35 19:05 19:35 20:03 20:33"
+            },
+            {
+              "stop": "149000007115",
+              "name": "Portslade, A259-StationRd",
+              "times": "- - - - - 08:42 09:12 09:42 10:12 10:42 11:12 11:42 12:12 12:42 13:12 13:42 14:12 14:42 15:12 15:42 16:12 16:42 17:12 17:42 18:12 18:42 19:12 19:42 20:09 20:39"
+            },
+            {
+              "stop": "4400AD0203",
+              "name": "Shoreham, High Street",
+              "times": "- - - - - 08:57 09:27 09:57 10:27 10:57 11:27 11:57 12:27 12:57 13:27 13:57 14:27 14:57 15:27 15:57 16:27 16:57 17:27 17:56 18:26 18:56 19:26 19:56 20:21 20:51"
+            },
+            {
+              "stop": "4400AD0063",
+              "name": "S.Lancing, New Sussex Hotel",
+              "times": "- - - - - 09:07 09:37 10:07 10:37 11:07 11:37 12:07 12:37 13:07 13:37 14:07 14:37 15:07 15:37 16:07 16:37 17:07 17:37 18:05 18:35 19:05 19:35 20:05 20:30 21:00"
+            },
+            {
+              "stop": "4400WO0255",
+              "name": "Worthing, M Parade (D) Arr",
+              "times": "- - - - - 09:20 09:50 10:20 10:50 11:20 11:50 12:20 12:50 13:20 13:50 14:20 14:50 15:20 15:50 16:20 16:50 17:20 17:50 18:15 18:45 19:15 19:45 20:15 20:40 21:10"
+            },
+            {
+              "stop": "4400WO0255",
+              "name": "Worthing, M Parade (D) Dep",
+              "times": "06:40 07:40 08:10 08:40 09:10 09:25 09:55 10:25 10:55 11:25 11:55 12:25 12:55 13:25 13:55 14:25 14:55 15:25 15:55 16:25 16:55 17:25 17:55 18:20 18:45 19:15 19:45 20:15 - -"
+            },
+            {
+              "stop": "4400WO0284",
+              "name": "Goring Road, Wallace Ave",
+              "times": "06:48 07:48 08:18 08:48 09:18 09:36 10:06 10:36 11:06 11:36 12:06 12:36 13:06 13:36 14:06 14:36 15:06 15:36 16:06 16:36 17:06 17:36 18:06 18:31 18:53 19:23 19:53 20:23 - -"
+            },
+            {
+              "stop": "4400WO0013",
+              "name": "W.Durrington, Tesco adj",
+              "times": "06:57 07:57 08:27 08:57 09:27 09:47 10:17 10:47 11:17 11:47 12:17 12:47 13:17 13:47 14:17 14:47 15:17 15:47 16:17 16:47 17:17 17:47 18:17 18:42 19:02 19:32 20:02 20:32 - -"
+            }
+          ]
+        },
+        {
+          "route": "701",
+          "route_id": "114317",
+          "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Timetables/South/Worthing/Christmas%202026/701%20WG%20NYD%20Public%20Timetable.pdf",
+          "calls": [
+            {
+              "stop": "4400AD0108",
+              "name": "Lancing, Crabtree Parade",
+              "times": "- 07:25 08:25 09:25 10:25 11:25 12:25 13:25 14:25 15:25 16:25 17:25 18:25 19:25"
+            },
+            {
+              "stop": "4400AD0117",
+              "name": "Lancing, Station",
+              "times": "- 07:28 08:28 09:28 10:28 11:28 12:28 13:28 14:28 15:28 16:28 17:28 18:28 19:28"
+            },
+            {
+              "stop": "4400AD0187",
+              "name": "Lancing, Berriedale Drive",
+              "times": "- 07:33 08:33 09:33 10:33 11:33 12:33 13:33 14:33 15:33 16:33 17:33 18:33 19:33"
+            },
+            {
+              "stop": "4400WO0397",
+              "name": "Worthing, Hospital",
+              "times": "- 07:44 08:44 09:44 10:44 11:44 12:44 13:44 14:44 15:44 16:44 17:44 18:44 19:44"
+            },
+            {
+              "stop": "4400WO0256",
+              "name": "Worthing, M Parade (C) Arr",
+              "times": "- 07:50 08:50 09:50 10:50 11:50 12:50 13:50 14:50 15:50 16:50 17:50 18:50 19:50"
+            },
+            {
+              "stop": "4400WO0256",
+              "name": "Worthing, M Parade (C) Dep",
+              "times": "06:55 07:55 08:55 09:55 10:55 11:55 12:55 13:55 14:55 15:55 16:55 17:55 18:55 19:55"
+            },
+            {
+              "stop": "4400WO0284",
+              "name": "Goring Road, Wallace Ave",
+              "times": "07:07 08:07 09:07 10:07 11:07 12:07 13:07 14:07 15:07 16:07 17:07 18:07 19:07 20:07"
+            },
+            {
+              "stop": "4400WO0306",
+              "name": "Goring, Aldsworth Ave Shops",
+              "times": "07:14 08:14 09:14 10:14 11:14 12:14 13:14 14:14 15:14 16:14 17:14 18:14 19:14 20:14"
+            },
+            {
+              "stop": "4400LH0019",
+              "name": "Rustington Shops, The Street",
+              "times": "07:29 08:29 09:29 10:29 11:29 12:29 13:29 14:29 15:29 16:29 17:29 18:29 19:29 -"
+            },
+            {
+              "stop": "4400LH1701",
+              "name": "Anchor Springs",
+              "times": "07:41 08:41 09:41 10:41 11:41 12:41 13:41 14:41 15:41 16:41 17:41 18:41 19:41 -"
+            },
+            {
+              "stop": "4400LH1701",
+              "name": "Anchor Springs",
+              "times": "07:46 08:46 09:46 10:46 11:46 12:46 13:46 14:46 15:46 16:46 17:46 18:46 19:46 -"
+            },
+            {
+              "stop": "4400LH1723",
+              "name": "Wick, Water Lane",
+              "times": "07:48 08:48 09:48 10:48 11:48 12:48 13:48 14:48 15:48 16:48 17:48 18:48 19:48 -"
+            }
+          ]
+        },
+        {
+          "route": "701",
+          "route_id": "114317",
+          "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Timetables/South/Worthing/Christmas%202026/701%20WG%20NYD%20Public%20Timetable.pdf",
+          "calls": [
+            {
+              "stop": "4400LH1723",
+              "name": "Wick, Water Lane",
+              "times": "- - 07:49 08:49 09:49 10:49 11:49 12:49 13:49 14:49 15:49 16:49 17:49 18:49 19:49"
+            },
+            {
+              "stop": "4400LH1700",
+              "name": "Anchor Springs",
+              "times": "- - 07:57 08:57 09:57 10:57 11:57 12:57 13:57 14:57 15:57 16:57 17:57 18:57 19:57"
+            },
+            {
+              "stop": "4400LH1700",
+              "name": "Anchor Springs",
+              "times": "- - 08:02 09:02 10:02 11:02 12:02 13:02 14:02 15:02 16:02 17:02 18:02 19:02 20:02"
+            },
+            {
+              "stop": "4400LH0018",
+              "name": "Rustington Shops, The Street",
+              "times": "- - 08:13 09:13 10:13 11:13 12:13 13:13 14:13 15:13 16:13 17:13 18:13 19:13 20:13"
+            },
+            {
+              "stop": "4400LH0146",
+              "name": "Roundstone Garden Centre",
+              "times": "- - 08:20 09:20 10:20 11:20 12:20 13:20 14:20 15:20 16:20 17:20 - - -"
+            },
+            {
+              "stop": "4400WO0307",
+              "name": "Goring, Aldsworth Ave Shops",
+              "times": "- 07:29 08:29 09:29 10:29 11:29 12:29 13:29 14:29 15:29 16:29 17:29 18:29 19:29 20:29"
+            },
+            {
+              "stop": "4400WO0285",
+              "name": "Goring Road, Wallace Ave",
+              "times": "- 07:37 08:37 09:37 10:37 11:37 12:37 13:37 14:37 15:37 16:37 17:37 18:37 19:37 20:37"
+            },
+            {
+              "stop": "4400WO0252",
+              "name": "Worthing, M Parade (F) Arr",
+              "times": "- 07:50 08:50 09:50 10:50 11:50 12:50 13:50 14:50 15:50 16:50 17:50 18:50 19:50 20:50"
+            },
+            {
+              "stop": "4400WO0252",
+              "name": "Worthing, M Parade (F) Dep",
+              "times": "06:55 07:55 08:55 09:55 10:55 11:55 12:55 13:55 14:55 15:55 16:55 17:55 18:55 - -"
+            },
+            {
+              "stop": "4400WO0396",
+              "name": "Worthing, Hospital",
+              "times": "06:59 07:59 08:59 09:59 10:59 11:59 12:59 13:59 14:59 15:59 16:59 17:59 18:59 - -"
+            },
+            {
+              "stop": "4400AD0188",
+              "name": "Lancing, Berriedale Drive",
+              "times": "07:11 08:11 09:11 10:11 11:11 12:11 13:11 14:11 15:11 16:11 17:11 18:11 19:11 - -"
+            },
+            {
+              "stop": "4400AD0108",
+              "name": "Lancing, Crabtree Parade",
+              "times": "07:20 08:20 09:20 10:20 11:20 12:20 13:20 14:20 15:20 16:20 17:20 18:20 19:20 - -"
+            }
+          ]
+        }
+      ],
+      "summary": "On New Year's Day Stagecoach runs only its 5, 11, 700 and 701 in this area. The national timetable data leaves them out, so we took the times from Stagecoach's own New Year's Day timetables. Between the main stops, the times are our estimate.",
+      "evidence": "Stagecoach's Christmas and New Year page (read 23 December 2026) gives 1 January in its Worthing, Brighton and Littlehampton section as \"Special timetables on services 5, 11, 700 & 701\", and links a timetable for each (files dated 27 November 2026). BODS's south-east GTFS of 22 December, still its latest on 23 December, has no journey on any of the four that day, against 292 on Sunday 3 January. The timetables print 134 journeys: 23 on the 5, 22 on the 11, 60 on the 700 and 29 on the 701. Every stop they print is a timing point of the same route in the data, with the same stop letter: J, K and M in South Street, Worthing; C, D, F and G on Marine Parade, Worthing; S3 at Old Steine and C5 at Churchill Square, Brighton.",
       "caveats": [
-        "Nothing is changed: the special timetables are on Stagecoach's page, not in the data.",
-        "Stands down by itself when BODS's data gives Stagecoach South more than a quarter of its 3 January journeys on 1 January."
+        "Only the times at the stops Stagecoach prints are its own. A stop in between keeps its usual share of the time between the printed ones, to the nearest minute.",
+        "The timetables do not list the stops in between. We assume each journey calls at its route's usual ones.",
+        "The 5 is printed from Worthing as far as Tesco in West Durrington. It passes Hobart Close first and Tesco on the way back, so, as on other days, Tesco is part of our journey back to Worthing.",
+        "Stagecoach's 69 and its 700s west of Littlehampton also run on New Year's Day. None of their stops is on our boards, so they are not added.",
+        "A route is left alone once BODS's data has any journey on it that day. If a printed journey stops fitting its route's stops, none of the four is added, and the release check keeps the timetable already on the site."
       ],
       "source_url": "https://www.stagecoachbus.com/promos-and-offers/south/christmas-and-new-year-bus-timetables",
       "url": "https://github.com/dennislemennace/adur-worthing-bus/blob/main/docs/reliability/bods-2026-holiday-conversion.md",
-      "checked_on": "2026-12-22",
-      "data_version": "Our timetable build of 2026-12-09 from BODS's south_east GTFS (the build does not record BODS's feed_version)",
+      "checked_on": "2026-12-23",
+      "data_version": "BODS south_east GTFS feed_version 20261222_051046",
       "expires": "2027-01-01"
     },
     {

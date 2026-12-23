@@ -27,6 +27,9 @@ Checked again 22 December 2026, days the data fills with the wrong buses:
 * Stagecoach South: an older weekday timetable for the 63 and 70, replaced
   before Christmas, was taken for a Christmas Day service and put back.
 
+And 23 December 2026: Stagecoach's New Year's Day timetables for the 5, 11, 700
+and 701 are on its website only, so they are added from there (`add_journeys`).
+
 Run with:  pytest tests/test_timetable_operator_days.py
 """
 
@@ -357,6 +360,132 @@ def test_a_day_an_operator_does_not_run_is_no_reason_to_refuse_the_build():
         if e["noc"] in check_timetable.REQUIRED:
             days = {date(int(d[:4]), int(d[4:6]), int(d[6:])) for d in e["dates"]}
             assert days <= check_timetable.EXPECTED_GAPS.get(e["noc"], set()), e["id"]
-    assert date(2027, 1, 1) in check_timetable.EXPECTED_GAPS.get("SCSO", set()), \
-        "Stagecoach's New Year's Day timetables are not in the data, so a build without them is no worse"
-    assert date(2026, 12, 31) not in check_timetable.EXPECTED_GAPS.get("SCSO", set())
+    for day in (date(2026, 12, 31), date(2027, 1, 1)):
+        assert day not in check_timetable.EXPECTED_GAPS.get("SCSO", set()), \
+            "corrections put Stagecoach's buses back on both days, so a build without them is a fault"
+
+
+# ── Days only the operator's own sheets give (checked 23 December 2026) ──────
+
+H = 3600
+
+
+def _coast():
+    """Stagecoach's 700 on an ordinary Sunday, timed at A, C and E. It waits
+    five minutes at C. One bus an evening leaves D out; one ends at C. One in
+    the morning has its stops in between at the minute of the last timing point,
+    as a few in the national file do. There is nothing at all on New Year's Day."""
+    usual = [("A", 0, 1), ("B", 240, 0), ("C", 900, 1), ("D", 1080, 0), ("E", 1500, 1)]
+    odd = [("A", 0, 1), ("B", 0, 0), ("C", 900, 1), ("D", 900, 0), ("E", 1500, 1)]
+    runs = {"nine": (9 * H, odd), "noon": (12 * H, usual), "two": (14 * H, usual),
+            "eve": (19 * H, [c for c in usual if c[0] != "D"]),
+            "part": (21 * H, [("A", 0, 1), ("B", 240, 0), ("C", 600, 1)])}
+    tt = {"routes": {"S700": {"noc": "SCSO", "short_name": "700"}, "S5": {"noc": "SCSO", "short_name": "5"}},
+          "trips": {t: {"route_id": "S700", "service_id": "SUN", "headsign": "E" if t != "part" else "C",
+                        "shape_id": "line", "block_id": "bus 1"} for t in runs},
+          "calendar": {"SUN": _cal("20261127", "20270827", sunday="1")}, "calendar_dates": {},
+          "stop_times": {s: [] for s in "ABCDE"}}
+    for t, (start, calls) in runs.items():
+        for seq, (stop, after, timed) in enumerate(calls):
+            tt["stop_times"][stop].append((start + after, t, seq, timed))
+    return tt
+
+
+def _sheet(*rows, route="S700"):
+    return {"id": "scso-nyd", "kind": "add_journeys", "noc": "SCSO", "date": "20270101", "summary": "From its sheets.",
+            "url": "u", "sheets": [{"route": "700", "route_id": route,
+                                    "calls": [{"stop": stop, "name": stop, "times": times} for stop, times in rows]}]}
+
+
+def _printed_calls(tt, day="20270101"):
+    """{first time: [(stop, hh:mm, timing point)]} of what runs on the day."""
+    out = {}
+    for t in _on(tt, day, "SCSO"):
+        calls = sorted((e[2], s, e[0], e[3]) for s, es in tt["stop_times"].items() for e in es if e[1] == t)
+        assert [c[0] for c in calls] == list(range(len(calls))), "numbered from its own first stop"
+        clock = [(s, f"{x // H:02d}:{x % H // 60:02d}", tp) for _q, s, x, tp in calls]
+        out[clock[0][1]] = clock
+    return out
+
+
+def test_an_operators_own_sheet_fills_a_day_its_data_leaves_empty():
+    """New Year's Day 2027: Stagecoach's 5, 11, 700 and 701 run to timetables
+    that are only on its website. A printed time is shown as printed; a stop in
+    between keeps its usual share of the time between the printed ones."""
+    tt = _coast()
+    before = copy.deepcopy(tt)
+    rows = tc.apply(tt, [_sheet(("A", "09:00 -     11:00"), ("C", "09:10 -     11:12"), ("C", "09:15 10:15 -"),
+                                ("E", "09:25 10:35 -"))])
+    got = _printed_calls(tt)
+    # The usual 15 minutes from leaving A to leaving C, and 10 from C to E.
+    assert got["09:00"] == [("A", "09:00", 1), ("B", "09:04", 0), ("C", "09:15", 1), ("D", "09:18", 0), ("E", "09:25", 1)]
+    # It starts at C, and takes twice as long as usual to E.
+    assert got["10:15"] == [("C", "10:15", 1), ("D", "10:21", 0), ("E", "10:35", 1)]
+    # It ends at C, so its stops and its destination are those of the bus that does.
+    assert got["11:00"] == [("A", "11:00", 1), ("B", "11:05", 0), ("C", "11:12", 1)]
+    assert len(got) == 3 and [(r["date"], r["id"], r["noc"], r["trips"]) for r in rows] == \
+        [("20270101", "scso-nyd", "SCSO", 3)]
+    by_end = {tt["trips"][t]["headsign"] for t in _on(tt, "20270101", "SCSO")}
+    assert by_end == {"C", "E"}
+    for t in _on(tt, "20270101", "SCSO"):
+        assert "block_id" not in tt["trips"][t], "nothing says which bus works it"
+        assert tt["trips"][t]["shape_id"] == "line"
+    assert _printed_calls(tt, "20270103") == _printed_calls(before, "20270103"), "no other day changes"
+    assert {t: tt["trips"][t] for t in before["trips"]} == before["trips"]
+
+
+def test_a_stop_is_never_timed_after_the_bus_is_due_at_the_next_printed_one():
+    """A wait printed as an arrival and a departure belongs to that stop alone:
+    here the usual share would put B at 09:04, after the bus is already at C."""
+    tt = _coast()
+    tc.apply(tt, [_sheet(("A", "09:00"), ("C", "09:03"), ("C", "09:15"), ("E", "09:25"))])
+    assert _printed_calls(tt)["09:00"][:3] == [("A", "09:00", 1), ("B", "09:03", 0), ("C", "09:15", 1)]
+
+
+def test_a_dash_between_printed_times_means_the_bus_does_not_call():
+    """Stagecoach's evening 701s leave out Roundstone Garden Centre. The dash
+    says so, and only a pattern without the stop will do."""
+    tt = _coast()
+    tc.apply(tt, [_sheet(("A", "09:00 18:00"), ("C", "09:15 18:15"), ("D", "09:18 -"), ("E", "09:25 18:25"))])
+    got = _printed_calls(tt)
+    assert [c[0] for c in got["09:00"]] == list("ABCDE")
+    assert [c[0] for c in got["18:00"]] == list("ABCE")
+
+
+def test_a_route_the_data_already_runs_that_day_is_left_to_the_data():
+    tt = _coast()
+    tt["calendar_dates"]["SUN"] = {"20270101": "1"}
+    before = copy.deepcopy(tt)
+    assert tc.apply(tt, [_sheet(("A", "09:00"), ("E", "09:25"))]) == []
+    assert tt == before
+
+
+def test_a_sheet_that_no_longer_fits_the_route_adds_nothing():
+    """If Stagecoach moved a stop, some of the sheet could not be placed. A day
+    with part of its buses reads as the whole day, so none are added; the
+    release check then keeps the timetable already on the site, which has them."""
+    import check_timetable
+    tt = _coast()
+    before = copy.deepcopy(tt)
+    for rows in ((("A", "09:00 10:00"), ("X", "09:15 -"), ("E", "09:25 10:25")),    # an unknown stop
+                 (("E", "09:00 10:00"), ("A", "09:25 -")),                          # the wrong way round
+                 (("A", "09:00 10:00"), ("D", "09:15 -"), ("E", "- 10:25"))):       # nothing ends at D
+        assert tc.apply(tt, [_sheet(*rows)]) == [], rows
+        assert tt == before, rows
+    for key in ("SCSO", ("SCSO", "700")):
+        assert date(2027, 1, 1) not in check_timetable.EXPECTED_GAPS.get(key, set()), key
+
+
+def test_the_new_years_day_sheets_are_whole():
+    """data/timetable_corrections.json, the four sheets as printed: a time or a
+    dash for every journey in every row, and no journey running backwards."""
+    (entry,) = [e for e in tc.load() if e["kind"] == "add_journeys"]
+    assert (entry["date"], entry["noc"]) == ("20270101", "SCSO")
+    journeys = {}
+    for sheet in entry["sheets"]:
+        assert len({len(c["times"].split()) for c in sheet["calls"]}) == 1, sheet["route"]
+        for times, _left_out in tc._printed_journeys(sheet["calls"]):
+            clock = [x for pair in times.values() for x in pair]
+            assert clock == sorted(clock) and len(times) > 1 and clock[-1] < 24 * H, (sheet["route"], clock)
+            journeys[sheet["route"]] = journeys.get(sheet["route"], 0) + 1
+    assert journeys == {"5": 23, "11": 22, "700": 60, "701": 29}

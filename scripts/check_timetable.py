@@ -43,19 +43,15 @@ MAX_ZERO_LENGTH_TRIP_FRACTION = 0.02
 REQUIRED = ("BHBC", "SCSO", "COMT", "METR", ("SCSO", "700"))
 COVERAGE_DAYS = 14
 
-# Days an operator or route is known not to appear in the open data, so its
-# gap is expected rather than a broken feed. The 700 runs special timetables on
-# New Year's Day that Stagecoach publishes only on its own site (the board says
-# so: data/timetable_corrections.json). New Year's Eve is not listed: its
-# Saturday service is restored by a correction, so a gap there is still a fault.
-# Compass runs no buses on Christmas Day or Boxing Day, and none of Stagecoach's
-# New Year's Day buses are in the data. Every such day in the corrections file
-# must be here, or the build that takes the wrong buses off would be refused.
+# Days an operator or route is known not to run, so its gap is expected rather
+# than a broken feed. Compass runs no buses on Christmas Day or Boxing Day. Every
+# such day in the corrections file (data/timetable_corrections.json) must be
+# here, or the build that takes the wrong buses off would be refused. Stagecoach
+# on New Year's Eve and New Year's Day is not listed: corrections put its buses
+# on, so a build without them is a fault, and the live timetable is kept.
 # Entries are dated, so each one lapses by itself.
 EXPECTED_GAPS = {
     "COMT": {date(2026, 12, 25), date(2026, 12, 26)},
-    "SCSO": {date(2027, 1, 1)},
-    ("SCSO", "700"): {date(2027, 1, 1)},
 }
 
 

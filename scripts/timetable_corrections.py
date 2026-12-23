@@ -66,6 +66,17 @@ bods-2026-holiday-conversion.md):
     listed that day is also one of ``like_date``'s, the sign of the mistake: a
     timetable of the day's own is left alone.
 
+``add_journeys``
+    The operator's timetable for ``date`` is on its own website but not in its
+    data. ``sheets`` holds it as printed: a row per timing point, a time or a
+    dash per journey, and two rows for a stop where the bus waits (arrives,
+    leaves). Each journey takes the stops, line and destination of the route's
+    commonest pattern that calls at its printed stops and ends at the last of
+    them; a stop in between keeps its usual share of the time. A route with any
+    journey of its own in the data that day is left alone. Unless every journey
+    fits a pattern, none is added: a day with part of its buses would read as
+    the whole day.
+
 ``notice``
     The operator's day cannot be rebuilt from its data (a Saturday service with
     an early finish; special timetables): nothing is changed, and the day is
@@ -86,7 +97,9 @@ import json
 import logging
 from collections import Counter, defaultdict
 from datetime import date, timedelta
+from itertools import pairwise
 from pathlib import Path
+from statistics import median
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "timetable_corrections.json"
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
@@ -436,6 +449,88 @@ def run_like(timetable: dict, entry: dict) -> list:
     return changed
 
 
+def _printed_journeys(calls: list) -> list:
+    """The journeys of a printed timetable, one per column: its stops in order
+    as {stop_id: (arrives, leaves)}, and the stops it passes without calling."""
+    out = []
+    for cells in zip(*(row["times"].split() for row in calls), strict=True):
+        printed = [i for i, cell in enumerate(cells) if cell != "-"]
+        times = defaultdict(list)
+        for i in printed:
+            times[calls[i]["stop"]].append(_clock(cells[i]))
+        left_out = {calls[i]["stop"] for i in range(printed[0], printed[-1])} - set(times)
+        out.append(({stop: (t[0], t[-1]) for stop, t in times.items()}, left_out))
+    return out
+
+
+def _places(pattern: tuple, times: dict, left_out: set) -> list | None:
+    """Where a printed journey's stops come in a route's pattern of stops, or
+    None when the pattern is not that journey's."""
+    places = []
+    for stop in times:
+        after = places[-1] + 1 if places else 0
+        if stop not in pattern[after:]:
+            return None
+        places.append(pattern.index(stop, after))
+    if places[-1] != len(pattern) - 1 or left_out.intersection(pattern[places[0]:]):
+        return None
+    return places
+
+
+def add_journeys(timetable: dict, entry: dict) -> list:
+    """[trip_id] added to entry["date"] from the operator's own sheets."""
+    trips, stop_times, day = timetable["trips"], timetable["stop_times"], entry["date"]
+    routes = {sheet["route_id"] for sheet in entry["sheets"]}
+    running = {trips[tid]["route_id"] for tid in _running(timetable, routes, day)}
+    usual = defaultdict(list)       # trip_id -> [(stop order, stop, its time)]
+    for stop_id, entries in stop_times.items():
+        for secs, tid, seq, *_ in entries:
+            if trips.get(tid, {}).get("route_id") in routes:
+                usual[tid].append((seq, stop_id, secs))
+    patterns = defaultdict(lambda: defaultdict(list))       # route_id -> {its stops: [trip_id]}
+    for tid, calls in usual.items():
+        calls.sort()
+        patterns[trips[tid]["route_id"]][tuple(stop for _seq, stop, _secs in calls)].append(tid)
+
+    new = []
+    for sheet in entry["sheets"]:
+        route = sheet["route_id"]
+        if route in running:
+            log.info("Correction %s: the data has the %s on %s, so it is left alone", entry["id"], sheet["route"], day)
+            continue
+        for times, left_out in _printed_journeys(sheet["calls"]):
+            fits = [(pattern, places) for pattern in patterns[route]
+                    if (places := _places(pattern, times, left_out))]
+            start = next(iter(times.values()))[1]
+            if not fits:
+                log.warning("Correction %s: not applied, no %s in the data has the stops of the one printed at %02d:%02d",
+                            entry["id"], sheet["route"], start // 3600, start % 3600 // 60)
+                return []
+            pattern, places = max(fits, key=lambda f: (f[1][0] == 0, len(patterns[route][f[0]]), f[0]))
+            alike = sorted(patterns[route][pattern])
+            due = [[secs for _seq, _stop, secs in usual[tid]] for tid in alike]
+            calls = [(pattern[places[0]], start, 1)]
+            for (i, (_, leaves)), (j, (arrives, next_leaves)) in pairwise(zip(places, times.values())):
+                for k in range(i + 1, j):
+                    # The middle journey's share: a few in the feed have a run of stops all at one minute.
+                    share = median([(t[k] - t[i]) / (t[j] - t[i]) for t in due if t[j] > t[i]] or [0])
+                    calls.append((pattern[k], min(leaves + round(share * (next_leaves - leaves) / 60) * 60, arrives), 0))
+                calls.append((pattern[j], next_leaves, 1))
+            new.append((alike[0], sheet["route"], calls))
+    if not new:
+        return []
+    service = _free_name(timetable, entry["id"])
+    timetable["calendar_dates"][service] = {day: "1"}
+    added = []
+    for n, (like, short, calls) in enumerate(new, 1):
+        tid = f"{service}:{short}:{n}"
+        trips[tid] = {**{k: v for k, v in trips[like].items() if k != "block_id"}, "service_id": service}
+        for seq, (stop, secs, timed) in enumerate(calls):
+            stop_times[stop].append((secs, tid, seq, timed))
+        added.append(tid)
+    return added
+
+
 def apply(timetable: dict, corrections: list | None = None) -> list:
     """Apply every correction to `timetable` (the build's dict) and return the
     rows for its corrections table: one per changed date, correction and operator."""
@@ -476,6 +571,14 @@ def apply(timetable: dict, corrections: list | None = None) -> list:
                 row[0].update(off)
                 row[1] += sum(trips[sid].get(noc, 0) for sid in off)
                 log.info("Correction %s: %d journeys of %s taken off %s", entry["id"], row[1], noc, day)
+            continue
+        elif entry["kind"] == "add_journeys":
+            added = add_journeys(timetable, entry)
+            if added:
+                tally[(entry["date"], entry["id"], entry["noc"])] = [
+                    {timetable["trips"][tid]["service_id"] for tid in added}, len(added)]
+                trips = _service_trips(timetable)
+            log.info("Correction %s: %d journeys of %s added on %s", entry["id"], len(added), entry["noc"], entry["date"])
             continue
         elif entry["kind"] in ("run_like", "notice"):
             day, like, noc = entry["date"], entry["like_date"], entry["noc"]

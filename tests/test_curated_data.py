@@ -1740,7 +1740,7 @@ def test_timetable_corrections_carry_their_evidence():
     _assert_unique_ids(entries, "timetable_corrections.json")
     for e in entries:
         assert e["kind"] in ("move_exception", "restore_only_day", "drop_overlap_duplicates",
-                             "run_like", "notice", "no_service"), e["id"]
+                             "run_like", "notice", "no_service", "add_journeys"), e["id"]
         for key in ("summary", "evidence", "data_version"):
             assert _nonempty_str(e.get(key)) and "\u2014" not in e[key], (e["id"], key)
         assert e["caveats"] and all(_nonempty_str(c) for c in e["caveats"]), e["id"]
@@ -1758,6 +1758,16 @@ def test_timetable_corrections_carry_their_evidence():
         elif e["kind"] == "no_service":
             assert re.fullmatch(r"[A-Z]{4}", e["noc"]), e["id"]
             dates = [*e["dates"], e["like_date"]]
+        elif e["kind"] == "add_journeys":
+            # A timetable copied from the operator's site: each sheet says where it is from,
+            # and every row is a named stop with a time or a dash for every journey.
+            assert re.fullmatch(r"[A-Z]{4}", e["noc"]) and e["sheets"], e["id"]
+            dates = [e["date"]]
+            for sheet in e["sheets"]:
+                assert sheet["route"] and sheet["route_id"] and sheet["source_url"].startswith("https://"), e["id"]
+                for call in sheet["calls"]:
+                    assert call["stop"] and _nonempty_str(call["name"]), (e["id"], sheet["route"])
+                    assert re.fullmatch(r"(\d\d:\d\d|-)( (\d\d:\d\d|-))*", call["times"]), (e["id"], call["name"])
         else:
             dates = e["dates"] if e["kind"] == "restore_only_day" else [e["from_date"], e["to_date"]]
         assert dates and all(re.fullmatch(r"20\d{6}", d) for d in dates), e["id"]
