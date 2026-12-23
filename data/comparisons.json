@@ -1,14 +1,14 @@
 {
  "_comment": "Areas side by side for compare.html, written by scripts/build_comparisons.py from data/regional/ward_buses_sussex.json and data/regional/ward_census_sussex.json. Do not edit by hand. Schema checked by tests/test_curated_data.py; figures by tests/test_comparisons_build.py.",
- "generated_on": "2026-12-22",
- "as_of": "2026-12-22",
+ "generated_on": "2026-12-23",
+ "as_of": "2026-12-23",
  "measured_week": {
   "monday": "2027-01-04",
   "saturday": "2027-01-09",
   "sunday": "2027-01-10"
  },
  "data_version": {
-  "timetable": "published timetable for the week of 2027-01-04 (Saturday 2027-01-09, Sunday 2027-01-10), whole routes, ward figures built 2026-12-22; Sussex network built 2026-12-22 from the BODS South East GTFS (sha256 ab1cf7f022c1)",
+  "timetable": "published timetable for the week of 2027-01-04 (Saturday 2027-01-09, Sunday 2027-01-10), whole routes, ward figures built 2026-12-23; Sussex network built 2026-12-23 from the BODS South East GTFS (sha256 ab1cf7f022c1)",
   "census": "Census 2021 (census day 2021-03-21), built 2026-12-17",
   "dft": "DfT bus statistics, year ending March 2026, read 2026-12-17"
  },
