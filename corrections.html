@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a4b82" />
+  <title>Corrections | Worthing Brighton Bus</title>
+  <meta name="description" content="Every correction to something Worthing Brighton Bus has published: what we said, what is right, and why it was wrong." />
+  <link rel="canonical" href="https://worthingbrightonbus.co.uk/corrections.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Worthing Brighton Bus" />
+  <meta property="og:url" content="https://worthingbrightonbus.co.uk/corrections.html" />
+  <meta property="og:title" content="Corrections | Worthing Brighton Bus" />
+  <meta property="og:description" content="Every correction to something Worthing Brighton Bus has published: what we said, what is right, and why it was wrong." />
+  <meta property="og:image" content="https://worthingbrightonbus.co.uk/brand/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Worthing Brighton Bus: live buses, what a journey really costs, and the evidence for better coastal buses." />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <!-- The list is written out in full here, so it opens without the map, the
+       API or any script, and a saved copy is complete.
+
+       To add an entry: copy the newest <article>, put it at the top of the
+       list, then update the count above the list and the date in the footer.
+       Its id starts with the date the change went live. The third row is
+       "Corrected to" for a Correction, "Now says" for a Clarification and
+       "What happened" for something Withdrawn. "We said" keeps to our own words.
+       An article that changes also gets a last line in data/updates.json:
+       "Corrected 18 October 2026: ..." (or Clarified, or Updated).
+       tests/test_corrections.py checks all of this, and that a dated line in
+       an article and an entry here always go together. -->
+  <style>
+    /* Self-contained, like about.html. */
+    :root { color-scheme: light dark; --ink: #12202f; --muted: #4a5868; --bg: #fbfaf7; --rule: #d8d3c8;
+            --link: #1a4b82; --panel: #f1eee6; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #e8eef5; --muted: #a9b6c6; --bg: #090e1a; --rule: #263349; --link: #7fb3e8;
+              --panel: #121a2b; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+           font: 16px/1.6 Outfit, system-ui, -apple-system, sans-serif; }
+    .wrap { max-width: 48rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1, h2, h3 { font-family: Fraunces, Georgia, serif; line-height: 1.25; }
+    h1 { font-size: 1.9rem; margin: 0 0 .25rem; }
+    h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem; }
+    h3 { font-size: 1.12rem; margin: 0 0 .6rem; }
+    a { color: var(--link); }
+    .back { display: inline-block; margin-bottom: 1.5rem; font-weight: 600; }
+    .lede { font-size: 1.05rem; margin-top: 0; }
+    .steps { padding-left: 1.4rem; margin: 0; }
+    .steps li { margin: .35rem 0; }
+    .count { color: var(--muted); margin: 0 0 1rem; }
+    .entry { display: grid; grid-template-columns: 9rem 1fr; gap: 0 1.25rem; padding: 1.5rem 0;
+             border-top: 1px solid var(--rule); scroll-margin-top: 1rem; }
+    .when { margin: 0; }
+    .when time { display: block; font-weight: 600; line-height: 1.4; }
+    .kind { display: inline-block; margin-top: .45rem; padding: .1rem .5rem; border: 1px solid var(--muted);
+            border-radius: 4px; font-size: .82rem; line-height: 1.5; }
+    dl { display: grid; grid-template-columns: 7rem 1fr; gap: .45rem .9rem; margin: 0; }
+    dt { color: var(--muted); }
+    dd { margin: 0; }
+    .was { color: var(--muted); }
+    .right { font-weight: 600; }
+    footer { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .875rem; }
+    @media (max-width: 42rem) {
+      .entry { display: block; }
+      .when { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin-bottom: .5rem; }
+      .kind { margin-top: 0; }
+    }
+    @media (max-width: 27rem) {
+      dl { display: block; }
+      dt { margin-top: .6rem; font-size: .9rem; }
+    }
+    @media print {
+      .back { display: none; }
+      body { background: #fff; color: #000; }
+      .entry { break-inside: avoid; }
+    }
+  </style>
+  <script src="analytics-page.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← Back to the map</a>
+
+  <h1>Corrections</h1>
+  <p class="lede">
+    When something we published turns out to be wrong, we fix it and list it
+    here. This page is only a record. To tell us about a mistake, see
+    <a href="contact.html">Contact</a>.
+  </p>
+
+  <h2>What we do about mistakes</h2>
+  <ol class="steps">
+    <li>We check it against the records it came from.</li>
+    <li>If it is wrong, we correct it. If it is right but could mislead, we make it clearer.</li>
+    <li>Articles and reports get a dated note saying what changed.</li>
+    <li>We list it here, with what we said before.</li>
+    <li>We don't take things down quietly. Anything withdrawn is listed too, with the reason.</li>
+  </ol>
+  <p>
+    This covers our articles, reports, figures, maps and pages. The weekly
+    timetable update, and fixes to the live map and ticket checker, are in
+    <a href="https://github.com/dennislemennace/adur-worthing-bus/releases/tag/changes-latest"
+       rel="noopener">Site changes</a> instead.
+  </p>
+
+  <h2 id="log">The list</h2>
+  <p class="count">13 entries since the site opened in September 2026: 10 corrections, 2 clarifications and 1 withdrawn article.</p>
+
+  <article class="entry" id="2026-12-26-fare-cap-example">
+    <p class="when"><time datetime="2026-12-26">26 December 2026</time> <span class="kind">Clarification</span></p>
+    <div>
+      <h3>Single fares drop to £2 in January</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd>Article of 31 August, in <a href="./#view=u">News &amp; notes</a></dd>
+        <dt>We said</dt>
+        <dd class="was">“Where two buses are needed, Lancing to Brighton say, it is two singles each way: £12 return today, £8 once the cap drops.”</dd>
+        <dt>Now says</dt>
+        <dd class="right">The example is North Lancing to Brighton.</dd>
+        <dt>Why</dt>
+        <dd>The 700 runs from South Lancing to Brighton without a change. That trip is £6 return, and £4 from January.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-12-18-ward-figures">
+    <p class="when"><time datetime="2026-12-18">18 December 2026</time> <span class="kind">Correction</span></p>
+    <div>
+      <h3>Buses in each ward and district</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd><a href="compare.html">Compare areas</a> and the ward cards in Route view, 17 to 18 December</dd>
+        <dt>We said</dt>
+        <dd class="was">Adur's last weekday bus was at 12.27am. Its stops had 34.7 weekday departures each, and Worthing's had 46.7.</dd>
+        <dt>Corrected to</dt>
+        <dd class="right">Buses run in Adur until nearly 4am. The figures are 33.2 and 45.7.</dd>
+        <dt>Why</dt>
+        <dd>The last bus left out those that set off after midnight, such as the N700. The averages left out stops with buses on only some days. Other wards changed too, mostly at weekends.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-12-18-brighton-dayrider">
+    <p class="when"><time datetime="2026-12-18">18 December 2026</time> <span class="kind">Correction</span></p>
+    <div>
+      <h3>Where the Brighton DayRider works</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd>Ticket map, in <a href="./#view=t">Tickets &amp; fares</a>, until 18 December</dd>
+        <dt>We said</dt>
+        <dd class="was">27 stops were outside its area: 16 in Southwick, and 11 in central Brighton such as London Road Shops.</dd>
+        <dt>Corrected to</dt>
+        <dd class="right">They are inside it.</dd>
+        <dt>Why</dt>
+        <dd>We drew the edge of the area in the wrong place. Southwick was put right on 17 December and Brighton the day after.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-12-17-boundary-comparison">
+    <p class="when"><time datetime="2026-12-17">17 December 2026</time> <span class="kind">Correction</span></p>
+    <div>
+      <h3>Buses either side of the council boundary</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd><a href="figures.html">Key figures</a> and Route view, until 17 December</dd>
+        <dt>We said</dt>
+        <dd class="was">Within 4 km of the boundary, West Sussex stops had 64.9 weekday departures each, against 99.9 in Brighton &amp; Hove.</dd>
+        <dt>Corrected to</dt>
+        <dd class="right">45.6 against 103.1.</dd>
+        <dt>Why</dt>
+        <dd>We split the area with a straight line through Portslade. The real boundary bends west round Portslade Village and Mile Oak, so 43 Brighton &amp; Hove stops were counted as West Sussex. The mistake made the gap look smaller than it is. The Lancing, Portslade and night comparisons were not affected.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-10-27-foi-coast-road">
+    <p class="when"><time datetime="2026-10-27">27 October 2026</time> <span class="kind">Clarification</span></p>
+    <div>
+      <h3>What West Sussex told us about bus funding, and what it held back</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd>Article of 27 October, in <a href="./#view=u">News &amp; notes</a>, for about four hours</dd>
+        <dt>We said</dt>
+        <dd class="was">On £1.24 million for giving buses priority at traffic lights: “The reply names nothing on the coast road.”</dd>
+        <dt>Now says</dt>
+        <dd class="right">The council's 2024 bus plan says that work focuses on “improved journey times for the Coastliner Route 700”.</dd>
+        <dt>Why</dt>
+        <dd>It was true of the council's reply, but it left out what the council had already published.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-10-27-foi-overdue">
+    <p class="when"><time datetime="2026-10-27">27 October 2026</time> <span class="kind">Withdrawn</span></p>
+    <div>
+      <h3>West Sussex hasn't answered our FOI request, so we've complained to the ICO</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd>Article of 18 October, in <a href="./#view=u">News &amp; notes</a>, until 27 October</dd>
+        <dt>We said</dt>
+        <dd class="was">West Sussex County Council had missed its 9 October deadline to answer our Freedom of Information request.</dd>
+        <dt>What happened</dt>
+        <dd class="right">The council replied on 26 October. A new article on what it told us took this one's place.</dd>
+        <dt>Why</dt>
+        <dd>It was right when we published it, and out of date once the reply came.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-10-21-half-term-week">
+    <p class="when"><time datetime="2026-10-21">21 October 2026</time> <span class="kind">Correction</span></p>
+    <div>
+      <h3>Buses per stop in Lancing and South Portslade</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd><a href="figures.html">Key figures</a> and Route view, for about an hour and a half</dd>
+        <dt>We said</dt>
+        <dd class="was">Lancing's stops had 32.3 weekday departures each, and South Portslade's had 121.0.</dd>
+        <dt>Corrected to</dt>
+        <dd class="right">32.8 and 121.7.</dd>
+        <dt>Why</dt>
+        <dd>An automatic update counted half-term week, when school-day buses don't run. It now skips weeks like that.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-10-18-ticketer">
+    <p class="when"><time datetime="2026-10-18">18 October 2026</time> <span class="kind">Correction</span></p>
+    <div>
+      <h3>Stagecoach moves to Ticketer, the same system B&amp;H already runs</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd>Article of 31 August, in <a href="./#view=u">News &amp; notes</a>, until 18 October</dd>
+        <dt>We said</dt>
+        <dd class="was">“From September both major operators on this coast will run the same ticketing platform.”</dd>
+        <dt>Corrected to</dt>
+        <dd class="right">They will once Stagecoach's rollout reaches this coast.</dd>
+        <dt>Why</dt>
+        <dd>September was when Stagecoach's national rollout was due to begin, not when it would get here.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-10-18-journeys-named">
+    <p class="when"><time datetime="2026-10-18">18 October 2026</time> <span class="kind">Correction</span></p>
+    <div>
+      <h3>How many buses we can estimate times for</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd><a href="about.html#live-times">About this site</a>, 26 September to 18 October</dd>
+        <dt>We said</dt>
+        <dd class="was">“About seven in ten” buses tell us which timetabled journey they are running.</dd>
+        <dt>Corrected to</dt>
+        <dd class="right">96%.</dd>
+        <dt>Why</dt>
+        <dd>The first figure was too low. The new one comes from recordings between 25 September and 14 October.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-10-18-lancing-distance">
+    <p class="when"><time datetime="2026-10-18">18 October 2026</time> <span class="kind">Correction</span></p>
+    <div>
+      <h3>A joined-up plan with our neighbours</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd><a href="./#view=n&amp;objective=integrated-sussex-plan">Better buses</a> and the letter it offers, until 18 October</dd>
+        <dt>We said</dt>
+        <dd class="was">South Portslade is “four miles along the same coast road” from Lancing.</dd>
+        <dt>Corrected to</dt>
+        <dd class="right">About five miles.</dd>
+        <dt>Why</dt>
+        <dd>We had the distance wrong. The bus figures beside it were not affected.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-09-29-south-portslade">
+    <p class="when"><time datetime="2026-09-29">29 September 2026</time> <span class="kind">Correction</span></p>
+    <div>
+      <h3>Buses per stop in South Portslade</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd><a href="./#view=n&amp;objective=integrated-sussex-plan">Better buses</a> and Route view, until 29 September</dd>
+        <dt>We said</dt>
+        <dd class="was">South Portslade's stops had 116.8 weekday departures each.</dd>
+        <dt>Corrected to</dt>
+        <dd class="right">121.8.</dd>
+        <dt>Why</dt>
+        <dd>Our timetable had left out most routes that run only inside Brighton &amp; Hove. Adding one of them, the 25, had already moved the figure to 117.0 on 21 September. The mistake made the gap with Lancing look smaller than it was.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-09-21-citysaver">
+    <p class="when"><time datetime="2026-09-21">21 September 2026</time> <span class="kind">Correction</span></p>
+    <div>
+      <h3>Where the citySAVER works</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd>Ticket map, in <a href="./#view=t">Tickets &amp; fares</a>, until 21 September</dd>
+        <dt>We said</dt>
+        <dd class="was">Shoreham Beach was outside its area.</dd>
+        <dt>Corrected to</dt>
+        <dd class="right">It is inside, as far west as The Longshore. So are both sides of the A259 through Shoreham.</dd>
+        <dt>Why</dt>
+        <dd>We left Shoreham Beach out, and drew the edge down the middle of the A259. At High Street, Shoreham one side of the road was in and the other was out.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="entry" id="2026-09-13-council-boundary">
+    <p class="when"><time datetime="2026-09-13">13 September 2026</time> <span class="kind">Correction</span></p>
+    <div>
+      <h3>Where the council boundary is</h3>
+      <dl>
+        <dt>Where</dt>
+        <dd><a href="about.html">About this site</a>, until 13 September</dd>
+        <dt>We said</dt>
+        <dd class="was">The council boundary is “at Shoreham”.</dd>
+        <dt>Corrected to</dt>
+        <dd class="right">It runs through Portslade.</dd>
+        <dt>Why</dt>
+        <dd>Shoreham is where Brighton &amp; Hove buses stop running west along the coast. The boundary between the councils is further east.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <footer>
+    <p>Last changed 26 December 2026.</p>
+    <a href="contact.html">Contact</a> ·
+    <a href="about.html">About and corrections</a> ·
+    <a href="privacy.html">Privacy</a> ·
+    <a href="terms.html">Terms</a> ·
+    <a href="./">Back to the map</a>
+  </footer>
+</div>
+</body>
+</html>

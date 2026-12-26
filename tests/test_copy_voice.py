@@ -71,6 +71,7 @@ def reader_facing_text():
     out = {}
     out["index.html"] = strip_html_comments((ROOT / "index.html").read_text())
     out["about.html"] = strip_html_comments((ROOT / "about.html").read_text())
+    out["corrections.html"] = strip_html_comments((ROOT / "corrections.html").read_text())
     out["privacy.html"] = strip_html_comments((ROOT / "privacy.html").read_text())
     out["terms.html"] = strip_html_comments((ROOT / "terms.html").read_text())
     out["report.html"] = strip_html_comments((ROOT / "report.html").read_text())
@@ -210,7 +211,8 @@ def test_pages_keep_to_rtigs_passenger_wording():
     the rest is not real; "every X minutes", not "headway". Pages only; the
     method documents explain the industry terms where they need them."""
     wrong = []
-    for name in ("index.html", "about.html", "figures.html", "health.html", "tour.html", "privacy.html"):
+    for name in ("index.html", "about.html", "corrections.html", "figures.html", "health.html", "tour.html",
+                 "privacy.html"):
         path = ROOT / name
         if not path.exists():
             continue

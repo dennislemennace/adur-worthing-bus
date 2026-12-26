@@ -1282,7 +1282,7 @@ def test_the_preview_image_exists():
         f"og:image points at brand/{m.group(1)}, which does not exist"
 
 
-SHARED_PAGES = ("index.html", "figures.html", "about.html", "tour.html", "compare.html")
+SHARED_PAGES = ("index.html", "figures.html", "about.html", "tour.html", "compare.html", "corrections.html")
 
 
 def test_every_page_people_share_unfurls_with_a_preview():

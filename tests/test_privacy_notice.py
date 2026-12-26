@@ -32,9 +32,10 @@ PRIVACY = (ROOT / "privacy.html").read_text()
 TERMS = (ROOT / "terms.html").read_text()
 REPORT = (ROOT / "report.html").read_text()
 FIGURES = (ROOT / "figures.html").read_text()
+CORRECTIONS = (ROOT / "corrections.html").read_text()
 PAGE_LOADER = (ROOT / "analytics-page.js").read_text()
 PAGES = {"index.html": INDEX, "about.html": ABOUT, "privacy.html": PRIVACY, "terms.html": TERMS,
-         "report.html": REPORT, "figures.html": FIGURES}
+         "report.html": REPORT, "figures.html": FIGURES, "corrections.html": CORRECTIONS}
 CONTACT = "privacy@worthingbrightonbus.co.uk"
 
 # How the notice refers to each outside host a script comes from. A host that
