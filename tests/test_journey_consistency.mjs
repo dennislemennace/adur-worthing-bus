@@ -85,3 +85,12 @@ test("a company running two legs is named once", () => {
   assert.equal((phrase.match(/Compass/g) || []).length, 1, `repeated: ${phrase}`);
   assert.match(phrase, /Stagecoach/);
 });
+
+test("a journey shown for another day claims nothing about weekends", () => {
+  // On Boxing Day 2026 the page said these buses "do not connect at all" at
+  // weekends. On an ordinary Saturday they do: only today had been searched.
+  const text = call(`itineraryHtml(${JSON.stringify(THREE)}, "Tuesday")`)
+    .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  assert.match(text, /There is no such journey today\. This one is on a Tuesday\s?\./);
+  assert.doesNotMatch(text, /weekend/i);
+});

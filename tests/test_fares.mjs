@@ -428,3 +428,144 @@ test("no published fare, or another operator's route, falls back to the cap", ()
   assert.equal(s.total, 2 * (180 + TZ.fares_meta.single_fare.price_pence),
     "a leg without a published fare must be counted at the cap");
 });
+
+// ── Prices with a start date ─────────────────────────────────
+//
+// The £2 cap and three day-ticket rises all start on 1 January 2027. A site
+// that needs a release at midnight to stop quoting last year's fare will quote
+// last year's fare.
+
+test("a price announced for a day replaces the old one on that day, not before", () => {
+  const app = loadApp();
+  const data = {
+    zones: [{ id: "z", name: "Zone", fares: {
+      adult_day: { price_pence: 500, label: "Day" }, adult_day_cash: { price_pence: 550, label: "Cash" },
+      source_url: "https://old.example/", checked_on: "2026-01-01", note: "old",
+      next: { from: "2026-06-01", adult_day: { price_pence: 520 }, adult_day_cash: null,
+              source_url: "https://new.example/", checked_on: "2026-05-20" },
+    } }, { id: "unpriced", fares: null }],
+    fares_meta: {
+      single_fare: { price_pence: 300, short_hop_pence: 200, next: { from: "2026-06-01", price_pence: 200, short_hop_pence: null } },
+      reforms: [{ id: "r", price_pence: 500, detail: "now", next: { from: "2026-06-01", price_pence: 520, detail: "then" } }],
+    },
+  };
+  const plain = v => JSON.parse(JSON.stringify(v));
+  const eve = plain(app.ticketDataOn(plain(data), "2026-05-31"));
+  assert.equal(eve.zones[0].fares.adult_day.price_pence, 500);
+  assert.equal(eve.fares_meta.single_fare.price_pence, 300);
+  assert.equal(eve.fares_meta.reforms[0].detail, "now");
+  assert.ok(!JSON.stringify(eve).includes('"next"'), "a price that has not started was left where a view could read it");
+
+  const day = plain(app.ticketDataOn(plain(data), "2026-06-01"));
+  assert.deepEqual(day.zones[0].fares, {
+    adult_day: { price_pence: 520, label: "Day" }, note: "old",
+    source_url: "https://new.example/", checked_on: "2026-05-20",
+  }, "the new price did not bring its own source and checked date, or an ended price stayed");
+  assert.deepEqual(day.fares_meta.single_fare, { price_pence: 200 }, "the short-hop price outlived the cap that made it pointless");
+  assert.equal(day.fares_meta.reforms[0].price_pence, 520);
+  assert.equal(day.zones[1].fares, null);
+});
+
+test("every dated price in the file changes on its own day", () => {
+  const app = loadApp();
+  const blocks = d => [...d.zones.map(z => z.fares), d.fares_meta.single_fare, ...d.fares_meta.reforms];
+  const eve = iso => new Date(Date.parse(`${iso}T12:00:00Z`) - 86400e3).toISOString().slice(0, 10);
+  blocks(TZ).forEach((b, i) => {
+    if (!b || !b.next) return;
+    const at = day => JSON.stringify(blocks(app.ticketDataOn(JSON.parse(JSON.stringify(TZ)), day))[i]);
+    const { next, ...now } = b;
+    assert.equal(at(eve(next.from)), JSON.stringify(now), "a price changed before its day");
+    assert.notEqual(at(next.from), JSON.stringify(now), "a price did not change on its day");
+  });
+});
+
+test("the loader is what applies them, by the date in the UK", () => {
+  const app = loadApp();
+  assert.match(app.loadTicketZonesImpl.toString(), /ticketDataOn\(/, "the file's prices are used as they come, whatever the date");
+  // Half past midnight on 1 July in London is still 30 June in UTC.
+  assert.equal(app.ukDay(new Date("2026-06-30T23:30:00Z")), "2026-07-01");
+  assert.equal(app.ukDay(new Date("2026-12-31T23:59:00Z")), "2026-12-31");
+});
+
+// ── Services outside the fare cap ────────────────────────────
+
+const NIGHT = { service: "N700", depart: "01:23", arrive: "02:25" };
+
+test("the N700 is costed at its own single, not at the national cap", () => {
+  const html = render(direct(MARINE_PARADE, OLD_STEINE, NIGHT), "A", "C");
+  const flat = TZ.fares_meta.service_supplements.N700.single_pence;
+  assert.equal(headlinePence(html), 2 * flat, "a £5 night bus was quoted at the capped fare");
+  assert.doesNotMatch(html, /capped nationally/, "the cap was given as the reason for a fare it does not cover");
+  assert.match(html, /outside the national\s+fare cap/);
+});
+
+test("only the leg outside the cap is costed outside it", () => {
+  const { app } = renderWithFares(direct(MARINE_PARADE, SHOREHAM_HIGH), "A", "G");
+  const cap = TZ.fares_meta.single_fare.price_pence, flat = TZ.fares_meta.service_supplements.N700.single_pence;
+  const legs = app.routeLegFares([{ service: "N700", operator: "SCSO", stops: [MARINE_PARADE, OLD_STEINE] },
+                                  { service: "5B", operator: "BHBC", stops: [OLD_STEINE, HANGLETON] }]);
+  assert.equal(app.singlesBaseline(TZ.fares_meta, 2, true, false, legs).total, 2 * (flat + cap));
+  assert.equal(app.routeLegFares([{ service: "N700", operator: "BHBC", stops: [OLD_STEINE, HANGLETON] }])[0], null,
+    "another operator's bus of the same number was costed at Stagecoach's night fare");
+});
+
+test("one ticket that covers the trip is not called several", () => {
+  const app = loadApp();
+  const one = app.penaltyMoneyHtml({ kind: "zonal", total: 630, tickets: 1 }, TZ.fares_meta, "");
+  assert.doesNotMatch(one, /multiple tickets/, "a single citySAVER was described as multiple tickets");
+  assert.match(one, /£6\.30/);
+  assert.match(app.penaltyMoneyHtml({ kind: "zonal", total: 1200, tickets: 2 }, TZ.fares_meta, ""), /2 tickets/);
+});
+
+test("a published fare above the cap says the cap is what you pay", () => {
+  const { html } = renderWithFares(direct(MARINE_PARADE, CHURCHILL_SQ), "A", "B");
+  assert.match(html, /is £3\.40, capped at £/, "the basis line quoted a price the reader does not pay");
+});
+
+// ── What one shared ticket would cost ────────────────────────
+//
+// The last row prices the quicker route on "the cheapest ticket". That holds
+// when the cheapest answer is a day ticket somebody could carry onto another
+// bus. A single fare is not one: at a £2 cap the row promised two buses each
+// way for £4 on a ticket nobody proposes to sell for less than £6.
+
+function tradeOff(cheapestKind, cheapestTotal, quickest, meta = TZ.fares_meta) {
+  const app = loadApp();
+  const byId = Object.fromEntries(TZ.zones.map(z => [z.id, z]));
+  return app.journeyTradeOffHtml({
+    cheapest: { route: { operators: ["SCSO"], services: ["700"], minutes: 60 }, total: cheapestTotal,
+                cheapest: { kind: cheapestKind, total: cheapestTotal } },
+    quickest: quickest && { route: { operators: ["SCSO"], services: quickest.services, minutes: 50 },
+                            total: quickest.total, supplement: quickest.supplement || null },
+    moneySaved: quickest ? quickest.total - cheapestTotal : 0, timeSaved: quickest ? 10 : 0,
+  }, ["sc-worthing-dayrider", "sc-brighton-dayrider"], byId, meta).replace(/\s+/g, " ");
+}
+const MERGED = TZ.fares_meta.reforms.find(r => r.id === "merge-stagecoach-zones").price_pence;
+const gbp = p => `£${(p / 100).toFixed(2)}`;
+
+test("a shared ticket is priced as a ticket, not at the capped single", () => {
+  const row = tradeOff("singles", MERGED - 200, { services: ["10", "700"], total: MERGED + 200 });
+  assert.match(row, new RegExp(`row-price">${gbp(MERGED).replace(".", "\\.")}<`),
+    "the row offered the merged ticket for what two single fares cost");
+  assert.match(row, /£2\.00 less than that route costs now, 10 min quicker/);
+});
+
+test("a day ticket you already hold still sets the price where it is cheaper", () => {
+  assert.match(tradeOff("zonal", MERGED - 50, { services: ["10", "700"], total: MERGED + 200 }),
+    new RegExp(`row-price">${gbp(MERGED - 50).replace(".", "\\.")}<`));
+});
+
+test("a shared ticket that costs more than the fares paid now is no change", () => {
+  for (const row of [tradeOff("singles", MERGED - 200, null),
+                     tradeOff("singles", MERGED - 200, { services: ["10", "700"], total: MERGED - 100 })]) {
+    assert.match(row, /No change/);
+    assert.doesNotMatch(row, /One ticket already covers/, "single fares were called one ticket");
+  }
+  assert.match(tradeOff("zonal", MERGED, null), /One ticket already covers this journey/);
+});
+
+test("a night bus's extra is still paid on a shared ticket", () => {
+  const extra = TZ.fares_meta.service_supplements.N700;
+  assert.match(tradeOff("singles", MERGED - 200, { services: ["N700"], total: 2 * extra.single_pence, supplement: extra }),
+    new RegExp(`row-price">${gbp(MERGED + extra.price_pence).replace(".", "\\.")}<`));
+});

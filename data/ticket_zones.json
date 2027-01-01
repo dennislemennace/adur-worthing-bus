@@ -1199,7 +1199,19 @@
           "label": "Cash on bus"
         },
         "source_url": "https://www.buses.co.uk/saver-ticket",
-        "checked_on": "2026-12-01"
+        "checked_on": "2026-12-01",
+        "next": {
+          "from": "2027-01-01",
+          "adult_day": {
+            "price_pence": 650
+          },
+          "adult_day_cash": {
+            "price_pence": 710,
+            "label": "On the bus"
+          },
+          "source_url": "https://www.buses.co.uk/Fares-27",
+          "checked_on": "2026-12-26"
+        }
       },
       "valid_on_operators": [
         "BHBC"
@@ -1296,7 +1308,19 @@
           "label": "Cash on bus"
         },
         "source_url": "https://www.buses.co.uk/saver-ticket",
-        "checked_on": "2026-12-01"
+        "checked_on": "2026-12-01",
+        "next": {
+          "from": "2027-01-01",
+          "adult_day": {
+            "price_pence": 760
+          },
+          "adult_day_cash": {
+            "price_pence": 860,
+            "label": "On the bus"
+          },
+          "source_url": "https://www.buses.co.uk/Fares-27",
+          "checked_on": "2026-12-26"
+        }
       },
       "valid_on_operators": [
         "BHBC",
@@ -2111,18 +2135,18 @@
           "confirmed_against": {
             "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Miscellaneous/South/Stagecoach%20South%20Fares%20Table%20June%202026.pdf",
             "effective_from": "2026-06-01",
-            "checked_on": "2026-12-01",
+            "checked_on": "2026-12-26",
             "note": "The \"Basingstoke | Brighton | Worthing\" adult Day fare in the published table is £6, matching the price recorded here."
           }
         },
         "adult_day_cash": null,
         "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/RouteMaps/South/Worthing%20Network%20Map%200425.pdf",
-        "checked_on": "2026-12-01",
+        "checked_on": "2026-12-26",
         "adult_flexi5": {
           "price_pence": 2400,
           "label": "Flexi5 (5 days)",
           "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Miscellaneous/South/Stagecoach%20South%20Fares%20Table%20June%202026.pdf",
-          "checked_on": "2026-12-01"
+          "checked_on": "2026-12-26"
         },
         "review_by": "2026-12-31"
       },
@@ -3767,18 +3791,18 @@
           "confirmed_against": {
             "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Miscellaneous/South/Stagecoach%20South%20Fares%20Table%20June%202026.pdf",
             "effective_from": "2026-06-01",
-            "checked_on": "2026-12-01",
+            "checked_on": "2026-12-26",
             "note": "The \"Basingstoke | Brighton | Worthing\" adult Day fare in the published table is £6, matching the price recorded here."
           }
         },
         "adult_day_cash": null,
         "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/RouteMaps/South/Brighton%20Network%20Map%200424.pdf",
-        "checked_on": "2026-12-01",
+        "checked_on": "2026-12-26",
         "adult_flexi5": {
           "price_pence": 2400,
           "label": "Flexi5 (5 days)",
           "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Miscellaneous/South/Stagecoach%20South%20Fares%20Table%20June%202026.pdf",
-          "checked_on": "2026-12-01"
+          "checked_on": "2026-12-26"
         },
         "review_by": "2026-12-31"
       },
@@ -4049,7 +4073,19 @@
           "label": "Cash on bus"
         },
         "source_url": "https://www.metrobus.co.uk/tickets",
-        "checked_on": "2026-12-01"
+        "checked_on": "2026-12-01",
+        "next": {
+          "from": "2027-01-01",
+          "adult_day": {
+            "price_pence": 950
+          },
+          "adult_day_cash": {
+            "price_pence": 1040,
+            "label": "On the bus"
+          },
+          "source_url": "https://www.metrobus.co.uk/Fares-27",
+          "checked_on": "2026-12-26"
+        }
       },
       "valid_on_operators": [
         "METR",
@@ -4075,9 +4111,9 @@
           "label": "Compass Rover (7 days)"
         },
         "source_url": "https://compass-travel.co.uk/tickets-fares-details/",
-        "checked_on": "2026-12-01",
+        "checked_on": "2026-12-26",
         "review_by": "2026-12-31",
-        "note": "Compass publishes a £30 adult weekly Rover and the £3 national single fare cap for this corridor, with no day ticket between them. Its Burgess Hill and Haywards Heath day savers are for other parts of its network and are not valid here. Compass also sells the £10 South Downs Discovery Ticket, which is the all-operator ticket already recorded in fares_meta."
+        "note": "Compass publishes a £30 adult weekly Rover and the national single fare cap for this corridor, with no day ticket between them. Its Burgess Hill and Haywards Heath day savers are for other parts of its network and are not valid here. Compass also sells the £10 South Downs Discovery Ticket, which is the all-operator ticket already recorded in fares_meta."
       }
     },
     {
@@ -4105,13 +4141,13 @@
           "channel": "published table",
           "effective_from": "2026-06-01",
           "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Miscellaneous/South/Stagecoach%20South%20Fares%20Table%20June%202026.pdf",
-          "checked_on": "2026-12-01"
+          "checked_on": "2026-12-26"
         },
         "adult_flexi5": {
           "price_pence": 3600,
           "label": "Gold Flexi5 (5 days)",
           "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Miscellaneous/South/Stagecoach%20South%20Fares%20Table%20June%202026.pdf",
-          "checked_on": "2026-12-01",
+          "checked_on": "2026-12-26",
           "note": "£36 for five days is £7.20 a day, cheaper than five separate day tickets, and the reason a five-day commute should not be costed as five day tickets without saying so."
         },
         "review_by": "2026-12-31"
@@ -4127,7 +4163,7 @@
       "category": "current",
       "subgroup": "Gold tickets: all Stagecoach buses in the area",
       "coverage": "Same network-wide validity as Gold Dayrider.",
-      "restrictions": "After 19:30 only; cheaper than the Dayrider.",
+      "restrictions": "After 7pm only; cheaper than the Dayrider.",
       "coverage_rule": "operator_network",
       "fares": {
         "adult_day": {
@@ -4135,11 +4171,11 @@
           "label": "Gold Nightrider (evenings only)",
           "note": "Same coverage as the Gold DayRider, valid after 7pm. The published fares table effective 1 June 2026 states \"after 7pm\"; this file previously said 19:30, which would have withheld the £4 fare from half an hour of evening journeys it actually covers.",
           "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/Miscellaneous/South/Stagecoach%20South%20Fares%20Table%20June%202026.pdf",
-          "checked_on": "2026-12-01"
+          "checked_on": "2026-12-26"
         },
         "source_url": "https://tiscon-maps-stagecoachbus.s3.amazonaws.com/RouteMaps/South/Gold%20Network%20Map%20Aug%2023.pdf",
-        "checked_on": "2026-12-01",
-        "note": "Same coverage as the Gold DayRider, valid from 19:30.",
+        "checked_on": "2026-12-26",
+        "note": "Same coverage as the Gold DayRider, valid after 7pm.",
         "review_by": "2026-12-31"
       },
       "valid_on_operators": [
@@ -4150,14 +4186,14 @@
     }
   ],
   "operator_notes": {
-    "SCSO": "N700 needs a £2 supplement on any Day/Night Rider, or £5 single.",
-    "COMT": "Compass Travel. Sells a £30 weekly Rover valid on its own buses and accepts the £3 national single fare cap; it publishes no day ticket for the Adur/Worthing corridor, which is why a Compass-only journey shows no day-ticket option rather than a missing one."
+    "SCSO": "The N700 night bus is outside the national fare cap: a single is £5, or £2 with a valid Stagecoach day, night or weekly ticket.",
+    "COMT": "Compass Travel. Sells a £30 weekly Rover valid on its own buses and accepts the national single fare cap; it publishes no day ticket for the Adur/Worthing corridor, which is why a Compass-only journey shows no day-ticket option rather than a missing one."
   },
   "fares_meta": {
     "currency": "GBP",
     "commute_days_per_week": 5,
     "basis_note": "Journey costs are what one return trip costs today. Where a day ticket is compared, it is a single day's unlimited travel; Stagecoach also sells Flexi5 bundles (£24 local, £36 Gold) that work out cheaper per day than buying five, so a five-day commute should not be costed as five separate day tickets without saying so.",
-    "checked_on": "2026-12-01",
+    "checked_on": "2026-12-26",
     "unified_ticket": {
       "price_pence": 1000,
       "name": "South Downs Discovery Ticket",
@@ -4192,8 +4228,10 @@
           "SCSO"
         ],
         "label": "N700 night-bus add-on",
-        "note": "£2 add-on to any Stagecoach Day/Night Rider; a single is £5.",
-        "source_url": "https://www.stagecoachbus.com/regionaltickets/south/worthing-and-brighton/dayrider"
+        "note": "A single is £5, outside the national fare cap, or £2 with a valid DayRider, NightRider, MegaRider or PlusBus ticket.",
+        "source_url": "https://www.stagecoachbus.com/promos-and-offers/south/coastliner-n700",
+        "single_pence": 500,
+        "checked_on": "2026-12-26"
       }
     },
     "supplement_basis": "Night-service add-ons are counted once per journey.",
@@ -4218,7 +4256,12 @@
         "headline": "If your ticket were valid on every operator on this route",
         "detail": "networkSAVER is £7.30 and already works on Brighton & Hove and Metrobus. Accepting it on Stagecoach too would make it one ticket for the whole coast.",
         "price_pence": 730,
-        "price_basis_zone": "bh-networksaver"
+        "price_basis_zone": "bh-networksaver",
+        "next": {
+          "from": "2027-01-01",
+          "price_pence": 760,
+          "detail": "networkSAVER is £7.60 and already works on Brighton & Hove and Metrobus. Accepting it on Stagecoach too would make it one ticket for the whole coast."
+        }
       }
     ],
     "single_fare": {
@@ -4229,7 +4272,17 @@
       "source_url": "https://www.gov.uk/guidance/3-national-bus-fare-cap",
       "checked_on": "2026-12-01",
       "review_by": "2026-12-31",
-      "review_note": "The £3 cap is funded to March 2027, and a £2 cap is announced from 1 January 2027. Re-check before quoting. An advocacy site running on an expired fare cap is worse than one quoting none."
+      "review_note": "The £3 cap ends on 31 December 2026. `next` is the £2 cap that replaces it, announced by the government for 1 January to 31 December 2027.",
+      "next": {
+        "from": "2027-01-01",
+        "price_pence": 200,
+        "short_hop_pence": null,
+        "basis": "England's national bus fare cap. Most single journeys are capped at £2 for 2027. Two buses means two singles, which is why an interchange costs more than the distance suggests. The N700 night bus is outside the cap.",
+        "source_url": "https://www.gov.uk/government/speeches/2-bus-fares-from-january-2027",
+        "checked_on": "2026-12-26",
+        "review_by": "2027-12-01",
+        "review_note": "The £2 cap runs to 31 December 2027. Check what replaces it before then."
+      }
     },
     "review_by": "2026-12-31"
   }

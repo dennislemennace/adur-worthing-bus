@@ -474,6 +474,45 @@ def test_single_fare_schema():
     assert date.fromisoformat(sf["review_by"]) > date.fromisoformat(sf["checked_on"])
 
 
+def _dated_fares():
+    """Every price block in ticket_zones.json that has a change announced."""
+    data = _load("ticket_zones.json")
+    meta = data["fares_meta"]
+    blocks = [(z["id"], z.get("fares")) for z in data["zones"]]
+    blocks += [("single_fare", meta.get("single_fare"))]
+    blocks += [(f"reform {r['id']}", r) for r in meta.get("reforms", [])]
+    return [(name, b, b["next"]) for name, b in blocks if b and b.get("next")]
+
+
+def test_dated_fares_schema():
+    """`next` is a price with a start day (app.js `ticketDataOn`). It goes live
+    with nobody watching, so it has to be right in the file."""
+    for name, now, nxt in _dated_fares():
+        start = date.fromisoformat(nxt["from"])
+        changed = set(nxt) - {"from"}
+        assert changed <= set(now), (
+            f"{name}: next adds {sorted(changed - set(now))}, which the price it replaces does not have")
+        prices = [v for k, v in nxt.items() if k.endswith("_pence")]
+        prices += [v["price_pence"] for v in nxt.values() if isinstance(v, dict) and "price_pence" in v]
+        assert prices, f"{name}: next changes no price"
+        assert all(p is None or (type(p) is int and 0 < p < 100_000) for p in prices), f"{name}: next has a bad price"
+        if "source_url" in now:
+            assert str(nxt.get("source_url", "")).startswith("https://"), f"{name}: the new price needs its own source"
+            assert date.fromisoformat(nxt["checked_on"]) >= date.fromisoformat(now["checked_on"]), (
+                f"{name}: the new price was checked before the old one")
+            if nxt.get("review_by"):
+                assert date.fromisoformat(nxt["review_by"]) > start, f"{name}: due for re-checking before it starts"
+
+
+def test_services_outside_the_fare_cap_are_sourced():
+    for service, rule in _load("ticket_zones.json")["fares_meta"].get("service_supplements", {}).items():
+        if "single_pence" not in rule:
+            continue
+        assert type(rule["single_pence"]) is int and 0 < rule["single_pence"] < 100_000, service
+        assert rule["source_url"].startswith("https://"), f"{service}: an uncapped single needs its source"
+        date.fromisoformat(rule["checked_on"])
+
+
 # Network Updates. Two files, same shape: one written here, one published from
 # passenger reports after review. Both are articles people will read as fact,
 # so the schema insists on a date and treats a bare claim with a link as

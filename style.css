@@ -6105,6 +6105,7 @@ body[data-view="tickets"] .leaflet-marker-icon.stop-marker-icon {
   padding: 0;
   display: grid;
   gap: var(--space-xs);
+  container-type: inline-size;
 }
 .journey-row {
   display: grid;
@@ -6137,7 +6138,10 @@ body[data-view="tickets"] .leaflet-marker-icon.stop-marker-icon {
 }
 .journey-rows-basis { margin-top: var(--space-sm); }
 
-@media (min-width: 40rem) {
+/* Three columns only where the list itself has the room. On a desktop screen
+   the panel is a narrow column; going by the screen's width instead ran the
+   last column down the page a word at a time, and off its edge. */
+@container (min-width: 34rem) {
   .journey-row { grid-template-columns: 11rem auto 1fr; }
   .journey-row-label { grid-column: auto; }
 }

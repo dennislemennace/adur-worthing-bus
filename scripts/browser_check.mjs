@@ -4699,6 +4699,10 @@ async function checkJourneyPresets(page) {
           sourced: /checked/i.test(host.textContent),
           tail: (host.querySelector(".journey-rows") || host).textContent.replace(/\\s+/g, " ").trim().slice(0, 200),
           clipped: !!r && (r.right > b.right + 2 || r.left < b.left - 2),
+          squeezed: rows.some(x => {
+            const d = x.querySelector(".journey-row-detail"), w = d.getBoundingClientRect();
+            return w.width < 140 || w.left + d.scrollWidth > x.getBoundingClientRect().right + 1;
+          }),
         });
       })()`)));
   }
@@ -4721,6 +4725,10 @@ async function checkJourneyPresets(page) {
   check("the rows do not overflow the ticket panel",
     seen.every(s => !s.clipped),
     seen.filter(s => s.clipped).map(s => s.id).join(", "));
+  check("no row's last column is squeezed into a strip",
+    seen.every(s => !s.squeezed),
+    "one word to a line, and off the edge of the panel — "
+    + seen.filter(s => s.squeezed).map(s => s.id).join(", "));
   // Quickest is shown only when it is a different journey from the cheapest.
   // A direct single-operator bus has no trade-off to show, and printing one
   // route twice under two headings reads as padding.

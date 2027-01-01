@@ -11626,7 +11626,8 @@ function buildTicketInfoHtml(operatorRef, liveData = null, service = "") {
     row(`${svc} night bus`, supplement.note || supplement.label);
   }
   const single = meta.single_fare;
-  if (single && single.price_pence != null) {
+  // Not beside a night bus the cap does not cover: its own row has its price.
+  if (single && single.price_pence != null && !uncappedSingle(svc, op, meta)) {
     row("Single", `${formatGbp(single.price_pence)} on most journeys` +
       (single.short_hop_pence != null ? `, ${formatGbp(single.short_hop_pence)} for a short hop` : "") +
       " (England fare cap)");
@@ -15590,13 +15591,51 @@ function loadTicketZones() {
   return state._ticketZonesPromise;
 }
 
+/** The date in the UK, as "2027-01-01": what a fare starts and ends on. */
+function ukDay(when = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/London",
+    year: "numeric", month: "2-digit", day: "2-digit"}).format(when);
+}
+
+/**
+ * The ticket file as it stands on one day.
+ *
+ * A price can carry `next`: the day it changes and what changes, on its own
+ * source and checked date. Operators and the government announce fares weeks
+ * ahead, and a new price that needs a release at midnight is one the site
+ * quotes wrongly until somebody makes it. Before the day, `next` is dropped so
+ * no view can show it early; from the day, it replaces what it names, and a
+ * null takes a price away (there is no short-hop fare under a £2 cap).
+ */
+function ticketDataOn(data, day = ukDay()) {
+  const plain = v => v && typeof v === "object" && !Array.isArray(v);
+  const onDay = block => {
+    if (!plain(block) || !plain(block.next)) return block;
+    const { next, ...now } = block;
+    if (!(next.from <= day)) return now;
+    for (const [key, value] of Object.entries(next)) {
+      if (key === "from") continue;
+      if (value === null) delete now[key];
+      else now[key] = plain(value) && plain(now[key]) ? { ...now[key], ...value } : value;
+    }
+    return now;
+  };
+  const out = { ...data };
+  if (Array.isArray(data.zones)) out.zones = data.zones.map(z => ({ ...z, fares: onDay(z.fares) }));
+  if (plain(data.fares_meta)) {
+    out.fares_meta = { ...data.fares_meta, single_fare: onDay(data.fares_meta.single_fare) };
+    if (Array.isArray(data.fares_meta.reforms)) out.fares_meta.reforms = data.fares_meta.reforms.map(onDay);
+  }
+  return out;
+}
+
 async function loadTicketZonesImpl() {
   if (state.ticketZones) return;
   let data;
   try {
     const res = await fetch("data/ticket_zones.json");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    data = await res.json();
+    data = ticketDataOn(await res.json());
   } catch (err) {
     // No catalogue yet (or fetch failed) — degrade to an empty list, don't throw.
     console.warn("Ticket zones load failed:", err);
@@ -16106,9 +16145,9 @@ function hhmmToMinutes(hhmm) {
 /**
  * Is this ticket usable at the journey's departure time?
  *
- * The Gold Nightrider is £4 against the DayRider's £8.50, but only from 19:30 —
+ * The Gold Nightrider is £4 against the DayRider's £8.50, but only after 7pm —
  * offering it for a midday commute would quote less than half the real fare.
- * The window wraps past midnight (19:30 to 04:00 is one night), which matters
+ * The window wraps past midnight (19:00 to 04:00 is one night), which matters
  * because the N700 runs in the small hours.
  *
  * When a ticket is time-restricted and we don't know the departure time, it's
@@ -17528,27 +17567,28 @@ function journeyLegServices(journey) {
  * What this journey costs if you just buy singles.
  *
  * Often the honest answer, and the one the zone machinery cannot see. England
- * caps a single at £3, so two buses each way is £12 return — which is why an
- * interchange costs what it does, and why quoting only day tickets overstates
- * what a careful passenger pays.
+ * caps a single (`fares_meta.single_fare`), so two buses each way is four caps
+ * return — which is why an interchange costs what it does, and why quoting
+ * only day tickets overstates what a careful passenger pays.
  */
 function singlesBaseline(meta, legs, returnTrip = true, shortHop = false, legFares = null) {
   const sf = meta && meta.single_fare;
   if (!sf || typeof sf.price_pence !== "number" || !legs) return null;
-  // The cap has a lower rung for a single-stop hop, and nothing read it — the
-  // field has sat in the data unused, so two stops down the road was quoted at
-  // the full £3. Over-charging in a figure meant to show what travel costs is
-  // the wrong direction to be wrong in.
+  // The £3 cap had a lower rung for a single-stop hop, and nothing read it — the
+  // field sat in the data unused, so two stops down the road was quoted at the
+  // full cap. Over-charging in a figure meant to show what travel costs is the
+  // wrong direction to be wrong in.
   const capped = (shortHop && typeof sf.short_hop_pence === "number")
     ? sf.short_hop_pence : sf.price_pence;
   // Where the operator publishes the fare for a leg, that is what it costs,
   // and a short hop is often well under the cap. Never above the cap, which
-  // applies on top whatever the table says.
+  // applies on top whatever the table says — except on a service the cap does
+  // not cover, which charges its own flat single.
   const published = Array.from({ length: legs }, (_, i) => {
     const f = Array.isArray(legFares) ? legFares[i] : null;
     return f && typeof f.pence === "number" ? f : null;
   });
-  const perLeg = published.map(f => (f ? Math.min(f.pence, sf.price_pence) : capped));
+  const perLeg = published.map(f => (!f ? capped : f.uncapped ? f.pence : Math.min(f.pence, sf.price_pence)));
   const oneWay = perLeg.reduce((a, b) => a + b, 0);
   const total = oneWay * (returnTrip ? 2 : 1);
   const uniform = perLeg.every(x => x === perLeg[0]);
@@ -17559,6 +17599,8 @@ function singlesBaseline(meta, legs, returnTrip = true, shortHop = false, legFar
     each: uniform ? perLeg[0] : null,
     perLeg,
     published: published.some(Boolean) ? published : null,
+    cap: sf.price_pence,
+    uncapped: published.every(f => f && f.uncapped),   // no leg is under the cap
     returnTrip,
     shortHop: !published.some(Boolean) && capped !== sf.price_pence,
     source_url: sf.source_url || "",
@@ -17597,8 +17639,7 @@ function loadFareTables() {
  */
 function fareTableIsCurrent(table) {
   if (!table) return false;
-  const today = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/London",
-    year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
+  const today = ukDay();
   return (!table.valid_from || table.valid_from <= today)
     && (!table.valid_to || table.valid_to >= today);
 }
@@ -17630,9 +17671,20 @@ function publishedSingleFare(service, operator, fromAtco, toAtco,
   return best;
 }
 
+/** The flat single on a service outside the national fare cap, or null. The
+ *  N700 night bus is £5 a ride; at the cap it came out cheaper than the 700. */
+function uncappedSingle(service, operator, meta = state.ticketFaresMeta) {
+  const rule = serviceSupplement(meta, service, operator);
+  if (!rule || typeof rule.single_pence !== "number") return null;
+  return { pence: rule.single_pence, uncapped: true, line: service, operator,
+           source_url: rule.source_url || "", checked_on: rule.checked_on || "" };
+}
+
 /** The published fare for each bus a route takes, or null per leg. */
 function routeLegFares(legs) {
   return (legs || []).map(leg => {
+    const flat = leg && uncappedSingle(leg.service, leg.operator);
+    if (flat) return flat;
     const stops = (leg && leg.stops) || [];
     if (stops.length < 2) return null;
     return publishedSingleFare(leg.service, leg.operator,
@@ -17647,19 +17699,24 @@ function fareSourceUrl(dataset_id) {
   return src ? safeUrl(src.source_url) : "";
 }
 
-function publishedFareBasisHtml(published) {
-  const rows = (published || []).filter(Boolean);
-  if (!rows.length) return "";
+function publishedFareBasisHtml(published, cap = null) {
+  const flat = (published || []).filter(f => f && f.uncapped).map(f =>
+    `<p class="journey-basis">The ${escapeHtml(f.line)} is outside the national
+      fare cap: <a href="${escapeAttr(safeUrl(f.source_url))}" target="_blank"
+      rel="noopener noreferrer">a single is ${formatGbp(f.pence)}</a>.</p>`).join("");
+  const rows = (published || []).filter(f => f && !f.uncapped);
+  if (!rows.length) return flat;
   const items = rows.map(f =>
-    `the ${escapeHtml(f.line)} from ${escapeHtml(f.from)} to ${escapeHtml(f.to)} is ${formatGbp(f.pence)}`);
+    `the ${escapeHtml(f.line)} from ${escapeHtml(f.from)} to ${escapeHtml(f.to)} is ${formatGbp(f.pence)}`
+    + (typeof cap === "number" && f.pence > cap ? `, capped at ${formatGbp(cap)}` : ""));
   const url = fareSourceUrl(rows[0].dataset_id);
   const where = url
     ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer">Bus Open Data Service</a>`
     : "Bus Open Data Service";
   const since = rows[0].valid_from ? `, in force from ${escapeHtml(formatCheckedDate(rows[0].valid_from))}` : "";
-  const rest = rows.length < (published || []).length
+  const rest = (published || []).some(f => !f)
     ? " Legs with no published fare are counted at the cap." : "";
-  return `<p class="journey-basis">Published adult singles, as the operator
+  return flat + `<p class="journey-basis">Published adult singles, as the operator
     publishes them on the ${where}${since}: ${items.join("; ")}. That is the
     on-bus price; app fares can be lower.${rest}</p>`;
 }
@@ -18025,8 +18082,7 @@ function itineraryHtml(interchange, onDay) {
     <div class="journey-itinerary${onDay ? " journey-itinerary--other-day" : ""}">
       <p class="journey-zones-title">What the journey actually is</p>
       ${onDay ? `<p class="journey-other-day">
-        There is no such journey today. This is a <strong>${escapeHtml(onDay)}</strong>.
-        At weekends these buses do not connect at all.</p>` : ""}
+        There is no such journey today. This one is on a <strong>${escapeHtml(onDay)}</strong>.</p>` : ""}
       <p class="journey-itinerary-line">${line}</p>
       <p class="journey-basis">
         <strong>${interchange.total_minutes} minutes</strong> door to door on ${count}
@@ -18361,7 +18417,7 @@ function journeyRowHtml(kind, label, costed, byId) {
  *  which is the rule the two tests here were written to hold.
  */
 function journeyTradeOffHtml(answer, zoneIds, byId, meta) {
-  const { cheapest, quickest, moneySaved, timeSaved } = answer;
+  const { cheapest, quickest, timeSaved } = answer;
   if (!cheapest) return "";
   // Asked about the route the reform would unlock — the quickest — because
   // that is the journey it buys you. Asking about the cheapest describes the
@@ -18378,18 +18434,29 @@ function journeyTradeOffHtml(answer, zoneIds, byId, meta) {
   const best = reforms.reduce(
     (a, r) => (a === null || r.price_pence < a.price_pence ? r : a), null);
 
-  const fareGain = best ? cheapest.total - best.price_pence : 0;
-  if (!best || (fareGain <= 0 && !timeSaved && !moneySaved)) {
+  // The quickest route on the cheapest ticket, which is what the reform buys:
+  // the reform's own price, or the day ticket already in your pocket where that
+  // is cheaper. Single fares set no price here. They are not a ticket another
+  // bus could accept, and at a £2 cap taking them for one had this row promise
+  // two buses each way for £4. A night bus still charges its extra on top.
+  const held = cheapest.cheapest || {};
+  const singles = held.kind === "singles";
+  const own = singles ? Infinity : cheapest.total - (held.supplement ? held.supplement.price_pence : 0);
+  const extra = (quickest || cheapest).supplement ? (quickest || cheapest).supplement.price_pence : 0;
+  const price = best ? Math.min(best.price_pence, own) + extra : 0;
+  const fareGain = best ? cheapest.total - price : 0;            // against the cheapest way now
+  const routeGain = best && quickest ? quickest.total - price : 0;  // against the quicker way now
+  const quicker = timeSaved > 0 && (!singles || routeGain > 0);
+  if (!best || (fareGain <= 0 && !quicker)) {
     return `<li class="journey-row journey-row--reform journey-row--nochange">
       <span class="journey-row-label">If tickets worked everywhere</span>
       <span class="journey-row-price">No change</span>
-      <span class="journey-row-detail">One ticket already covers this journey
-        at the price above.</span>
+      <span class="journey-row-detail">${singles
+        ? "Single fares already cost no more than one day ticket would."
+        : "One ticket already covers this journey at the price above."}</span>
     </li>`;
   }
 
-  // The quickest route on the cheapest ticket, which is what the reform buys.
-  const price = fareGain > 0 ? best.price_pence : cheapest.total;
   const ride = quickest
     ? quickest.route.services.filter(Boolean).map(escapeHtml).join(" then ")
     : cheapest.route.services.filter(Boolean).map(escapeHtml).join(" then ");
@@ -18399,6 +18466,7 @@ function journeyTradeOffHtml(answer, zoneIds, byId, meta) {
        ? `${cheapest.route.minutes} min` : "");
   const gains = [];
   if (fareGain > 0) gains.push(`${formatGbp(fareGain)} cheaper`);
+  else if (singles) gains.push(`${formatGbp(routeGain)} less than that route costs now`);
   if (timeSaved > 0) gains.push(`${timeSaved} min quicker`);
 
   return `<li class="journey-row journey-row--reform">
@@ -18863,9 +18931,9 @@ function penaltyMoneyHtml(cheapest, meta, service) {
       ${legs} bus${legs === 1 ? "" : "es"} each way at
       ${at}${why}.</p>`);
     if (cheapest.published) {
-      parts.push(publishedFareBasisHtml(cheapest.published));
+      parts.push(publishedFareBasisHtml(cheapest.published, cheapest.cap));
     }
-    if (cheapest.source_url) {
+    if (cheapest.source_url && !cheapest.uncapped) {
       parts.push(`<p class="journey-basis">Single fares are capped nationally:
         <a href="${escapeAttr(safeUrl(cheapest.source_url))}" target="_blank"
            rel="noopener noreferrer">${escapeHtml(cheapest.label)}</a>.</p>`);
@@ -18875,9 +18943,13 @@ function penaltyMoneyHtml(cheapest, meta, service) {
       The cheapest ticket covering it is a
       <strong>${escapeHtml(cheapest.zone.name)}</strong> at ${formatGbp(cheapest.total)},
       an operator-wide ticket you have to buy just to cross the boundary.</p>`);
+  } else if (cheapest.tickets === 1) {
+    parts.push(`<p class="journey-headline">
+      One day ticket covers it, at <strong>${formatGbp(cheapest.total)}</strong>.</p>`);
   } else {
     parts.push(`<p class="journey-headline">
-      This journey requires multiple tickets costing ${formatGbp(cheapest.total)}.</p>`);
+      This journey needs ${cheapest.tickets} tickets, costing
+      <strong>${formatGbp(cheapest.total)}</strong> together.</p>`);
   }
 
   if (cheapest.supplement) {
@@ -19105,7 +19177,7 @@ function operatorPhrase(ops) {
 /** Every price shown must carry its source and the date it was checked. */
 function faresProvenanceHtml(zoneIds, byId, meta, cheapest) {
   const rows = [];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = ukDay();
 
   // Whatever the answer actually rests on, not only the zone tickets.
   //
@@ -19114,11 +19186,16 @@ function faresProvenanceHtml(zoneIds, byId, meta, cheapest) {
   // those were the three that showed no sources at all, since this only ever
   // walked zone fares. A price with no provenance is the one a councillor's
   // office checks first, and the cap is the least stable number on the page:
-  // it is funded to March 2027 and a £2 cap is announced for January.
+  // the government sets it a year at a time.
   const extras = [];
-  if (cheapest && cheapest.kind === "singles" && meta && meta.single_fare) {
+  if (cheapest && cheapest.kind === "singles" && meta && meta.single_fare && !cheapest.uncapped) {
     extras.push(Object.assign({ name: meta.single_fare.label || "Single fare" },
                               meta.single_fare));
+  }
+  if (cheapest && cheapest.kind === "singles") {
+    for (const f of (cheapest.published || []).filter(x => x && x.uncapped)) {
+      extras.push({ name: `${f.line} single`, source_url: f.source_url, checked_on: f.checked_on });
+    }
   }
   if (cheapest && cheapest.kind === "unified" && meta && meta.unified_ticket) {
     extras.push(Object.assign(

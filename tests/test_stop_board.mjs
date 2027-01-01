@@ -247,6 +247,9 @@ test("the ticket box reads prices from ticket_zones.json, not a second list", ()
   assert.match(app.buildTicketInfoHtml("METR", null, "270"), /Metrovoyager/,
     "Metrobus had no ticket box at all");
   assert.match(app.buildTicketInfoHtml("SCSO", null, "N700"), /N700 night bus/);
+  assert.doesNotMatch(app.buildTicketInfoHtml("SCSO", null, "N700"), /England fare cap/,
+    "the box offered the capped single on a bus outside the cap, beside its £5 fare");
+  assert.match(sc, /England fare cap/);
 });
 
 test("a stop says what OpenStreetMap records, credits it, and asks for what is missing", () => {
