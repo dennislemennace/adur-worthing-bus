@@ -305,6 +305,47 @@
         "METR"
       ],
       "same_event_as": "bhbc-strike-days-2026-12"
+    },
+    {
+      "id": "bhbc-strike-days-2027-01",
+      "summary": "Strikes on 5 and 6 January: fewer buses, and some routes not running",
+      "description": "Brighton & Hove Buses expects most routes to run on Tuesday 5 and Wednesday 6 January, but many with fewer buses and some not at all. It expects to run at least as many buses as on the strike day of 19 December, and will list the routes on its website. Talks between the company and the Unite union are due on Monday 4 January.",
+      "advice": "Check the company's website on the day before travelling, and allow extra time.",
+      "reason": "industrial action",
+      "severity": "severe",
+      "starts": "2026-12-23T00:00+00:00",
+      "ends": "2027-01-06T23:59+00:00",
+      "publisher": "Brighton & Hove Buses",
+      "source_url": "https://www.buses.co.uk/industrial-action-update",
+      "checked_on": "2026-12-26",
+      "notes": "Recorded by hand as facts and a link, in our own words, from the operator's notice of 23 December. Take it down, or say so, if the talks on 4 January call the strikes off.",
+      "lines": [],
+      "stops_not_served": [],
+      "diversions": [],
+      "operators": [
+        "BHBC"
+      ]
+    },
+    {
+      "id": "metr-strike-days-2027-01",
+      "summary": "Strikes on 5 and 6 January: fewer buses, and some routes not running",
+      "description": "Metrobus expects most routes to run on Tuesday 5 and Wednesday 6 January, but many with fewer buses and some not at all. It expects to run at least as many buses as on the strike day of 19 December, and will list the routes on its website. Talks between the company and the Unite union are due on Monday 4 January.",
+      "advice": "Check the company's website on the day before travelling, and allow extra time.",
+      "reason": "industrial action",
+      "severity": "severe",
+      "starts": "2026-12-23T00:00+00:00",
+      "ends": "2027-01-06T23:59+00:00",
+      "publisher": "Metrobus",
+      "source_url": "https://www.metrobus.co.uk/Industrial-Update",
+      "checked_on": "2026-12-26",
+      "notes": "Recorded by hand as facts and a link, in our own words, from the operator's notice of 23 December. Take it down, or say so, if the talks on 4 January call the strikes off.",
+      "lines": [],
+      "stops_not_served": [],
+      "diversions": [],
+      "operators": [
+        "METR"
+      ],
+      "same_event_as": "bhbc-strike-days-2027-01"
     }
   ]
 }
