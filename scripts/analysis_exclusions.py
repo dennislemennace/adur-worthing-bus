@@ -8,7 +8,9 @@ built next year can still set the Western Road diversion apart.
 `affecting` answers, for one journey or one stop-to-stop traversal, which
 entries apply: the same operator and route, inside the dates, and either
 calling at a stop the event closed or passing through its area (a stop inside
-it, or the straight line between two stops crossing it). The builders use it
+it, or the straight line between two stops crossing it). An entry marked
+`whole_network`, a strike for instance, applies to every journey its operator
+runs inside the dates, whatever the route or street. The builders use it
 to *mark* what an event touched; dropping it is a separate, explicit choice
 (`--exclude`), so recording an event never changes a published figure.
 """
@@ -99,7 +101,8 @@ def affecting(entries: list, operator: str, route: str, when: datetime,
             continue
         if (until or when) < e["_from"] or (e["_to"] is not None and when > e["_to"]):
             continue
-        if (stops & e["_stops"]) or (path and path_touches(path, e.get("area") or [])):
+        if e.get("whole_network") or (stops & e["_stops"]) \
+                or (path and path_touches(path, e.get("area") or [])):
             out.append(e["id"])
     return out
 

@@ -1,5 +1,5 @@
 {
-  "_comment": "Events that distort what the site measures: diversions, closures, strikes. Kept permanently, unlike data/disruptions.json, whose notices are pruned once they end. Nothing here removes data by itself: the builders mark each journey and delay-map cell an entry touches (`exclusions`, `excluded_by`), and `--exclude` drops them when that is decided. Read by scripts/analysis_exclusions.py.",
+  "_comment": "Events that distort what the site measures: diversions, closures, strikes. Kept permanently, unlike data/disruptions.json, whose notices are pruned once they end. Nothing here removes data by itself: the builders mark each journey and delay-map cell an entry touches (`exclusions`, `excluded_by`), and `--exclude` drops them when that is decided. An entry with `whole_network` covers every route of its operator, whatever the street, and names no route, street or stop: strikes, for instance. Read by scripts/analysis_exclusions.py.",
   "exclusions": [
     {
       "id": "bhbc-western-road-hove-2026-09-28",
@@ -346,6 +346,76 @@
       "source_url": "https://www.buses.co.uk/service-updates",
       "disruption_id": "bhbc-21-queen-victoria-avenue-2026-11-07",
       "recorded_on": "2026-11-10"
+    },
+    {
+      "id": "bhbc-strike-2026-12-01",
+      "kind": "strike",
+      "summary": "Strike at Brighton & Hove Buses and Metrobus on Tuesday 1 December 2026.",
+      "from": "2026-12-01T04:00:00+00:00",
+      "to": "2026-12-02T05:00:00+00:00",
+      "operator": "BHBC",
+      "whole_network": true,
+      "note": "Covers every Brighton & Hove Buses and Metrobus route, as both publish under one licence here. The companies ran a reduced service, so waits and lateness are not typical of any route. It runs to 5am the next morning, to take in the day's night buses.",
+      "source_url": "https://www.buses.co.uk/strike",
+      "label": "the strike on 1 December",
+      "disruption_id": "bhbc-strike-days-2026-12",
+      "recorded_on": "2026-12-26"
+    },
+    {
+      "id": "bhbc-strike-2026-12-10",
+      "kind": "strike",
+      "summary": "Strike at Brighton & Hove Buses and Metrobus on Thursday 10 December 2026.",
+      "from": "2026-12-10T04:00:00+00:00",
+      "to": "2026-12-11T05:00:00+00:00",
+      "operator": "BHBC",
+      "whole_network": true,
+      "note": "Covers every Brighton & Hove Buses and Metrobus route, as both publish under one licence here. The companies ran a reduced service, so waits and lateness are not typical of any route. It runs to 5am the next morning, to take in the day's night buses.",
+      "source_url": "https://www.buses.co.uk/strike",
+      "label": "the strike on 10 December",
+      "disruption_id": "bhbc-strike-days-2026-12",
+      "recorded_on": "2026-12-26"
+    },
+    {
+      "id": "bhbc-strike-2026-12-19",
+      "kind": "strike",
+      "summary": "Strike at Brighton & Hove Buses and Metrobus on Saturday 19 December 2026.",
+      "from": "2026-12-19T04:00:00+00:00",
+      "to": "2026-12-20T05:00:00+00:00",
+      "operator": "BHBC",
+      "whole_network": true,
+      "note": "Covers every Brighton & Hove Buses and Metrobus route, as both publish under one licence here. The companies ran a reduced service, so waits and lateness are not typical of any route. It runs to 5am the next morning, to take in the day's night buses.",
+      "source_url": "https://www.buses.co.uk/strike",
+      "label": "the strike on 19 December",
+      "disruption_id": "bhbc-strike-days-2026-12",
+      "recorded_on": "2026-12-26"
+    },
+    {
+      "id": "bhbc-strike-2027-01-05",
+      "kind": "strike",
+      "summary": "Strike called for Tuesday 5 January 2027 at Brighton & Hove Buses and Metrobus.",
+      "from": "2027-01-05T04:00:00+00:00",
+      "to": "2027-01-06T05:00:00+00:00",
+      "operator": "BHBC",
+      "whole_network": true,
+      "note": "Covers every Brighton & Hove Buses and Metrobus route, as both publish under one licence here. The companies expect to run fewer buses, so waits and lateness will not be typical of any route. It runs to 5am the next morning, to take in the day's night buses. Take this entry out if the strike is called off: talks are due on 4 January 2027.",
+      "source_url": "https://www.buses.co.uk/industrial-action-update",
+      "label": "the strike on 5 January",
+      "disruption_id": "bhbc-strike-days-2027-01",
+      "recorded_on": "2026-12-26"
+    },
+    {
+      "id": "bhbc-strike-2027-01-06",
+      "kind": "strike",
+      "summary": "Strike called for Wednesday 6 January 2027 at Brighton & Hove Buses and Metrobus.",
+      "from": "2027-01-06T04:00:00+00:00",
+      "to": "2027-01-07T05:00:00+00:00",
+      "operator": "BHBC",
+      "whole_network": true,
+      "note": "Covers every Brighton & Hove Buses and Metrobus route, as both publish under one licence here. The companies expect to run fewer buses, so waits and lateness will not be typical of any route. It runs to 5am the next morning, to take in the day's night buses. Take this entry out if the strike is called off: talks are due on 4 January 2027.",
+      "source_url": "https://www.buses.co.uk/industrial-action-update",
+      "label": "the strike on 6 January",
+      "disruption_id": "bhbc-strike-days-2027-01",
+      "recorded_on": "2026-12-26"
     }
   ]
 }

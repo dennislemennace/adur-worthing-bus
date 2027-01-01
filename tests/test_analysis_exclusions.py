@@ -45,6 +45,41 @@ def test_other_routes_days_and_streets_are_not():
         "a stretch nowhere near"
 
 
+STRIKE_DAYS = ["2026-12-01", "2026-12-10", "2026-12-19", "2027-01-05", "2027-01-06"]
+
+
+def test_a_strike_marks_every_route_of_the_companies_on_strike_whatever_the_street():
+    e = entries()
+    for day in STRIKE_DAYS:
+        morning = datetime.fromisoformat(f"{day}T08:30:00+00:00")
+        for op, route in (("BHBC", "25"), ("BHBC", "46"), ("METR", "270"), ("METR", "23")):
+            marks = ax.affecting(e, op, route, morning, stop_ids=["149000006946"], path=[CLOCK_TOWER, CLOCK_TOWER])
+            assert marks == [f"bhbc-strike-{day}"], f"{op} {route} on {day}: {marks}"
+        for op, route in (("SCSO", "700"), ("COMT", "37")):
+            assert ax.affecting(e, op, route, morning, path=[CLOCK_TOWER, PALMEIRA]) == [], f"{op} was not on strike"
+    # Its night buses count with the strike day; the small hours before it do not.
+    assert ax.affecting(e, "BHBC", "N25", datetime(2026, 12, 11, 1, 15, tzinfo=timezone.utc)) == ["bhbc-strike-2026-12-10"]
+    assert ax.affecting(e, "BHBC", "N25", datetime(2026, 12, 10, 1, 15, tzinfo=timezone.utc)) == []
+    assert ax.affecting(e, "BHBC", "25", datetime(2026, 12, 11, 8, 30, tzinfo=timezone.utc)) == [], "the day after"
+
+
+def test_only_an_entry_that_says_so_covers_a_whole_network():
+    """Leaving the streets out by mistake must not mark every bus a company runs."""
+    blank = {"id": "x", "operator": "BHBC", "from": "2026-10-01T00:00:00+01:00", "to": None, "routes": [],
+             "area": [], "_from": datetime(2026, 9, 30, 23, tzinfo=timezone.utc), "_to": None,
+             "_routes": set(), "_stops": set()}
+    assert ax.affecting([blank], "BHBC", "1", DURING, path=[PALMEIRA, CLOCK_TOWER]) == []
+    assert ax.affecting([{**blank, "whole_network": True}], "BHBC", "1", DURING) == ["x"]
+
+
+def test_a_strike_day_is_marked_on_the_delay_map_and_never_dropped_unasked():
+    from build_delay_hotspots import build_hotspots
+    marked = build_hotspots(pair(day="2026-12-10", operator="BHBC"), {}, exclusions=entries(),
+                            coords={"S0": PALMEIRA, "S1": CLOCK_TOWER})
+    assert marked["traversals"][0]["exclusions"] == ["bhbc-strike-2026-12-10"]
+    assert marked["cells"][0]["excluded_by"] == {"bhbc-strike-2026-12-10": 1}
+
+
 def test_the_delay_map_marks_by_default_and_drops_only_when_asked():
     from build_delay_hotspots import build_hotspots
     rows = pair(day="2026-10-07", operator="BHBC")
@@ -76,8 +111,10 @@ def test_the_register_is_well_formed_and_every_flagged_notice_is_in_it():
     doc = json.loads((ROOT / "data" / "analysis_exclusions.json").read_text())
     ids = set()
     for e in doc["exclusions"]:
-        for field in ("id", "kind", "summary", "from", "operator", "routes", "area",
-                      "note", "source_url", "recorded_on"):
+        whole = e.get("whole_network")
+        assert whole in (None, True), f"{e.get('id')}: whole_network is true or left out"
+        for field in ("id", "kind", "summary", "from", "operator", "note", "source_url", "recorded_on",
+                      *(("to", "label") if whole else ("routes", "area"))):
             assert e.get(field), f"{e.get('id')}: no {field}"
         assert e["id"] not in ids
         ids.add(e["id"])
@@ -85,7 +122,11 @@ def test_the_register_is_well_formed_and_every_flagged_notice_is_in_it():
         assert start.tzinfo is not None
         if e.get("to"):
             assert datetime.fromisoformat(e["to"]) > start
-        assert len(e["area"]) >= 3 and all(len(p) == 2 for p in e["area"])
+        if whole:
+            assert not (e.get("routes") or e.get("area") or e.get("stops_not_served")), \
+                f"{e['id']}: covers a whole network, so it names no route, street or stop"
+        else:
+            assert len(e["area"]) >= 3 and all(len(p) == 2 for p in e["area"])
         assert e["source_url"].startswith("https://")
     recorded = {e.get("disruption_id") for e in doc["exclusions"]}
     notices = json.loads((ROOT / "data" / "disruptions.json").read_text())["disruptions"]
