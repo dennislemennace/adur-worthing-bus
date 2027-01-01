@@ -2833,9 +2833,10 @@ async def get_journey(
     # at all. Shoreham to the universities is the 700 and then the 5B Monday to
     # Friday; a preset that went blank at weekends read as a broken tool.
     if not options and interchange is None:
-        probe = _next_weekday(today)
-        # On a weekday the probe is today, and both searches have already come
-        # back empty. Repeating them would cost two full passes for a known answer.
+        # A bank holiday is passed over: it is a weekday with a Sunday's buses.
+        probe = tt.ordinary_weekday(today)
+        # On an ordinary weekday the probe is today, and both searches have already
+        # come back empty. Repeating them would cost two full passes for a known answer.
         alt = best_itinerary(probe) if probe != today else None
         if alt:
             interchange    = alt
@@ -2893,18 +2894,6 @@ async def get_journey(
     }
     cache_set(cache_key, result, 3600)
     return result
-
-
-def _next_weekday(day):
-    """The next Monday-to-Friday date on or after `day`.
-
-    Used to answer "does this journey work at all?" when it does not work
-    today. A weekday is the fairest probe: it is when the network is at its
-    fullest, so a journey impossible then is impossible, full stop.
-    """
-    while day.weekday() >= 5:            # 5 = Saturday, 6 = Sunday
-        day += timedelta(days=1)
-    return day
 
 
 def _hhmm_to_secs(hhmm: str) -> int:

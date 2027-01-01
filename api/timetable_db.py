@@ -1392,6 +1392,32 @@ class Timetable:
         return service_runs_on(self.calendar, self.calendar_dates,
                                service_id, day)
 
+    def ordinary_weekday(self, from_day, look: int = 14):
+        """The first Monday to Friday on or after `from_day` with a normal
+        weekday's buses.
+
+        A bank holiday is a weekday on the calendar and a Sunday on the road:
+        asked on Boxing Day 2026 whether a journey runs "on a weekday", the site
+        tried Monday 28 December and said no. Measured, not listed, so it needs
+        no table of holidays: a weekday counts once it runs at least three
+        quarters of the trips of the fullest weekday in the next `look` days.
+        """
+        con = self._conn()
+        if con is None:
+            return from_day
+        key = ("ordinary_weekday", from_day, look)
+        cache = getattr(self, "_services_cache", None)
+        if cache is None:
+            cache = self._services_cache = {}
+        if key not in cache:
+            from datetime import timedelta
+            trips = con.execute("SELECT service_id, COUNT(*) FROM trips GROUP BY service_id").fetchall()
+            days = [d for d in (from_day + timedelta(days=i) for i in range(look)) if d.weekday() < 5]
+            running = {d: sum(n for service_id, n in trips if self.runs_on(service_id, d)) for d in days}
+            need = 0.75 * max(running.values())
+            cache[key] = next(d for d in days if running[d] >= need)
+        return cache[key]
+
     def trips_started(self, noc: str, when, window_secs: int) -> int:
         """How many of operator `noc`'s journeys left their first stop in the
         `window_secs` up to `when`, each on its own service day: so at 00:20

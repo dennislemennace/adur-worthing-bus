@@ -244,6 +244,28 @@ def test_the_build_refuses_to_publish_a_near_empty_list(db_path, tmp_path):
 
 # ── "Does this journey work at all?" ────────────────────────
 
+def _bank_holiday_timetable():
+    """A timetable whose Monday 28 December 2026 is a bank holiday: ten
+    ordinary weekday trips do not run and one Sunday trip does."""
+    import sqlite3
+
+    from api.timetable_db import Timetable
+
+    tt = Timetable.__new__(Timetable)
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE trips (tid INTEGER PRIMARY KEY, service_id TEXT)")
+    con.executemany("INSERT INTO trips (service_id) VALUES (?)", [("WEEKDAY",)] * 10 + [("SUNDAY",)])
+    tt._con = con
+    tt._conn = lambda: con
+    weekdays = {d: d not in ("saturday", "sunday") for d in Timetable._DAY_COLS}
+    dates = {"start_date": "20261201", "end_date": "20270331"}
+    tt.calendar = {"WEEKDAY": {**{d: int(v) for d, v in weekdays.items()}, **dates},
+                   "SUNDAY": {**{d: int(d == "sunday") for d in Timetable._DAY_COLS}, **dates}}
+    tt.calendar_dates = {"WEEKDAY": {"20261225": "2", "20261228": "2", "20270101": "2"},
+                         "SUNDAY": {"20261228": "1", "20270101": "1"}}
+    return tt
+
+
 def test_the_weekday_probe_skips_the_weekend():
     """A journey that fails today may simply be a Saturday.
 
@@ -251,26 +273,42 @@ def test_the_weekday_probe_skips_the_weekend():
     and nothing at all at the weekend. The preset drew a blank map on a
     Saturday, which reads as a broken tool rather than as the finding it is.
     """
-    from api.main import _next_weekday
     from datetime import date
 
-    # Friday stays put — the probe must not wander to next week and answer a
+    tt = _bank_holiday_timetable()
+    # Friday stays put: the probe must not wander to next week and answer a
     # question about a different timetable.
-    assert _next_weekday(date(2026, 9, 11)) == date(2026, 9, 11)
-    assert _next_weekday(date(2026, 9, 14)) == date(2026, 9, 14)   # Monday
+    assert tt.ordinary_weekday(date(2027, 1, 15)) == date(2027, 1, 15)
+    assert tt.ordinary_weekday(date(2027, 1, 18)) == date(2027, 1, 18)   # Monday
     # Saturday and Sunday both land on the following Monday.
-    assert _next_weekday(date(2026, 9, 12)) == date(2026, 9, 14)
-    assert _next_weekday(date(2026, 9, 13)) == date(2026, 9, 14)
+    assert tt.ordinary_weekday(date(2027, 1, 16)) == date(2027, 1, 18)
+    assert tt.ordinary_weekday(date(2027, 1, 17)) == date(2027, 1, 18)
 
 
 def test_the_weekday_probe_always_lands_on_a_weekday():
-    from api.main import _next_weekday
     from datetime import date, timedelta
 
-    day = date(2026, 1, 1)
-    for _ in range(400):
-        probe = _next_weekday(day)
+    tt = _bank_holiday_timetable()
+    day = date(2026, 12, 1)
+    for _ in range(90):
+        probe = tt.ordinary_weekday(day)
         assert probe.weekday() < 5, f"{day} probed to {probe}, a weekend"
         assert probe >= day, "the probe went backwards"
-        assert (probe - day).days <= 2, "a weekday is never more than two days off"
+        assert (probe - day).days <= 4, "Christmas Day to the Tuesday after is the longest wait"
         day += timedelta(days=1)
+
+
+def test_the_weekday_probe_passes_over_a_bank_holiday():
+    """On Boxing Day 2026, a Saturday, the probe was Monday 28 December: a bank
+    holiday. Sompting to Brighton Marina, three buses on any ordinary weekday,
+    was reported as impossible "on a weekday either"."""
+    from datetime import date
+
+    tt = _bank_holiday_timetable()
+    assert tt.ordinary_weekday(date(2026, 12, 26)) == date(2026, 12, 29)
+    assert tt.ordinary_weekday(date(2026, 12, 28)) == date(2026, 12, 29)
+    # New Year's Day is a Friday: the next ordinary weekday is Monday 4 January.
+    assert tt.ordinary_weekday(date(2027, 1, 1)) == date(2027, 1, 4)
+    # An ordinary weekday stays put, and an ordinary weekend moves to Monday.
+    assert tt.ordinary_weekday(date(2027, 1, 13)) == date(2027, 1, 13)
+    assert tt.ordinary_weekday(date(2027, 1, 16)) == date(2027, 1, 18)

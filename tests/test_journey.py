@@ -334,3 +334,29 @@ def test_a_through_bus_gets_no_interchange(tt):
     between a stop and itself."""
     assert tt.interchange_legs("4400AD0117", "4400AD0117",
                                tt.sample_week()["monday"]) is None
+
+
+@needs_db
+@pytest.mark.parametrize("day", [(2026, 12, 26), (2026, 12, 28)])
+def test_a_bank_holiday_does_not_make_a_weekday_journey_impossible(monkeypatch, tt, day):
+    """Upton Farm House, Sompting to Brighton Marina takes three buses on an
+    ordinary weekday and does not run over Christmas. The reader is told which
+    day it runs, not that no weekday has it."""
+    import asyncio
+    import datetime as dt
+
+    import api.main as main
+
+    class Frozen(dt.date):
+        @classmethod
+        def today(cls):
+            return cls(*day)
+
+    start, end = "4400AD0047", "149000006756"
+    if start not in tt.stops or end not in tt.stops:
+        pytest.skip("this build has not got both stops")
+    monkeypatch.setattr(main, "date", Frozen)
+    got = asyncio.run(main.get_journey(fromStop=start, toStop=end, limit=3, at="12:00"))
+    assert got["interchange"], got["note"]
+    assert got["interchange_on"] in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
+    assert "on a weekday either" not in got["note"]
